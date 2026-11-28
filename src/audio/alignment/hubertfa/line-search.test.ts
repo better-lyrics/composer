@@ -78,6 +78,30 @@ describe("a line among its neighbours, on a model with a phone table", () => {
     expect(begins({ wide: true })).toBeLessThan(0.2);
   });
 
+  it("gates background words with the model's background frames when it has them", () => {
+    const units = [unit("n"), unit("_o")];
+    const own = buildPhoneSequence(units, rows);
+    if (own.kind !== "sequence") throw new Error(`no sequence: ${own.kind}`);
+    // The lead head hears the line in the window's first half, the background head in its second.
+    const half = (first: boolean) =>
+      tensor(
+        Float32Array.from({ length: FRAMES }, (_, t) => (t < FRAMES / 2 === first ? 0.2 : -0.2)),
+        [1, FRAMES],
+      );
+    const outputs = {
+      ph_frame_logits: tensor(new Float32Array(vocab.vocab_size * FRAMES), [1, vocab.vocab_size, FRAMES]),
+      ph_edge_logits: tensor(new Float32Array(FRAMES), [1, FRAMES]),
+      line_logits: half(true),
+      bg_line_logits: half(false),
+    };
+    const alone = { previous: [], next: [], rows };
+    const begins = (extra: Partial<LineRequest>) =>
+      alignPhones(units, own.sequence, alone, { ...request, ...extra }, outputs)?.[0].begin;
+
+    expect(begins({ wide: false, gated: true })).toBeCloseTo(1, 1);
+    expect(begins({ wide: true })).toBeLessThan(0.2);
+  });
+
   it("regression: gives the model the neighbours' table keys as their rows", async () => {
     const own = buildPhoneSequence([unit("n")], rows);
     if (own.kind !== "sequence") throw new Error(`no sequence: ${own.kind}`);
