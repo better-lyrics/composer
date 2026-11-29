@@ -1,4 +1,5 @@
 import type { AlignmentAssets } from "@/audio/alignment/hubertfa/model-registry";
+import type { CpuFallbackMessage } from "@/audio/cpu-fallback-notice";
 import type { ShutdownReply, ShutdownRequest } from "@/audio/end-worker";
 import type { Backend } from "@/audio/ort-runtime";
 import type { HanReading, LatinReader } from "@/domain/alignment/language";
@@ -51,6 +52,7 @@ type OutboundMessage =
   | { type: "locate-done"; bounds: WordInterval | null }
   | { type: "cancelled" }
   | { type: "error"; code: string; message: string }
+  | CpuFallbackMessage
   | ShutdownReply;
 
 // -- Exports ------------------------------------------------------------------

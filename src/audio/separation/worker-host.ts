@@ -1,3 +1,4 @@
+import { noticeCpuFallback } from "@/audio/cpu-fallback-notice";
 import { endWorkerCleanly } from "@/audio/end-worker";
 import type { HtdemucsVariant } from "@/audio/separation/model-registry";
 import type { ProcessOptions, ProcessResult } from "@/audio/separation/vocal-separator";
@@ -61,6 +62,10 @@ class SeparationWorker {
 
   private onMessage(msg: OutboundMessage) {
     if (msg.type === "shut-down") return;
+    if (msg.type === "cpu-fallback") {
+      noticeCpuFallback("separation", msg.reason);
+      return;
+    }
     if (msg.type === "init-progress" || msg.type === "process-progress") {
       const loaded = msg.type === "init-progress" ? msg.loaded : msg.processed;
       const total = msg.type === "init-progress" ? msg.total : msg.total;

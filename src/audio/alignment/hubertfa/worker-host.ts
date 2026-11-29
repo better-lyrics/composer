@@ -6,6 +6,7 @@ import type {
   LineRequest,
   OutboundMessage,
 } from "@/audio/alignment/hubertfa/worker-protocol";
+import { noticeCpuFallback } from "@/audio/cpu-fallback-notice";
 import { endWorkerCleanly } from "@/audio/end-worker";
 import type { Backend } from "@/audio/ort-runtime";
 
@@ -56,6 +57,10 @@ class AlignmentWorker {
   }
 
   private onMessage(msg: OutboundMessage) {
+    if (msg.type === "cpu-fallback") {
+      noticeCpuFallback("alignment", msg.reason);
+      return;
+    }
     const pending = this.pending;
     if (!pending || msg.type === "shut-down") return;
     if (msg.type === "init-progress") {

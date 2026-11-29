@@ -1,3 +1,4 @@
+import { watchGpuDeviceErrors } from "@/audio/gpu-device-errors";
 import { recordKernel } from "@/audio/separation/gpu-profile";
 
 type Backend = "webgpu" | "wasm";
@@ -66,6 +67,7 @@ function getOrtVersion(): string {
 async function loadOrt(backend: Backend, profile: boolean): Promise<Ort> {
   const cached = loaded[backend];
   if (cached) return cached;
+  if (backend === "webgpu") watchGpuDeviceErrors();
   const mod = backend === "wasm" ? await import("onnxruntime-web") : await import("onnxruntime-web/webgpu");
   const candidate = (mod as unknown as { default?: Ort }).default ?? (mod as unknown as Ort);
   candidate.env.wasm.numThreads = 1;
@@ -82,8 +84,10 @@ async function loadOrt(backend: Backend, profile: boolean): Promise<Ort> {
 
 function createSession(runtime: Ort, modelBytes: ArrayBuffer, backend: Backend): Promise<OrtSession> {
   if (backend === "webgpu") webGpuSessionTried = true;
+  // WebGPU alone: with "wasm" listed too, ORT quietly opens the model on the CPU when WebGPU fails to start, and the
+  // caller couldn't say why. Operators WebGPU lacks still run on the CPU either way.
   return runtime.InferenceSession.create(modelBytes, {
-    executionProviders: backend === "webgpu" ? ["webgpu", "wasm"] : ["wasm"],
+    executionProviders: [backend],
     graphOptimizationLevel: "all",
   });
 }
