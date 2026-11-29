@@ -166,29 +166,30 @@ braccato-lyrics .blyrics--romanized {
 }
 
 /* The element is the scroller braccato autoscrolls, which is what centres the
-   active line. */
+   active line. The scrollbar only shows while a reader scrolls, but it keeps its
+   width throughout: a gutter that went away on resume would resize the lines, and
+   braccato would take the scroll that relayout causes for the reader's again. */
 braccato-lyrics {
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 }
 
 braccato-lyrics::-webkit-scrollbar {
-  display: none;
+  width: 6px;
+}
+
+braccato-lyrics::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
 }
 
 braccato-lyrics:has(.blyrics-user-scrolling) {
   scrollbar-color: color-mix(in srgb, var(--color-composer-text) 15%, transparent) transparent;
-  scrollbar-width: thin;
-}
-
-braccato-lyrics:has(.blyrics-user-scrolling)::-webkit-scrollbar {
-  display: block;
-  width: 6px;
 }
 
 braccato-lyrics:has(.blyrics-user-scrolling)::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--color-composer-text) 15%, transparent);
-  border-radius: 3px;
 }
 
 /* lyrics.css spends --blyrics-padding-bottom but hardcodes the top. */
