@@ -38,6 +38,9 @@ const CONTEXT_MAX = 48;
 const TEXT_SEP = vocab.vocab_size + 2;
 const LINE_INPUTS = ["ph_ids", "ph_len", "ph_role", "tap"];
 const LINE_OUTPUT = "line_logits";
+// A model may also say which frames are a line's background vocals, from a second head trained on those
+// (hubertfa-posttrain results/trainv3/bg_head). The lead head was never shown one.
+const BACKGROUND_OUTPUT = "bg_line_logits";
 const NO_TAP = -1000;
 // The begin tap as a soft hint: a start from 0.45 s before it to 0.15 s after is free, and each 10 ms frame
 // outside that costs 0.5 (log-probability). The model's line frames weigh 0.5, clipped at +-6.
@@ -86,6 +89,11 @@ function lineFeeds(ort: Ort, own: PhoneSequence, context: LineContext, tap?: num
   };
 }
 
+// The frames the model says are the request's words: its background head's for `gated` words when it has one.
+function lineFrames(outputs: ModelOutputs, request: LineRequest): OrtTensor {
+  return (request.gated ? outputs[BACKGROUND_OUTPUT] : undefined) ?? outputs[LINE_OUTPUT];
+}
+
 // The last (or first) whole units of a neighbour holding at most CONTEXT_MAX phones (hfapt/nb_decode.py cut_words).
 function nearestUnits(units: PhoneUnit[], last: boolean): PhoneUnit[] {
   const ordered = last ? [...units].reverse() : units;
@@ -102,9 +110,9 @@ function nearestUnits(units: PhoneUnit[], last: boolean): PhoneUnit[] {
 /**
  * The line's phones in the window, in seconds from its first sample, from a line-finding model's outputs: the
  * decoder over the previous line's last words, the line's and the next line's first, each neighbour free to go
- * unplaced, with the begin tap as a soft hint and the model's line frames as a soft gate. The phones are indexed
- * into `own`, the line's sequence alone, as an alignment of the line by itself would give them. Null when none of
- * the line's phones is placed.
+ * unplaced, with the begin tap as a soft hint (not for `gated` words, which no tap starts) and the model's line
+ * frames as a soft gate. The phones are indexed into `own`, the line's sequence alone, as an alignment of the line
+ * by itself would give them. Null when none of the line's phones is placed.
  */
 function alignAmongNeighbours(
   units: PhoneUnit[],
@@ -136,8 +144,8 @@ function alignAmongNeighbours(
     own: {
       first,
       last: unitOf.findLastIndex((_, index) => isOwn(index)),
-      ...(tap === undefined ? {} : { hint: { ...hint, cost: TAP_HINT.cost } }),
-      gate: { logits: outputs[LINE_OUTPUT].data, ...LINE_GATE },
+      ...(tap === undefined || request.gated ? {} : { hint: { ...hint, cost: TAP_HINT.cost } }),
+      gate: { logits: lineFrames(outputs, request).data, ...LINE_GATE },
     },
   });
   // The line's k-th phone sits at another index in its own sequence than among the neighbours'.
