@@ -1,5 +1,6 @@
 import { BEAT_SAMPLE_RATE } from "@/audio/beat/beat-features";
 import type { BeatDetectionErrorCode, BeatWorkerEvent, BeatWorkerRequest } from "@/audio/beat/beat-worker-messages";
+import { noticeCpuFallback } from "@/audio/cpu-fallback-notice";
 import { decodeFileToFloat32 } from "@/audio/separation/audio-codec";
 import type { DetectedBeats } from "@/domain/tempo/beat-grid";
 
@@ -54,6 +55,7 @@ async function detectBeats(options: DetectBeatsOptions): Promise<DetectedBeats> 
         if (data.type === "download-progress") onDownloadProgress(data.loaded, data.total);
         else if (data.type === "detect-progress") onDetectProgress(data.done, data.total);
         else if (data.type === "done") resolve({ beats: data.beats, downbeats: data.downbeats });
+        else if (data.type === "cpu-fallback") noticeCpuFallback("beats", data.reason);
         else reject(detectionError(data.code, data.message));
       });
       const request: BeatWorkerRequest = { signal: mono, forceWasm };

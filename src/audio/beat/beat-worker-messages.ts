@@ -1,3 +1,5 @@
+import type { CpuFallbackMessage } from "@/audio/cpu-fallback-notice";
+
 // -- Types ---------------------------------------------------------------------
 
 type BeatDetectionErrorCode = "fetch-failed" | "ort-failed";
@@ -11,7 +13,8 @@ type BeatWorkerEvent =
   | { type: "download-progress"; loaded: number; total: number }
   | { type: "detect-progress"; done: number; total: number }
   | { type: "done"; beats: number[]; downbeats: number[] }
-  | { type: "error"; code: BeatDetectionErrorCode; message: string };
+  | { type: "error"; code: BeatDetectionErrorCode; message: string }
+  | CpuFallbackMessage;
 
 // -- Exports -------------------------------------------------------------------
 

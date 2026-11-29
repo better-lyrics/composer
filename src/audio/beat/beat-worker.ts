@@ -4,7 +4,9 @@ import { N_MELS, logMel } from "@/audio/beat/beat-features";
 import { BEAT_MODEL } from "@/audio/beat/beat-model";
 import { beatsFromLogits } from "@/audio/beat/beat-peaks";
 import type { BeatDetectionErrorCode, BeatWorkerEvent, BeatWorkerRequest } from "@/audio/beat/beat-worker-messages";
-import { type OrtSession, loadOrt } from "@/audio/ort-runtime";
+import { openModelSession } from "@/audio/open-model-session";
+import type { OrtSession } from "@/audio/ort-runtime";
+import { chooseBackend } from "@/audio/separation/backend-selection";
 import { fetchAndCacheModel, readCachedModel } from "@/audio/separation/model-cache";
 import { regularBeats } from "@/domain/tempo/regular-beats";
 
@@ -37,12 +39,10 @@ async function readModel(): Promise<ArrayBuffer> {
 
 async function openSession(model: ArrayBuffer, forceWasm: boolean | undefined) {
   try {
-    const ort = await loadOrt(forceWasm ? "wasm" : "webgpu", false);
-    const session = await ort.InferenceSession.create(model, {
-      executionProviders: forceWasm ? ["wasm"] : ["webgpu", "wasm"],
-      graphOptimizationLevel: "all",
-    });
-    return { ort, session };
+    const onCpuFallback = (reason: string) => post({ type: "cpu-fallback", reason });
+    const opened = await openModelSession(await chooseBackend(forceWasm), model, { onCpuFallback });
+    if (!opened) throw new Error("The beat model didn't open.");
+    return { ort: opened.runtime, session: opened.session };
   } catch (error) {
     throw new BeatWorkerError("ort-failed", (error as Error).message);
   }

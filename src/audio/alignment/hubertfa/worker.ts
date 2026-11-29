@@ -22,7 +22,9 @@ import {
   unitIntervalsFromPhones,
 } from "@/audio/alignment/hubertfa/sequence";
 import { answerShutdown } from "@/audio/end-worker";
-import { type Backend, type Ort, type OrtSession, type OrtTensor, createSession, loadOrt } from "@/audio/ort-runtime";
+import { gpuFailureReason } from "@/audio/gpu-device-errors";
+import { openModelSession } from "@/audio/open-model-session";
+import { type Backend, type Ort, type OrtSession, type OrtTensor, createSession } from "@/audio/ort-runtime";
 import { chooseBackend } from "@/audio/separation/backend-selection";
 import { type CachedModel, fetchAndCacheModel, readCachedModel } from "@/audio/separation/model-cache";
 import { describeError, log } from "@/audio/separation/worker-log";
@@ -55,6 +57,11 @@ let downloadAbort: AbortController | null = null;
 
 function post(message: OutboundMessage) {
   self.postMessage(message);
+}
+
+function onCpuFallback(reason: string) {
+  log(`alignment moving to WASM (CPU): ${reason}`);
+  post({ type: "cpu-fallback", reason });
 }
 
 async function loadAsset(
@@ -131,28 +138,11 @@ async function handleInit(assets: AlignmentAssets, forceWasm?: boolean, japanese
 
   try {
     const choice = await chooseBackend(forceWasm);
-    let backend: Backend = choice.backend;
-    log(choice.backend === "webgpu" ? `alignment on WebGPU (${choice.adapterLabel})` : "alignment on WASM (CPU)");
-    let runtime: Ort;
-    try {
-      runtime = await loadOrt(backend, false);
-    } catch (err) {
-      if (backend === "wasm") throw err;
-      log(`WebGPU runtime failed to load (${describeError(err)}); falling back to WASM (CPU)`);
-      backend = "wasm";
-      runtime = await loadOrt(backend, false);
-    }
-    try {
-      session = await createSession(runtime, modelBytes, backend);
-    } catch (err) {
-      if (backend === "wasm") throw err;
-      log(`WebGPU session creation failed (${describeError(err)}); falling back to WASM (CPU)`);
-      backend = "wasm";
-      session = await createSession(runtime, modelBytes, backend);
-    }
-    ort = runtime;
-    activeBackend = backend;
-    post({ type: "init-done", backend, findsLines: isLineFinder(session) });
+    if (choice.backend === "webgpu") log(`alignment on WebGPU (${choice.adapterLabel})`);
+    const opened = await openModelSession(choice, modelBytes, { onCpuFallback });
+    if (!opened) throw new Error("The alignment model didn't open.");
+    ({ runtime: ort, session, backend: activeBackend } = opened);
+    post({ type: "init-done", backend: activeBackend, findsLines: isLineFinder(opened.session) });
   } catch (err) {
     log("alignment init failed:", err);
     post({ type: "error", code: "ort-failed", message: describeError(err) });
@@ -163,7 +153,7 @@ async function handleInit(assets: AlignmentAssets, forceWasm?: boolean, japanese
 // the download cache rather than failing every remaining line.
 async function fallBackToWasm(reason: unknown): Promise<void> {
   if (!modelAsset || !ort) throw reason;
-  log(`WebGPU run failed (${describeError(reason)}); switching alignment to WASM (CPU)`);
+  onCpuFallback(gpuFailureReason("WebGPU failed while aligning", reason));
   // Caching is best effort, so with no free storage the model downloads again.
   downloadAbort = new AbortController();
   let modelBytes: ArrayBuffer;
