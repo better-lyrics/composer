@@ -34,7 +34,7 @@ async function resetAllStores(): Promise<void> {
   useSettingsStore.setState(SETTINGS_DEFAULTS);
 
   await clearPersistedStorage(useShortcutBindingsStore);
-  useShortcutBindingsStore.setState({ overrides: {} });
+  useShortcutBindingsStore.setState(useShortcutBindingsStore.getInitialState());
 
   await clearPersistedStorage(useThemeStore);
   useThemeStore.setState({ ...THEME_INITIAL_STATE });
