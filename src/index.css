@@ -1293,6 +1293,19 @@ braccato-lyrics [data-outside-focus] {
   }
 }
 
+/* Time past the song's end, in the ruler and the rows. */
+@layer components {
+  .timeline-run-out {
+    background-color: color-mix(in oklab, var(--color-composer-bg-dark) 40%, transparent);
+    background-image: linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--divider) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  }
+}
+
 /* Timeline line cell: the singer tint (--agent) with a 2px edge that lights while a word of the line is sung and flashes on each new word. */
 @layer components {
   .line-cell {
