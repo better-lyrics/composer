@@ -196,6 +196,27 @@ function shownInRun(time: number, now: number): number {
   return shown;
 }
 
+// A resync keeps stepped evidence, which real time ages out. Fake timers restart near the same time
+// in every test file, so a file sharing this module would read the last file's evidence as fresh.
+function __resetPlaybackClockForTests(): void {
+  observations.first = 0;
+  observations.count = 0;
+  observations.generation = 0;
+  Object.assign(lastRead, {
+    element: null,
+    time: 0,
+    readAt: 0,
+    rate: 1,
+    running: false,
+    stepSeconds: 0,
+    changedAt: 0,
+    steppedAt: Number.NEGATIVE_INFINITY,
+  });
+  Object.assign(display, { generation: -1, run: 0, shownRun: -1, offset: 0, at: 0, time: 0 });
+  resyncPending = true;
+  lineProvenSince = Number.NaN;
+}
+
 // -- Exports -------------------------------------------------------------------
 
-export { isFollowingAudioLine, readPlaybackClock, resyncPlaybackClock };
+export { __resetPlaybackClockForTests, isFollowingAudioLine, readPlaybackClock, resyncPlaybackClock };
