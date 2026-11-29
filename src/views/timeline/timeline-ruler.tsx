@@ -6,7 +6,8 @@ import { placeSnapPoint } from "@/views/timeline/place-snap-point";
 import { noteReplaySpot } from "@/views/timeline/replay-spot-signal";
 import { rulerStep } from "@/views/timeline/ruler-labels";
 import { followRulerScroll } from "@/views/timeline/ruler-scroll";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
+import { RunOut } from "@/views/timeline/run-out";
+import { GUTTER_WIDTH, useTimelineStore } from "@/views/timeline/timeline-store";
 import { IconClock } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
 import { useRulerLabels } from "@/views/timeline/use-ruler-labels";
@@ -90,6 +91,11 @@ const TimelineRuler: React.FC<TimelineRulerProps> = ({ scrollContainerRef, track
           <div ref={labelHostRef} className="contents" />
           <div ref={markerHostRef} className="absolute inset-0 pointer-events-none" />
           <CueMarker />
+          <RunOut
+            contentX={GUTTER_WIDTH + duration * zoom}
+            contentY={0}
+            className="inset-y-0 left-full w-screen shadow-[inset_1px_0_0_var(--divider)]"
+          />
         </div>
       </div>
       {markerMode && (
