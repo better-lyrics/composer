@@ -4,7 +4,8 @@ import type { HtdemucsVariant } from "@/audio/separation/model-registry";
 
 type BackendChoice =
   | { backend: "webgpu"; adapterLabel: string; hasTimestampQuery: boolean | null; hasShaderF16: boolean }
-  | { backend: Extract<Backend, "wasm">; reason: string };
+  /** `requested` when the CPU was asked for, so the reason isn't news. */
+  | { backend: Extract<Backend, "wasm">; reason: string; requested?: true };
 
 interface GpuAdapterInfoLike {
   vendor?: string;
@@ -22,7 +23,7 @@ interface GpuAdapterLike {
 
 // A software adapter (e.g. Linux Chrome without Vulkan) stalls HTDemucs for minutes, so use WASM.
 async function chooseBackend(forceWasm: boolean | undefined): Promise<BackendChoice> {
-  if (forceWasm) return { backend: "wasm", reason: "WASM was requested explicitly" };
+  if (forceWasm) return { backend: "wasm", reason: "WASM was requested explicitly", requested: true };
   const gpu = (navigator as Navigator & { gpu?: { requestAdapter(o?: object): Promise<GpuAdapterLike | null> } }).gpu;
   if (!gpu) return { backend: "wasm", reason: "WebGPU is not available in this browser" };
 

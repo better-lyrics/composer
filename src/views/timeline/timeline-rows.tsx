@@ -12,6 +12,7 @@ import { LineRow, type LineWordUpdate } from "@/views/timeline/line-row";
 import { useOverviewBandHeight } from "@/views/timeline/overview-band-height";
 import { PitchRowsScope } from "@/views/timeline/pitch/pitch-rows";
 import { emptyBgRowHeight, lineRowHeight } from "@/views/timeline/row-geometry";
+import { ScrollEndPadding } from "@/views/timeline/scroll-end-padding";
 import { GUTTER_WIDTH, useTimelineStore } from "@/views/timeline/timeline-store";
 import { type DrawnRow, getDrawnRows } from "@/views/timeline/drawn-rows";
 import { type RefObject, useCallback, useMemo } from "react";
@@ -154,22 +155,30 @@ const TimelineRows: React.FC<TimelineRowsProps> = ({ scrollContainerRef }) => {
   );
 
   return (
-    <PitchRowsScope
-      viewportRef={scrollContainerRef}
-      style={{ width: totalWidth + GUTTER_WIDTH, minWidth: "100%", height: totalHeight }}
-    >
-      <Virtuoso
-        key={`${openProjectId}:${offscreenLayoutKey}`}
-        data={visibleRows}
-        computeItemKey={rowKey}
-        itemContent={renderRow}
-        style={{ height: "100%", width: "100%" }}
-        customScrollParent={scrollContainerRef.current ?? undefined}
-        overscan={200}
-        heightEstimates={heightEstimates}
-        increaseViewportBy={{ top: bandHeight, bottom: 0 }}
+    <>
+      <PitchRowsScope
+        viewportRef={scrollContainerRef}
+        style={{ width: totalWidth + GUTTER_WIDTH, minWidth: "100%", height: totalHeight }}
+      >
+        <Virtuoso
+          key={`${openProjectId}:${offscreenLayoutKey}`}
+          data={visibleRows}
+          computeItemKey={rowKey}
+          itemContent={renderRow}
+          style={{ height: "100%", width: "100%" }}
+          customScrollParent={scrollContainerRef.current ?? undefined}
+          overscan={200}
+          heightEstimates={heightEstimates}
+          increaseViewportBy={{ top: bandHeight, bottom: 0 }}
+        />
+      </PitchRowsScope>
+      <ScrollEndPadding
+        scrollContainerRef={scrollContainerRef}
+        contentWidth={totalWidth + GUTTER_WIDTH}
+        contentHeight={bandHeight + totalHeight}
+        coveredTop={bandHeight}
       />
-    </PitchRowsScope>
+    </>
   );
 };
 

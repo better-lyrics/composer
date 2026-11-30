@@ -5,34 +5,25 @@ import type { Aligner } from "@/audio/alignment/types";
 import { loadVocalsPcm } from "@/audio/alignment/vocals-pcm";
 import { isModelHostingConfigured } from "@/audio/separation/model-registry";
 import type { AnchorChain } from "@/domain/alignment/anchor";
-import { hasCjk } from "@/domain/alignment/cjk";
-import { canAlignLanguage, hanReadingFor, songLanguage } from "@/domain/alignment/language";
+import { songLanguage } from "@/domain/alignment/language";
 import { newSyllableGroups, retimeInnerBoundaries } from "@/domain/alignment/syllable-retime";
 import { sanitizeIntervals } from "@/domain/alignment/words";
 import { applyAlignedTimings, retimeNewSyllables } from "insync/commands/alignment";
 import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
 import { mainTrack, timedSyllables } from "insync/line-track";
-import { alignLine, isAbortError } from "@/stores/alignment-line";
-import {
-  type AlignedWords,
-  alignedUpdates,
-  movesExistingWords,
-  type PlannedLine,
-  planLines,
-  segmentFor,
-} from "@/stores/alignment-plan";
+import { alignJob, isAbortError } from "@/stores/alignment-line";
+import { type AlignedJob, alignedLineCount, alignedUpdates, readingsFor } from "@/stores/alignment-jobs";
+import { type AlignTarget, movesExistingWords, planLines, planLyrics, segmentFor } from "@/stores/alignment-plan";
 import { recordRealignedLines } from "@/stores/alignment-record";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 import { useSettingsStore } from "@/stores/settings";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
 
 type AlignmentStatus = "idle" | "downloading" | "running" | "error";
 
-type AlignmentErrorCode = "unavailable" | "unsupported-language" | "needs-vocals" | "needs-model" | "failed";
+type AlignmentErrorCode = "unavailable" | "needs-vocals" | "needs-model" | "failed";
 
 interface AlignmentError {
   code: AlignmentErrorCode;
@@ -61,6 +52,8 @@ interface AlignOptions {
 interface AlignmentState {
   status: AlignmentStatus;
   progress: { done: number; total: number };
+  /** While downloading: the vocal model is freeing GPU memory before this one loads. */
+  unloadingVocalModel: boolean;
   error: AlignmentError | null;
   modelCached: boolean;
   /** Download size of the selected model and its dictionary, once resolved. */
@@ -68,8 +61,8 @@ interface AlignmentState {
 }
 
 interface AlignmentActions {
-  /** Aligns the given lines, or every eligible line when omitted. */
-  alignLines: (lineIds?: readonly string[], options?: AlignOptions) => Promise<AlignmentResult | null>;
+  /** Aligns the given tracks, or every eligible line when omitted. */
+  alignLines: (targets?: readonly AlignTarget[], options?: AlignOptions) => Promise<AlignmentResult | null>;
   cancel: () => void;
   dismissError: () => void;
   refreshModelCached: (modelId?: string) => Promise<void>;
@@ -105,6 +98,7 @@ function fail(set: (partial: Partial<AlignmentState>) => void, code: AlignmentEr
 const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) => ({
   status: "idle",
   progress: { done: 0, total: 0 },
+  unloadingVocalModel: false,
   error: null,
   modelCached: false,
   modelSizeBytes: null,
@@ -118,15 +112,15 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
     if (get().status === "error") set({ status: "idle", error: null });
   },
 
-  alignLines: async (lineIds, options = {}) => {
+  alignLines: async (targets, options = {}) => {
     const status = get().status;
     if (status === "running" || status === "downloading") return null;
     const aligner: Aligner = hubertfaAligner;
     const project = useProjectStore.getState();
-    const planned = planLines(project.lines, lineIds, options.realign ?? false);
+    const planned = planLines(project.lines, targets, options.realign ?? false);
     if (planned.length === 0) return { aligned: 0, skipped: 0, fellBack: 0, unknownWords: [], guessedWords: [] };
     // Claims the run and makes it cancellable before the first await.
-    set({ status: "downloading", error: null, progress: { done: 0, total: 0 } });
+    set({ status: "downloading", error: null, progress: { done: 0, total: 0 }, unloadingVocalModel: false });
     controller = new AbortController();
     const { signal } = controller;
     // One model for the whole run, even if the setting changes while it starts.
@@ -135,11 +129,7 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
     try {
       const assets = await resolveAlignmentAssets(modelId);
       if (!assets) return fail(set, "unavailable", "Auto-align isn't available on this deployment.");
-      if (!canAlignLanguage(project.metadata.language, assets.languages)) {
-        return fail(set, "unsupported-language", "The alignment model doesn't cover this song's language.");
-      }
-      const hanReading = hanReadingFor(project.metadata.language, project.lines);
-      const japanese = hanReading === "ja" && planned.some((p) => hasCjk(lineText(p.line, getSplitCharacter())));
+      const { reading, japanese } = readingsFor(project, planned);
       const vocalsUrl = useSeparationStore.getState().stemUrls.vocals;
       if (!vocalsUrl) {
         return fail(
@@ -155,23 +145,24 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
       await aligner.prepare((loaded, total) => set({ progress: { done: loaded, total } }), signal, {
         japanese,
         modelId,
+        onUnloadingVocalModel: (unloadingVocalModel) => set({ unloadingVocalModel }),
       });
       set({ status: "running", modelCached: true, progress: { done: 0, total: planned.length } });
       const pcm = await loadVocalsPcm(vocalsUrl);
-      const aligned: AlignedWords[] = [];
-      const plannedById = new Map<string, PlannedLine>();
+      const jobs: AlignedJob[] = [];
       const unknownWords = new Set<string>();
       const guessedWords = new Set<string>();
       let fellBack = 0;
 
       const anchors = songLanguage(project.metadata.language, project.lines) === "en";
+      const smooth = useSettingsStore.getState().smoothAlignedWords;
       let chain: AnchorChain | null = null;
       for (const [index, plan] of planned.entries()) {
         signal.throwIfAborted();
         // react-doctor-disable-next-line react-doctor/async-await-in-loop -- lines align in order: each may anchor on the one before
-        const { result, timings, ...next } = await alignLine(
+        const { result, timings, ...next } = await alignJob(
           plan,
-          { aligner, pcm, hanReading, signal, anchors },
+          { aligner, pcm, reading, signal, anchors, smooth },
           chain,
         );
         chain = next.chain;
@@ -179,8 +170,7 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
         for (const word of result.guessedWords) guessedWords.add(word);
         if (timings) {
           if (result.fellBack) fellBack++;
-          aligned.push({ id: plan.line.id, words: timings });
-          plannedById.set(plan.line.id, plan);
+          jobs.push({ plan, words: timings });
         }
         set({ progress: { done: index + 1, total: planned.length } });
       }
@@ -190,7 +180,7 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
       // Another project can share line ids and text (a duplicate, a re-import); this run's timing isn't its.
       if (latest.projectSession !== project.projectSession) throw new DOMException("Project changed", "AbortError");
       const currentById = new Map(latest.lines.map((l) => [l.id, l]));
-      const applicable = alignedUpdates(aligned, currentById, plannedById);
+      const applicable = alignedUpdates(jobs, currentById);
       if (applicable.length > 0) {
         latest.commit(applyAlignedTimings(applicable));
         // Shared group copies change in the same write; linked siblings may be replaced with their timing unchanged.
@@ -201,7 +191,7 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
       set({ status: "idle", progress: { done: 0, total: 0 } });
       return {
         aligned: applicable.length,
-        skipped: aligned.length - applicable.length,
+        skipped: alignedLineCount(jobs) - applicable.length,
         fellBack,
         unknownWords: [...unknownWords],
         guessedWords: [...guessedWords],
@@ -237,9 +227,8 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
         return groups.length > 0 ? [[line.id, groups] as const] : [];
       }),
     );
-    const planned = planLines(project.lines, [...groupsOf.keys()], true);
-    const hanReading = hanReadingFor(project.metadata.language, project.lines);
-    const japanese = hanReading === "ja" && planned.some((p) => hasCjk(lineText(p.line, getSplitCharacter())));
+    const planned = planLyrics(project.lines, [...groupsOf.keys()]);
+    const { reading, japanese } = readingsFor(project, planned);
     const vocalsUrl = useSeparationStore.getState().stemUrls.vocals;
     const modelId = useSettingsStore.getState().alignmentModelId;
     // A split never starts a model load; this only runs with one kept in memory.
@@ -248,19 +237,17 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
     controller = new AbortController();
     const { signal } = controller;
     try {
-      const assets = await resolveAlignmentAssets(modelId);
-      if (!assets || !canAlignLanguage(project.metadata.language, assets.languages)) return;
       const pcm = await loadVocalsPcm(vocalsUrl);
-      const retimed: AlignedWords[] = [];
+      const retimed: AlignedJob[] = [];
       for (const plan of planned) {
         signal.throwIfAborted();
-        const { segment, window } = segmentFor(plan, hanReading, pcm);
+        const { segment, window } = segmentFor(plan, reading, pcm);
         // react-doctor-disable-next-line react-doctor/async-await-in-loop -- the worker aligns one line at a time, and cancel follows each line
         const result = await aligner.align(segment, signal);
         const intervals = sanitizeIntervals(result.intervals, window);
         const groups = groupsOf.get(plan.line.id) ?? [];
         if (!result.fellBack) {
-          retimed.push({ id: plan.line.id, words: retimeInnerBoundaries(plan.existing!, groups, intervals) });
+          retimed.push({ plan, words: retimeInnerBoundaries(plan.existing!, groups, intervals) });
         }
         set({ progress: { done: planned.indexOf(plan) + 1, total: planned.length } });
       }
@@ -268,8 +255,7 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
       const latest = useProjectStore.getState();
       if (latest.projectSession !== project.projectSession) return;
       const currentById = new Map(latest.lines.map((l) => [l.id, l]));
-      const plannedById = new Map(planned.map((p) => [p.line.id, p]));
-      const applicable = alignedUpdates(retimed, currentById, plannedById, movesExistingWords);
+      const applicable = alignedUpdates(retimed, currentById, movesExistingWords);
       // Part of the split, so one undo takes back both; anything done since leaves the split as it was.
       if (latest.isCurrentStep(step) && applicable.length > 0) latest.commit(retimeNewSyllables(applicable), "amend");
     } catch (err) {

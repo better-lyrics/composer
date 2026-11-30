@@ -4,11 +4,13 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { pasteLyrics } from "insync/commands/edit-text";
-import { lineFromFields } from "insync/line-from-fields";
+import { fieldsOfLine, type LineFields, lineFromFields } from "insync/line-from-fields";
 import { lineText } from "insync/line-text";
+import type { LyricLine } from "insync/line";
 import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { newWordId } from "insync/word-id";
 import { useAlignmentStore } from "@/stores/alignment";
+import { countAlignableLines } from "@/stores/alignment-plan";
 import { INITIAL_STATE, useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 import { createGroup, createWords } from "@/test/factories";
@@ -24,6 +26,14 @@ const seen = vi.hoisted(() => ({
   calls: [] as { line: string; anchor: string | null }[],
   // How far the model moves a line's anchor word from where the line before put it, by the line's first word.
   anchorMoves: {} as Record<string, number>,
+  // Whether the loaded model finds lines itself, and each call's window: where it begins and whether it is wide.
+  findsLines: false,
+  windows: [] as { begin: number; wide: boolean }[],
+  // Each call's window in song time, by its first word, and the gated calls with how many neighbour words they gave.
+  spans: {} as Record<string, [number, number]>,
+  gated: [] as { line: string; neighbours: number }[],
+  // How many times the CTC search ran.
+  locates: 0,
 }));
 
 // Real model resolution: hosting is configured, the manifest fetch finds none
@@ -44,7 +54,12 @@ vi.mock("@/audio/alignment/hubertfa/hubertfa-aligner", async () => {
   type Segment = Parameters<typeof splitByCharacters>[0] & {
     hanReading: string;
     windowBegin: number;
+    samples: Float32Array;
+    sampleRate: number;
     anchor?: string[];
+    wide?: boolean;
+    gated?: boolean;
+    context?: { previous: string[][]; next: string[][] };
   };
   return {
     hubertfaAligner: {
@@ -55,11 +70,20 @@ vi.mock("@/audio/alignment/hubertfa/hubertfa-aligner", async () => {
       },
       release: () => {},
       isLoaded: () => true,
-      locate: async () => null,
+      findsLines: () => seen.findsLines,
+      locate: async () => {
+        seen.locates++;
+        return null;
+      },
       align: async (segment: Segment) => {
         seen.segments.push({ hanReading: segment.hanReading, parts: segment.words.map((w) => w.parts) });
         const line = segment.words[0].text;
         seen.calls.push({ line, anchor: segment.anchor?.join("") ?? null });
+        seen.windows.push({ begin: segment.windowBegin, wide: segment.wide ?? false });
+        const { windowBegin, samples, sampleRate } = segment;
+        seen.spans[line] = [windowBegin, windowBegin + samples.length / sampleRate];
+        const neighbours = (segment.context?.previous.length ?? 0) + (segment.context?.next.length ?? 0);
+        if (segment.gated) seen.gated.push({ line, neighbours });
         // An anchored window starts 0.1 s before the anchor word.
         const placed = segment.windowBegin + 0.1 + (seen.anchorMoves[line] ?? 0);
         const anchor = segment.anchor ? { begin: placed, end: placed + 0.2 } : null;
@@ -78,6 +102,40 @@ vi.mock("@/audio/alignment/hubertfa/hubertfa-aligner", async () => {
   };
 });
 
+interface SeedWord {
+  text: string;
+  begin: number;
+  end: number;
+}
+
+type SeedLine = Omit<LineFields, "words" | "backgroundWords"> & {
+  words?: SeedWord[];
+  backgroundWords?: SeedWord[];
+};
+
+// Lines spelled as flat fields, with syllable text that carries its trailing space.
+function seed(lines: readonly SeedLine[]): void {
+  const restored = lines.map(({ words, backgroundWords, ...fields }) =>
+    lineFromFields(
+      {
+        ...fields,
+        ...(words && { words: createWords(words) }),
+        ...(backgroundWords && { backgroundWords: createWords(backgroundWords) }),
+      },
+      DEFAULT_SPLIT_CHARACTER,
+    ),
+  );
+  useProjectStore.getState().restoreLyrics({ lines: restored });
+}
+
+function fields(line: LyricLine): LineFields {
+  return fieldsOfLine(line, DEFAULT_SPLIT_CHARACTER);
+}
+
+function spaced(words: readonly { text: string; sep: string }[] | undefined): string[] | undefined {
+  return words?.map((word) => word.text + word.sep);
+}
+
 describe("alignment store", () => {
   beforeEach(() => {
     cached.value = true;
@@ -86,6 +144,11 @@ describe("alignment store", () => {
     seen.fallBackAfter = null;
     seen.calls = [];
     seen.anchorMoves = {};
+    seen.findsLines = false;
+    seen.windows = [];
+    seen.spans = {};
+    seen.gated = [];
+    seen.locates = 0;
     useProjectStore.setState({ groups: [] });
     useProjectStore.setState(INITIAL_STATE);
     useAlignmentStore.setState({ status: "idle", progress: { done: 0, total: 0 }, error: null });
@@ -108,6 +171,26 @@ describe("alignment store", () => {
     expect(timedSyllables(mainTrack(line))[0].begin).toBeGreaterThanOrEqual(10);
     expect(timedSyllables(mainTrack(line))[1].end).toBeLessThanOrEqual(12);
     expect(roleWords(empty, "main")).toBeUndefined();
+  });
+
+  it("aligns a line once, in a wide window, with a model that finds lines", async () => {
+    seen.findsLines = true;
+    seed([
+      { id: "L1", text: "hello there", agentId: "v1", begin: 10, end: 12 },
+      { id: "L2", text: "again now", agentId: "v1", begin: 12, end: 14 },
+    ]);
+
+    await useAlignmentStore.getState().alignLines();
+
+    // No search before it, no anchor on the line before, and no second pass in a tighter window.
+    expect(seen.calls).toEqual([
+      { line: "hello", anchor: null },
+      { line: "again", anchor: null },
+    ]);
+    expect(seen.windows).toEqual([
+      { begin: 7.5, wide: true },
+      { begin: 9.5, wide: true },
+    ]);
   });
 
   it("regression: aligns the last line tapped in Line mode, which a tap never ended", async () => {
@@ -224,7 +307,10 @@ describe("alignment store", () => {
       ],
     });
 
-    await useAlignmentStore.getState().alignLines(["L1", "L3"]);
+    await useAlignmentStore.getState().alignLines([
+      { lineId: "L1", track: "word" },
+      { lineId: "L3", track: "word" },
+    ]);
 
     const [first, second, third] = useProjectStore.getState().lines;
     expect(timedSyllables(mainTrack(first))).toEqual(words);
@@ -252,6 +338,177 @@ describe("alignment store", () => {
     expect(after[0].begin).toBe(1);
     expect(after[2].end).toBeCloseTo(3);
     expect(after[1].begin).not.toBe(1.1);
+  });
+
+  it("aligns a line's background vocals as their own run, from just before the line to just past its end", async () => {
+    // Tapping a line seeds its background words with a guess; alignment may move them anywhere in their window.
+    const seeded = [
+      { text: "oh ", begin: 11, end: 11.5 },
+      { text: "yeah", begin: 11.5, end: 12 },
+    ];
+    seed([
+      {
+        id: "L1",
+        text: "hello there",
+        agentId: "v1",
+        begin: 10,
+        end: 12,
+        backgroundText: "oh yeah",
+        backgroundWords: seeded,
+      },
+    ]);
+
+    const result = await useAlignmentStore.getState().alignLines();
+
+    expect(result).toMatchObject({ aligned: 1, skipped: 0 });
+    expect(seen.segments.map((s) => s.parts)).toEqual([
+      [["hello"], ["there"]],
+      [["oh"], ["yeah"]],
+    ]);
+    const bg = fields(useProjectStore.getState().lines[0]).backgroundWords!;
+    expect(spaced(bg)).toEqual(["oh ", "yeah"]);
+    // The window runs 0.3 s before the line to 0.15 s after it; the fake aligner fills the line itself.
+    expect(seen.spans.oh[0]).toBeCloseTo(9.7);
+    expect(seen.spans.oh[1]).toBeCloseTo(12.15);
+    expect(bg[0].begin).toBe(10);
+    expect(bg[1].end).toBeCloseTo(12);
+  });
+
+  it("gates background vocals in their own window, alone, with a model that finds lines", async () => {
+    seen.findsLines = true;
+    seed([
+      { id: "L1", text: "hello there", agentId: "v1", begin: 10, end: 12, backgroundText: "oh yeah" },
+      { id: "L2", text: "again now", agentId: "v1", begin: 12, end: 14 },
+    ]);
+
+    await useAlignmentStore.getState().alignLines();
+
+    expect(seen.calls.map((call) => call.line)).toEqual(["hello", "oh", "again"]);
+    // The lyrics get the wide window and their neighbours; the background words neither.
+    expect(seen.windows.map((window) => window.wide)).toEqual([true, false, true]);
+    expect(seen.gated).toEqual([{ line: "oh", neighbours: 0 }]);
+    expect(seen.spans.oh[0]).toBeCloseTo(9.7);
+    expect(seen.spans.oh[1]).toBeCloseTo(12.15);
+  });
+
+  it("aligns only the targeted track of a line", async () => {
+    const background = [
+      { text: "oh ", begin: 12.5, end: 12.6 },
+      { text: "yeah", begin: 12.6, end: 13.5 },
+    ];
+    const line = { id: "L1", text: "hello there", agentId: "v1", backgroundText: "oh yeah" };
+    seed([{ ...line, begin: 10, end: 12, backgroundWords: background }]);
+
+    await useAlignmentStore.getState().alignLines([{ lineId: "L1", track: "bg" }], { realign: true });
+
+    const alignedLine = useProjectStore.getState().lines[0];
+    const aligned = fields(alignedLine);
+    expect([aligned.begin, aligned.end, aligned.words]).toEqual([10, 12, undefined]);
+    expect(spaced(aligned.backgroundWords)).toEqual(["oh ", "yeah"]);
+    // The job spans the line and the background words, which run past it.
+    expect(seen.spans.oh[0]).toBeCloseTo(9.7);
+    expect(seen.spans.oh[1]).toBeCloseTo(13.65);
+    expect(aligned.backgroundWords![0].begin).toBe(10);
+    expect(aligned.backgroundWords![1].end).toBeCloseTo(13.5);
+
+    await useAlignmentStore.getState().alignLines([{ lineId: "L1", track: "word" }]);
+
+    const after = useProjectStore.getState().lines[0];
+    expect(spaced(roleWords(after, "main"))).toEqual(["hello ", "there"]);
+    expect(roleWords(after, "bg")).toBe(roleWords(alignedLine, "bg"));
+  });
+
+  it("regression: aligns picked background vocals on a line with only line timing, without re-aligning", async () => {
+    const seeded = [
+      { text: "oh ", begin: 10, end: 10.3 },
+      { text: "yeah", begin: 10.3, end: 10.6 },
+    ];
+    const line = { id: "L1", text: "hello there", agentId: "v1", begin: 10, end: 12, backgroundText: "oh yeah" };
+    seed([{ ...line, backgroundWords: seeded }]);
+    const both = [
+      { lineId: "L1", track: "word" as const },
+      { lineId: "L1", track: "bg" as const },
+    ];
+    const lines = useProjectStore.getState().lines;
+    expect(countAlignableLines(lines, both)).toEqual({ lineTimed: 1, wordTimed: 0, background: 1, lines: 1 });
+    expect(countAlignableLines(lines, [both[1]])).toEqual({ lineTimed: 0, wordTimed: 0, background: 1, lines: 1 });
+
+    // What the Timeline passes for these counts.
+    await useAlignmentStore.getState().alignLines(both, { realign: false });
+
+    const aligned = useProjectStore.getState().lines[0];
+    expect(spaced(roleWords(aligned, "main"))).toEqual(["hello ", "there"]);
+    expect(seen.spans.oh[0]).toBeCloseTo(9.7);
+    expect(roleWords(aligned, "bg")![1].end).toBeCloseTo(12);
+  });
+
+  it("aligns background vocals without the lyrics' anchor, CTC search or 0.6 s lead-in, leaving the lyrics as they'd be without them", async () => {
+    const lyrics = [
+      { id: "L0", text: "before", agentId: "v1", words: [{ text: "before", begin: 8, end: 9.5 }] },
+      { id: "L1", text: "one two", agentId: "v1", begin: 10, end: 11.5 },
+      { id: "L2", text: "three four", agentId: "v1", begin: 11.5, end: 13 },
+    ];
+    const seeded = [
+      { text: "oh ", begin: 10, end: 10.3 },
+      { text: "yeah", begin: 10.3, end: 10.6 },
+    ];
+    seed(lyrics);
+    await useAlignmentStore.getState().alignLines();
+    const without = { lines: useProjectStore.getState().lines, calls: seen.calls, locates: seen.locates };
+
+    useProjectStore.setState(INITIAL_STATE);
+    seen.calls = [];
+    seen.locates = 0;
+    seed(lyrics.map((l) => (l.id === "L1" ? { ...l, backgroundText: "oh yeah", backgroundWords: seeded } : l)));
+    await useAlignmentStore.getState().alignLines();
+
+    // L2 still anchors on L1's last lyric word, and the background job has no anchor and no CTC search.
+    expect(seen.calls).toEqual([
+      { line: "one", anchor: null },
+      { line: "oh", anchor: null },
+      { line: "three", anchor: "two" },
+    ]);
+    expect(seen.locates).toBe(without.locates);
+    expect(seen.calls.filter((c) => c.line !== "oh")).toEqual(without.calls);
+    const mainWords = (lines: readonly LyricLine[]) => lines.map((l) => roleWords(l, "main"));
+    expect(mainWords(useProjectStore.getState().lines)).toEqual(mainWords(without.lines));
+    // L0 ends before L1's tap, so L1's lyrics and background vocals both start 0.3 s early; the background
+    // vocals stop 0.15 s after L1, not at L2's end.
+    expect(seen.spans.one[0]).toBeCloseTo(9.7);
+    expect(seen.spans.oh[0]).toBeCloseTo(9.7);
+    expect(seen.spans.oh[1]).toBeCloseTo(11.65);
+  });
+
+  it("runs the background vocals of a line no tap ended on to the song's end, 15 s at most", async () => {
+    const lyrics = [
+      { id: "L1", text: "one two", agentId: "v1", begin: 10, end: 12 },
+      { id: "L2", text: "three four", agentId: "v1", begin: 12, end: 12 },
+    ];
+    const seeded = [
+      { text: "oh ", begin: 12, end: 12.3 },
+      { text: "yeah", begin: 12.3, end: 12.6 },
+    ];
+    seed(lyrics.map((l) => (l.id === "L2" ? { ...l, backgroundText: "oh yeah", backgroundWords: seeded } : l)));
+
+    await useAlignmentStore.getState().alignLines();
+
+    // L1 ends at L2's tap, so there's no lead-in; without the cap the window would run to the 60 s song's end.
+    expect(seen.spans.oh[0]).toBeCloseTo(12);
+    expect(seen.spans.oh[1]).toBeCloseTo(27);
+  });
+
+  it("keeps background words the model can't place", async () => {
+    const seeded = [{ text: "zzz", begin: 10, end: 10.3 }];
+    const line = { id: "L1", text: "hello there", agentId: "v1", begin: 10, end: 12, backgroundText: "zzz" };
+    seed([{ ...line, backgroundWords: seeded }]);
+    const before = roleWords(useProjectStore.getState().lines[0], "bg");
+
+    const result = await useAlignmentStore.getState().alignLines();
+
+    expect(result).toMatchObject({ aligned: 1, fellBack: 0, unknownWords: ["zzz"] });
+    const after = useProjectStore.getState().lines[0];
+    expect(spaced(roleWords(after, "main"))).toEqual(["hello ", "there"]);
+    expect(roleWords(after, "bg")).toBe(before);
   });
 
   it("switches the Sync tab to word mode once lines have word timing", async () => {
@@ -365,7 +622,7 @@ describe("alignment store", () => {
       ],
     });
 
-    await useAlignmentStore.getState().alignLines(["L1"]);
+    await useAlignmentStore.getState().alignLines([{ lineId: "L1", track: "word" }]);
 
     expect(lineText(useProjectStore.getState().lines[1], DEFAULT_SPLIT_CHARACTER)).toBe("one more line");
   });
@@ -513,13 +770,22 @@ describe("alignment store", () => {
     expect(seen.segments[1].parts).toEqual([["き", "み", "と"], ["dance"]]);
   });
 
-  it("refuses lyrics in other languages", async () => {
+  it("regression: reads kanji as Japanese when only the background vocals have kana", async () => {
+    seed([{ id: "L1", text: "hello there", agentId: "v1", begin: 1, end: 2, backgroundText: "私の声" }]);
+
+    await useAlignmentStore.getState().alignLines();
+
+    expect(seen.japanese).toEqual([true]);
+    expect(seen.segments.map((s) => s.hanReading)).toEqual(["ja", "ja"]);
+  });
+
+  it("still aligns a song in a language the model doesn't cover", async () => {
     useProjectStore.setState({ metadata: { ...INITIAL_STATE.metadata, language: "ko" } });
     useProjectStore.getState().restoreLyrics({
       lines: [lineFromFields({ id: "L1", text: "one", agentId: "v1", begin: 1, end: 2 }, DEFAULT_SPLIT_CHARACTER)],
     });
 
-    expect(await useAlignmentStore.getState().alignLines()).toBeNull();
-    expect(useAlignmentStore.getState().error?.code).toBe("unsupported-language");
+    expect((await useAlignmentStore.getState().alignLines())?.aligned).toBe(1);
+    expect(useAlignmentStore.getState().error).toBeNull();
   });
 });

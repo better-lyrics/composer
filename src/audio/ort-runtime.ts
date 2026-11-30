@@ -1,3 +1,4 @@
+import { watchGpuDeviceErrors } from "@/audio/gpu-device-errors";
 import { recordKernel } from "@/audio/separation/gpu-profile";
 
 type Backend = "webgpu" | "wasm";
@@ -20,6 +21,7 @@ interface SessionOptions {
 interface GpuDeviceLike {
   queue: { onSubmittedWorkDone(): Promise<void> };
   lost: Promise<{ reason: string; message: string }>;
+  destroy(): void;
 }
 
 interface OrtSession {
@@ -33,7 +35,10 @@ interface Ort {
   InferenceSession: {
     create(bytes: ArrayBuffer | Uint8Array, opts: SessionOptions): Promise<OrtSession>;
   };
-  Tensor: new (dtype: "float32", data: Float32Array, dims: number[]) => OrtTensor;
+  Tensor: {
+    new (dtype: "float32", data: Float32Array, dims: number[]): OrtTensor;
+    new (dtype: "int64", data: BigInt64Array, dims: number[]): OrtTensor;
+  };
   env: {
     wasm: { wasmPaths?: string; numThreads?: number };
     webgpu?: {
@@ -51,6 +56,8 @@ interface Ort {
 const WEBGPU_POWER_PREFERENCE = "high-performance";
 
 const loaded: Partial<Record<Backend, Ort>> = {};
+// Reading ORT's device before its first WebGPU session would create one, so the device is only read once a session was tried.
+let webGpuSessionTried = false;
 
 // The CDN WASM/JSEP loader files must match the bundled JS version exactly.
 function getOrtVersion(): string {
@@ -60,6 +67,7 @@ function getOrtVersion(): string {
 async function loadOrt(backend: Backend, profile: boolean): Promise<Ort> {
   const cached = loaded[backend];
   if (cached) return cached;
+  if (backend === "webgpu") watchGpuDeviceErrors();
   const mod = backend === "wasm" ? await import("onnxruntime-web") : await import("onnxruntime-web/webgpu");
   const candidate = (mod as unknown as { default?: Ort }).default ?? (mod as unknown as Ort);
   candidate.env.wasm.numThreads = 1;
@@ -75,8 +83,11 @@ async function loadOrt(backend: Backend, profile: boolean): Promise<Ort> {
 }
 
 function createSession(runtime: Ort, modelBytes: ArrayBuffer, backend: Backend): Promise<OrtSession> {
+  if (backend === "webgpu") webGpuSessionTried = true;
+  // WebGPU alone: with "wasm" listed too, ORT quietly opens the model on the CPU when WebGPU fails to start, and the
+  // caller couldn't say why. Operators WebGPU lacks still run on the CPU either way.
   return runtime.InferenceSession.create(modelBytes, {
-    executionProviders: backend === "webgpu" ? ["webgpu", "wasm"] : ["wasm"],
+    executionProviders: [backend],
     graphOptimizationLevel: "all",
   });
 }
@@ -88,6 +99,7 @@ function createChainedWebGpuSession(
   modelBytes: Uint8Array,
   keepOutputOnGpu: boolean,
 ): Promise<OrtSession> {
+  webGpuSessionTried = true;
   return runtime.InferenceSession.create(modelBytes, {
     executionProviders: [{ name: "webgpu", storageBufferCacheMode: "bucket" }],
     graphOptimizationLevel: "all",
@@ -95,5 +107,25 @@ function createChainedWebGpuSession(
   });
 }
 
-export { WEBGPU_POWER_PREFERENCE, createChainedWebGpuSession, createSession, loadOrt };
+// Chrome 152 to 158 deadlock the whole tab when a GPU reply arrives while a worker waits on the GPU
+// (crbug.com/574515421). Releasing a model and ending a worker both wait on it, so before a worker ends, the GPU
+// finishes its work, the sessions are released one at a time, and the device is destroyed: nothing is left to reply.
+async function releaseWebGpu(runtime: Ort | null, sessions: readonly (OrtSession | null)[]): Promise<void> {
+  try {
+    const device = webGpuSessionTried && runtime?.env.webgpu?.device ? await runtime.env.webgpu.device : null;
+    await device?.queue.onSubmittedWorkDone();
+    for (const session of sessions) {
+      // react-doctor-disable-next-line react-doctor/async-await-in-loop -- releasing them together floods the GPU
+      await session?.release?.();
+    }
+    if (!device) return;
+    await device.queue.onSubmittedWorkDone();
+    device.destroy();
+    await device.lost;
+  } catch (err) {
+    console.warn("[ort-runtime] couldn't release WebGPU cleanly before the worker ends", err);
+  }
+}
+
+export { WEBGPU_POWER_PREFERENCE, createChainedWebGpuSession, createSession, loadOrt, releaseWebGpu };
 export type { Backend, GpuDeviceLike, Ort, OrtSession, OrtTensor };

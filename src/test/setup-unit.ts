@@ -1,4 +1,5 @@
 import { beforeEach } from "vitest";
+import { __resetPlaybackClockForTests } from "@/audio/playback-clock";
 import "@/test/word-id-equality";
 import "@/test/word-id-invariant";
 import { resetMusicBrainzQueue } from "@/lib/musicbrainz-client";
@@ -12,4 +13,5 @@ beforeEach(async () => {
   useSettingsStore.setState({ musicBrainzLookup: "off" });
   resetMusicBrainzQueue();
   __resetPersistenceSettledForTests();
+  __resetPlaybackClockForTests();
 });

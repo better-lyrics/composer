@@ -160,36 +160,36 @@ body {
   --blyrics-translated-color: color-mix(in oklab, var(--color-composer-text) 60%, transparent);
 }
 
-/* lyrics.css paints the romanization pill in fixed white, which vanishes on light themes. */
+/* The romanization pill's default is fixed white, which vanishes on light themes. */
 braccato-lyrics .blyrics--romanized {
-  background: color-mix(in oklab, var(--color-composer-text) 5%, transparent);
-  border-color: color-mix(in oklab, var(--color-composer-text) 10%, transparent);
+  --blyrics-romanized-bg-color: color-mix(in oklab, var(--color-composer-text) 5%, transparent);
 }
 
 /* The element is the scroller braccato autoscrolls, which is what centres the
-   active line. */
+   active line. The scrollbar only shows while a reader scrolls, but it keeps its
+   width throughout: a gutter that went away on resume would resize the lines, and
+   braccato would take the scroll that relayout causes for the reader's again. */
 braccato-lyrics {
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 }
 
 braccato-lyrics::-webkit-scrollbar {
-  display: none;
+  width: 6px;
+}
+
+braccato-lyrics::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
 }
 
 braccato-lyrics:has(.blyrics-user-scrolling) {
   scrollbar-color: color-mix(in srgb, var(--color-composer-text) 15%, transparent) transparent;
-  scrollbar-width: thin;
-}
-
-braccato-lyrics:has(.blyrics-user-scrolling)::-webkit-scrollbar {
-  display: block;
-  width: 6px;
 }
 
 braccato-lyrics:has(.blyrics-user-scrolling)::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--color-composer-text) 15%, transparent);
-  border-radius: 3px;
 }
 
 /* lyrics.css spends --blyrics-padding-bottom but hardcodes the top. */
@@ -215,6 +215,17 @@ braccato-lyrics .blyrics-container {
    renderer's own opacity instead of overriding it. */
 [data-lyrics-layout] [data-outside-focus] {
   filter: opacity(0.3);
+}
+
+/* Braccato draws on a canvas and reads each line's colours, so its fade scales their alpha instead. */
+braccato-lyrics [data-outside-focus] {
+  filter: none;
+  --blyrics-lyric-active-color: color(from var(--blyrics-text-color) srgb r g b / calc(alpha * 0.3));
+  --blyrics-lyric-inactive-color: color(
+    from var(--blyrics-text-color) srgb r g b / calc(var(--blyrics-inactive-opacity) * 0.3)
+  );
+  --blyrics-ui-text-color: color-mix(in oklab, var(--color-composer-text) 30%, transparent);
+  --blyrics-translated-color: color-mix(in oklab, var(--color-composer-text) 18%, transparent);
 }
 
 /* Text selection. Excludes animated Timeline and lyric parts: a match restyles their subtree on every animation frame */
@@ -1279,6 +1290,19 @@ braccato-lyrics .blyrics-container {
   }
   [data-pitch-arriving="prep"] .word-face > span {
     transition: none;
+  }
+}
+
+/* Time past the song's end, in the ruler and the rows. */
+@layer components {
+  .timeline-run-out {
+    background-color: color-mix(in oklab, var(--color-composer-bg-dark) 40%, transparent);
+    background-image: linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--divider) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
   }
 }
 

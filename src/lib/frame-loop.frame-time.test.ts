@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { advanceFrames, type FrameLoopModule, loadFrameLoop } from "@/test/frame-loop-harness";
 
 let frameLoop: FrameLoopModule;
+// Uninstalling fake timers after a test replaced these deletes them, and test files share a window.
+const { requestAnimationFrame, cancelAnimationFrame } = window;
 
 beforeEach(async () => {
   frameLoop = await loadFrameLoop();
@@ -9,6 +11,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.useRealTimers();
+  Object.assign(window, { requestAnimationFrame, cancelAnimationFrame });
 });
 
 describe("frameTime", () => {

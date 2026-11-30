@@ -16,6 +16,8 @@ interface AlignmentModel {
   label: string;
   modelUrl: string;
   dictionaryUrl: string;
+  /** The model's own phones for every language but English (`readers/phone-table.ts`); null for the bundled ones. */
+  phonesUrl: string | null;
   approxBytes: number;
   /** Base language codes the checkpoint was trained for, such as "en". */
   languages: string[];
@@ -43,7 +45,11 @@ const BUILTIN_ALIGNMENT_MODEL = {
 const RECOMMENDED_ALIGNMENT_MODEL = "recommended";
 const DICTIONARY_FILENAME = "hubertfa_v007_cmudict.txt";
 const DICTIONARY_APPROX_BYTES = 3.3 * MIB;
-const MANIFEST_FILENAME = "hubertfa-models.json";
+// A checkpoint that finds lines takes inputs older builds don't send, so those are listed in a second manifest
+// that older builds never read; one with its own phone table means other sounds on some rows, so builds that can't
+// read the table never see it, in a third. The first manifest that loads is the whole list, and a deployment with
+// only an older one keeps working.
+const MANIFEST_FILENAMES = ["hubertfa-models-3.json", "hubertfa-models-2.json", "hubertfa-models.json"];
 const LOG_PREFIX = "[alignment-models]";
 
 // -- State --------------------------------------------------------------------
@@ -58,6 +64,7 @@ function builtinModel(baseUrl: string): AlignmentModel {
     label: BUILTIN_ALIGNMENT_MODEL.label,
     modelUrl: `${baseUrl}/${BUILTIN_ALIGNMENT_MODEL.filename}`,
     dictionaryUrl: `${baseUrl}/${DICTIONARY_FILENAME}`,
+    phonesUrl: null,
     approxBytes: BUILTIN_ALIGNMENT_MODEL.approxBytes,
     languages: BUILTIN_ALIGNMENT_MODEL.languages,
     recommended: false,
@@ -100,7 +107,7 @@ function parseLanguages(raw: unknown, fallback: string[]): string[] {
 
 function parseEntry(raw: unknown, manifestUrl: string, fallback: AlignmentModel): AlignmentModel | null {
   if (!raw || typeof raw !== "object") return null;
-  const { id, label, model, dictionary, sizeMb, languages, recommended, terms } = raw as Record<string, unknown>;
+  const { id, label, model, dictionary, phones, sizeMb, languages, recommended, terms } = raw as Record<string, unknown>;
   if (typeof id !== "string" || !id || typeof model !== "string" || !model) return null;
   if (id === RECOMMENDED_ALIGNMENT_MODEL) {
     console.warn(`${LOG_PREFIX} skipping manifest entry ${id}: that id is reserved for following the recommendation`);
@@ -112,6 +119,7 @@ function parseEntry(raw: unknown, manifestUrl: string, fallback: AlignmentModel)
       label: typeof label === "string" && label ? label : id,
       modelUrl: new URL(model, manifestUrl).href,
       dictionaryUrl: typeof dictionary === "string" ? new URL(dictionary, manifestUrl).href : fallback.dictionaryUrl,
+      phonesUrl: typeof phones === "string" && phones ? new URL(phones, manifestUrl).href : null,
       approxBytes: typeof sizeMb === "number" && sizeMb > 0 ? sizeMb * MIB : fallback.approxBytes,
       languages: parseLanguages(languages, fallback.languages),
       recommended: recommended === true,
@@ -137,24 +145,27 @@ function parseAlignmentManifest(json: unknown, manifestUrl: string, baseUrl: str
   return models;
 }
 
-function getManifestUrl(baseUrl: string): string {
+function getManifestUrls(baseUrl: string): string[] {
   const override = import.meta.env.VITE_ALIGNMENT_MODEL_MANIFEST_URL;
-  return typeof override === "string" && override.trim() ? override.trim() : `${baseUrl}/${MANIFEST_FILENAME}`;
+  if (typeof override === "string" && override.trim()) return [override.trim()];
+  return MANIFEST_FILENAMES.map((name) => `${baseUrl}/${name}`);
 }
 
-// No manifest is the normal case for a deployment: only the built-in model.
+// No manifest is the normal case for a deployment: only the built-in model. A host may answer a missing file
+// with something other than a 404 (a 403, or a page that isn't JSON), so any failure moves on to the next one.
 async function fetchModels(baseUrl: string): Promise<AlignmentModel[]> {
-  const url = getManifestUrl(baseUrl);
-  try {
-    // The models host caches everything at the edge; the manifest must stay fresh.
-    const response = await fetch(url, { cache: "no-store" });
-    if (response.status === 404) return [builtinModel(baseUrl)];
-    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-    return parseAlignmentManifest(await response.json(), url, baseUrl);
-  } catch (err) {
-    console.warn(`${LOG_PREFIX} could not load ${url}; only the built-in model is available`, err);
-    return [builtinModel(baseUrl)];
+  for (const url of getManifestUrls(baseUrl)) {
+    try {
+      // The models host caches everything at the edge; the manifest must stay fresh.
+      const response = await fetch(url, { cache: "no-store" });
+      if (response.status === 404) continue;
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+      return parseAlignmentManifest(await response.json(), url, baseUrl);
+    } catch (err) {
+      console.warn(`${LOG_PREFIX} could not load ${url}`, err);
+    }
   }
+  return [builtinModel(baseUrl)];
 }
 
 /** Every selectable model, fetched once per page load. Empty when model hosting isn't configured. */

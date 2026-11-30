@@ -1,7 +1,8 @@
 import { backgroundText, lineText } from "./line-text";
 import { languageSourceFingerprint } from "./language-fingerprint";
 import { lineTranslations, lineTransliteration, withLanguages } from "./language-line-languages";
-import type { LanguageSide, LineLanguage } from "./language";
+import type { LanguagePieces, LanguageSide, LineLanguage } from "./language";
+import { withTrackPieces } from "./language-side-pieces";
 import type { LyricLine } from "./line";
 import { memoBySplitCharacter } from "./memo-by-identity";
 
@@ -49,6 +50,17 @@ function confirmTransliterationAlignment(
     };
   }
   return track;
+}
+
+// One side's pieces saved and confirmed, as the Align dialog saves them.
+function withConfirmedPieces(
+  line: LyricLine,
+  field: "words" | "backgroundWords",
+  pieces: LanguagePieces | undefined,
+  splitChar: string,
+): Pick<LyricLine, "languages"> {
+  const confirmed = confirmTransliterationAlignment(line, field, splitChar);
+  return withLanguages(line, { transliteration: confirmed && withTrackPieces(confirmed, fieldSide(field), pieces) });
 }
 
 interface LanguageReviewItem {
@@ -110,5 +122,6 @@ export {
   getLanguageReviewTracks,
   isTransliterationSourceStale,
   languageLineAnchorId,
+  withConfirmedPieces,
 };
 export type { LanguageReviewTrack };

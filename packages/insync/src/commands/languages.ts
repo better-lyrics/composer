@@ -3,8 +3,7 @@ import { lineEditCommand, patchLines } from "./line-edits";
 import { refused } from "./outcome";
 import { lineTranslations, withLanguages } from "../language-line-languages";
 import type { LanguagePieces } from "../language";
-import { confirmTransliterationAlignment } from "../language-review";
-import { withTrackPieces } from "../language-side-pieces";
+import { withConfirmedPieces } from "../language-review";
 import type { LineUpdate, LyricLine } from "../line";
 
 // -- Constants ----------------------------------------------------------------
@@ -42,11 +41,17 @@ function saveTransliterationAlignment(
     (root, ctx) => {
       const line = root.lines.find((candidate) => candidate.id === lineId);
       if (!line) return refused({ reason: "line-gone", lineId });
-      const confirmed = confirmTransliterationAlignment(line, field, ctx.splitChar);
-      const side = field === "words" ? "main" : "bg";
-      const transliteration = confirmed && withTrackPieces(confirmed, side, pieces);
-      return [{ id: lineId, updates: withLanguages(line, { transliteration }) }];
+      return [{ id: lineId, updates: withConfirmedPieces(line, field, pieces, ctx.splitChar) }];
     },
+    LANGUAGE_FIELD_EDIT,
+  );
+}
+
+// Language fields of many lines written as one step, as an agent writes them over MCP.
+function setLanguageLines(updates: readonly LineUpdate[]): LyricCommand {
+  return lineEditCommand(
+    { command: "set language lines", args: updates.map((update) => update.id) },
+    () => updates,
     LANGUAGE_FIELD_EDIT,
   );
 }
@@ -86,4 +91,5 @@ export {
   removeTranslation,
   saveTransliterationAlignment,
   setLanguageFields,
+  setLanguageLines,
 };

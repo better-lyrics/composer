@@ -1,5 +1,9 @@
 /// <reference lib="webworker" />
-import { type Backend, type Ort, type OrtSession, createSession, loadOrt } from "@/audio/ort-runtime";
+import type { CpuFallbackMessage } from "@/audio/cpu-fallback-notice";
+import { type ShutdownReply, type ShutdownRequest, answerShutdown } from "@/audio/end-worker";
+import { gpuFailureReason } from "@/audio/gpu-device-errors";
+import { openModelSession } from "@/audio/open-model-session";
+import { type Backend, type Ort, type OrtSession, createSession } from "@/audio/ort-runtime";
 import { chooseBackend, runnableVariant } from "@/audio/separation/backend-selection";
 import { runChunkPipeline } from "@/audio/separation/chunk-pipeline";
 import { type Chunk, chunkCount, stitchChunks } from "@/audio/separation/chunker";
@@ -13,7 +17,8 @@ declare const self: DedicatedWorkerGlobalScope;
 type InboundMessage =
   | { type: "init"; variant: HtdemucsVariant; forceWasm?: boolean; profile?: boolean }
   | { type: "process"; channels: Float32Array[]; totalFrames: number }
-  | { type: "cancel" };
+  | { type: "cancel" }
+  | ShutdownRequest;
 
 type OutboundMessage =
   | { type: "init-progress"; loaded: number; total: number }
@@ -21,7 +26,9 @@ type OutboundMessage =
   | { type: "process-progress"; processed: number; total: number }
   | { type: "process-done"; vocals: Float32Array[]; numChannels: number; totalFrames: number }
   | { type: "cancelled" }
-  | { type: "error"; code: string; message: string };
+  | { type: "error"; code: string; message: string }
+  | CpuFallbackMessage
+  | ShutdownReply;
 
 let ort: Ort | null = null;
 let session: OrtSession | null = null;
@@ -33,6 +40,11 @@ let loadedModel: ModelDescriptor | null = null;
 
 function post(message: OutboundMessage, transfer?: Transferable[]) {
   self.postMessage(message, transfer ?? []);
+}
+
+function onCpuFallback(reason: string) {
+  log(`moving to WASM (CPU): ${reason}`);
+  post({ type: "cpu-fallback", reason });
 }
 
 const cancelHandlers = new Set<() => void>();
@@ -73,52 +85,31 @@ async function handleInit(variant: HtdemucsVariant, forceWasm?: boolean, profile
 
   // Pick the backend before the download so a variant it can't run is swapped for fp32 first.
   const choice = await chooseBackend(forceWasm);
-  if (choice.backend === "webgpu") {
-    log(`using WebGPU (${choice.adapterLabel})`);
-  } else {
-    log(`using WASM (CPU): ${choice.reason}`);
-  }
+  if (choice.backend === "webgpu") log(`using WebGPU (${choice.adapterLabel})`);
   const runnable = runnableVariant(variant, choice);
   if (runnable.fallbackReason) log(runnable.fallbackReason);
-  let descriptor = getModelDescriptor(runnable.variant);
-  if (!descriptor) {
+  const chosen = getModelDescriptor(runnable.variant);
+  if (!chosen) {
     post({ type: "error", code: "no-base-url", message: "VITE_VOCAL_MODEL_BASE_URL is not configured." });
     return;
   }
-  let modelBytes = await loadModelBytes(descriptor);
+  let descriptor = chosen;
+  const modelBytes = await loadModelBytes(descriptor);
   if (!modelBytes) return;
 
+  // The fp16 build loaded for the GPU is slow on the CPU, so a move there swaps it for fp32.
+  const cpuModel = async () => {
+    const onWasm = runnableVariant(descriptor.variant, { backend: "wasm", reason: "WebGPU fallback" });
+    if (onWasm.variant === descriptor.variant) return modelBytes;
+    log(onWasm.fallbackReason);
+    descriptor = getModelDescriptor(onWasm.variant) ?? descriptor;
+    return loadModelBytes(descriptor);
+  };
   try {
-    activeBackend = choice.backend;
     adapterHasTimestampQuery = choice.backend === "webgpu" ? choice.hasTimestampQuery : null;
-    let runtime: Ort;
-    try {
-      runtime = await loadOrt(choice.backend, profileGpu);
-    } catch (err) {
-      if (choice.backend === "wasm") throw err;
-      log(`WebGPU runtime failed to load (${describeError(err)}); falling back to WASM (CPU)`);
-      activeBackend = "wasm";
-      runtime = await loadOrt("wasm", profileGpu);
-    }
-    if (activeBackend === "webgpu") {
-      try {
-        session = await createSession(runtime, modelBytes, "webgpu");
-      } catch (err) {
-        log(`WebGPU session creation failed (${describeError(err)}); falling back to WASM (CPU)`);
-        activeBackend = "wasm";
-      }
-    }
-    if (activeBackend === "wasm") {
-      const onWasm = runnableVariant(descriptor.variant, { backend: "wasm", reason: "WebGPU fallback" });
-      if (onWasm.variant !== descriptor.variant) {
-        log(onWasm.fallbackReason);
-        descriptor = getModelDescriptor(onWasm.variant) ?? descriptor;
-        modelBytes = await loadModelBytes(descriptor);
-        if (!modelBytes) return;
-      }
-      session = await createSession(runtime, modelBytes, "wasm");
-    }
-    ort = runtime;
+    const opened = await openModelSession(choice, modelBytes, { profile: profileGpu, onCpuFallback, cpuModel });
+    if (!opened) return;
+    ({ runtime: ort, session, backend: activeBackend } = opened);
     loadedModel = descriptor;
     post({ type: "init-done" });
   } catch (err) {
@@ -188,7 +179,7 @@ async function handleProcess(channels: Float32Array[], totalFrames: number) {
         result = { status: "cancelled" };
       } else {
         // A GPU without enough memory for the model fails inside run(), after the session was created.
-        log(`WebGPU inference failed (${describeError(err)}); retrying on WASM (CPU)`);
+        onCpuFallback(gpuFailureReason("WebGPU failed while separating", err));
         session = await recreateSessionOnWasm(session, ort, err);
         result = session ? await separate(session, ort) : { status: "cancelled" };
       }
@@ -211,9 +202,9 @@ async function handleProcess(channels: Float32Array[], totalFrames: number) {
   const stitched = denormalizeDemucsOutput(stitchChunks(vocalChunks, totalFrames, channels.length), normalized);
 
   // Drop GPU/CPU resources tied to the model session before we hand the result
-  // back. The host terminates the worker immediately after process-done, but
-  // releasing the session explicitly also covers the keep-worker-alive case
-  // and helps WebGPU EP flush its buffer pool.
+  // back. The host ends the worker right after process-done, but releasing the
+  // session explicitly also covers the keep-worker-alive case and helps the
+  // WebGPU EP flush its buffer pool.
   try {
     await session?.release?.();
   } catch {}
@@ -240,6 +231,8 @@ self.addEventListener("message", (ev: MessageEvent<InboundMessage>) => {
   } else if (msg.type === "cancel") {
     cancelled = true;
     for (const h of cancelHandlers) h();
+  } else if (msg.type === "shutdown") {
+    void answerShutdown(ort, [session], post);
   }
 });
 

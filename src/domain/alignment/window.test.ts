@@ -1,4 +1,11 @@
-import { alignmentWindow, refinedWindow, searchWindow, sliceWindow } from "@/domain/alignment/window";
+import {
+  alignmentWindow,
+  backgroundWindow,
+  lineSearchWindow,
+  refinedWindow,
+  searchWindow,
+  sliceWindow,
+} from "@/domain/alignment/window";
 import { describe, expect, it } from "vitest";
 
 // -- alignmentWindow ----------------------------------------------------------
@@ -47,6 +54,20 @@ describe("searchWindow", () => {
   });
 });
 
+describe("lineSearchWindow", () => {
+  it("looks from 2.5 s before the tap, and 2 s past an end that is the next line's tap", () => {
+    expect(lineSearchWindow({ begin: 10, end: 14 }, 100, true)).toEqual({ begin: 7.5, end: 16 });
+    expect(lineSearchWindow({ begin: 10, end: 14 }, 100, false)).toEqual({ begin: 7.5, end: 14.3 });
+  });
+
+  it("gives up lead-in to keep a long line's end in view", () => {
+    // 13.5 s of line: 2.5 s of lead-in would end the 15 s window a second before the line does.
+    expect(lineSearchWindow({ begin: 10, end: 23.5 }, 100, true)).toEqual({ begin: 8.5, end: 23.5 });
+    // A guide the plain window couldn't hold either (an instrumental break) keeps the full lead-in.
+    expect(lineSearchWindow({ begin: 10, end: 40 }, 100, true)).toEqual({ begin: 7.5, end: 22.5 });
+  });
+});
+
 describe("refinedWindow", () => {
   const taps = { begin: 10, end: 14 };
   const plain = { begin: 9.4, end: 14.15 };
@@ -70,6 +91,32 @@ describe("refinedWindow", () => {
   it("keeps the plain window when the CTC found nothing, or left too little to align", () => {
     expect(refinedWindow(taps, plain, search, null)).toBe(plain);
     expect(refinedWindow(taps, plain, search, { begin: 10.55, end: 9.15 })).toBe(plain);
+  });
+});
+
+// -- backgroundWindow ---------------------------------------------------------
+
+describe("backgroundWindow", () => {
+  const duration = 60;
+
+  it("opens 0.3 s before the line and closes 0.15 s after it", () => {
+    expect(backgroundWindow({ begin: 10, end: 12 }, { duration })).toEqual({ begin: 9.7, end: 12.15 });
+  });
+
+  it("starts at the line when Line mode closed the previous line at its tap", () => {
+    const previous = { begin: 8, end: 10 };
+    expect(backgroundWindow({ begin: 10, end: 12 }, { duration, previous })).toEqual({ begin: 10, end: 12.15 });
+  });
+
+  it("stops the lead-in at the previous line's end", () => {
+    const window = backgroundWindow({ begin: 10, end: 12 }, { duration, previous: { begin: 8, end: 9.8 } });
+    expect(window.begin).toBeCloseTo(9.8);
+    expect(backgroundWindow({ begin: 10, end: 12 }, { duration, previous: { begin: 8, end: 9 } }).begin).toBe(9.7);
+  });
+
+  it("stays inside the song and 15 s long at most", () => {
+    expect(backgroundWindow({ begin: 0.1, end: 59.95 }, { duration })).toEqual({ begin: 0, end: 15 });
+    expect(backgroundWindow({ begin: 50, end: 59.95 }, { duration })).toEqual({ begin: 49.7, end: 60 });
   });
 });
 

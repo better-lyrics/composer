@@ -290,6 +290,7 @@ function withAlignedWords(line: LyricLine, splitChar: string): LyricLine {
 export {
   alignTrackToLine,
   planTransliterationAlignment,
+  timedPrefixText,
   validateTransliterationAlignment,
   withAlignedTransliteration,
   withAlignedWords,
