@@ -91,10 +91,11 @@ function typeWordText(address: SyllableAddress, text: string): LyricCommand {
       const wordIndex = words?.findIndex((word) => word.id === address.syllableId) ?? -1;
       if (!line || !words || wordIndex === -1) return refused({ reason: "word-gone", address });
       const word = words[wordIndex];
-      if (text === word.text) return [];
+      if (text === word.text || !text.split(ctx.splitChar).some((piece) => piece.trim())) return [];
       const updated = withTypedBoundaries(
         words.with(wordIndex, { ...word, text, sep: word.sep.endsWith(" ") ? " " : "" }),
         ctx.splitChar,
+        { spaceEndsWord: false },
       );
       return [{ id: line.id, updates: wordTextEdit(line, address.type, updated, ctx.splitChar) }];
     },

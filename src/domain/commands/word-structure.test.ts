@@ -83,15 +83,20 @@ describe("word structure commands", () => {
     });
   });
 
-  it("regression: a space or split mark typed into a word becomes a boundary, as Edit reads it", () => {
+  it("regression: a split mark typed into a word becomes a boundary, and a typed space stays in the word", () => {
     useProjectStore.getState().commit(typeWordText(tideAddress, "ti|de and"));
     const syllables = mainTrack(useProjectStore.getState().lines[0]).syllables;
+    // A space typed into one word keeps it one block, as 3.x did; only the split mark becomes a boundary.
     expect(syllables.map(({ text, sep, joinsNext }) => [text, sep, joinsNext])).toEqual([
       ["ti", "", true],
-      ["de", " ", false],
-      ["and", " ", false],
+      ["de and", " ", false],
       ["turns", "", false],
     ]);
+  });
+
+  it("regression: a word typed as only split marks keeps its text", () => {
+    useProjectStore.getState().commit(typeWordText(tideAddress, "|"));
+    expect(lineText(useProjectStore.getState().lines[0], DEFAULT_SPLIT_CHARACTER)).toBe("tide turns");
   });
 
   it("regression: a space typed at the end of a word counts once", () => {
