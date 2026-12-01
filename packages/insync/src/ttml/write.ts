@@ -4,7 +4,7 @@ import { escapeXmlAttribute } from "../xml-node";
 import type { Agent } from "../agent";
 import type { LinkGroup } from "../group";
 import type { LyricLine } from "../line";
-import { syncProgress } from "../line-sync-progress";
+import { exportProgress } from "../line-export";
 import { normalizeLanguageTag } from "../project-language";
 import type { ProjectMetadata } from "../metadata";
 import { YOUTUBE_VIDEO_ID_KEY } from "../project-metadata-ttml";
@@ -51,11 +51,11 @@ function generateTTML({
   const nl = minify ? "" : "\n";
   const ind = (n: number) => (minify ? "" : "  ".repeat(n));
 
-  const writesWords = timing !== "line";
-  const timingValue = writesWords && timingGranularityOf(lines) === "word" ? "Word" : "Line";
-
   const parts: string[] = [];
   const keyedLines = keyedExportLines(lines, splitChar);
+  const writesWords = timing !== "line";
+  const timingValue =
+    writesWords && timingGranularityOf(keyedLines.map(({ line }) => line)) === "word" ? "Word" : "Line";
   const keyById = new Map(keyedLines.map(({ line, key }) => [line.id, key]));
 
   const language = normalizeLanguageTag(metadata.language ?? "");
@@ -91,7 +91,7 @@ function generateProjectTtml(
   timing?: TimingGranularity,
   youtubeVideoId?: string,
 ): string {
-  return syncProgress(lines, "line", splitChar).done > 0
+  return exportProgress(lines, splitChar).done > 0
     ? generateTTML({ metadata, agents, lines, groups, parts, passthrough, duration, timing, youtubeVideoId, splitChar })
     : "";
 }

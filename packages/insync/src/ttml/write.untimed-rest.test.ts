@@ -8,7 +8,7 @@ import { withMainTrack, withTrackSyllables } from "../line-track-writes";
 import { DEFAULT_SPLIT_CHARACTER } from "../split-character-text";
 import { wordsFromSpaced } from "../word-spaced-words";
 import { parseTtml } from "./read";
-import { generateTTML } from "./write";
+import { generateProjectTtml, generateTTML } from "./write";
 
 const SPLIT = DEFAULT_SPLIT_CHARACTER;
 
@@ -177,22 +177,23 @@ describe("ttml · untimed rest after a punctuation syllable", () => {
   });
 });
 
+const backgroundTimed = lineFromFields(
+  {
+    id: "u",
+    text: "lanterns drift home",
+    agentId: "v1",
+    backgroundText: "hush now",
+    backgroundWords: wordsFromSpaced([
+      { text: "hush ", begin: 1.522, end: 1.822 },
+      { text: "now", begin: 1.822, end: 2.1 },
+    ]),
+  },
+  SPLIT,
+);
+
 describe("ttml · untimed main with a timed background", () => {
   it("regression: export writes the line with the background's times and a read keeps the main untimed", () => {
-    const line = lineFromFields(
-      {
-        id: "u",
-        text: "lanterns drift home",
-        agentId: "v1",
-        backgroundText: "hush now",
-        backgroundWords: wordsFromSpaced([
-          { text: "hush ", begin: 1.522, end: 1.822 },
-          { text: "now", begin: 1.822, end: 2.1 },
-        ]),
-      },
-      SPLIT,
-    );
-    const ttml = exported(line);
+    const ttml = exported(backgroundTimed);
     expect(ttml).toContain('<p begin="0:01.522" end="0:02.100"');
 
     const [read] = parseTtml(ttml, SPLIT).lines;
@@ -204,5 +205,17 @@ describe("ttml · untimed main with a timed background", () => {
       { text: "now", begin: 1.822, end: 2.1 },
     ]);
     expect(exported(read)).toBe(ttml);
+  });
+
+  it("regression: a project timed only by backgrounds exports with word timing and rereads as timed", () => {
+    const project = {
+      metadata: { title: "Test", artists: [], album: "", duration: 60 },
+      agents: [],
+      lines: [backgroundTimed],
+    };
+    const ttml = generateProjectTtml(project, 60, SPLIT);
+
+    expect(ttml).toContain('itunes:timing="Word"');
+    expect(parseTtml(ttml, SPLIT).hasTimingData).toBe(true);
   });
 });

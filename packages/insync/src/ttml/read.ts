@@ -5,7 +5,7 @@ import { placeholderAgentName } from "../agent-placeholder-name";
 import type { LinkGroup } from "../group";
 import { lineFromFields } from "../line-from-fields";
 import type { LyricLine } from "../line";
-import { isLineSynced, isWordSynced } from "../line-predicates";
+import { hasAnyTiming } from "../line-predicates";
 import { normalizeLanguageTag } from "../project-language";
 import type { ProjectMetadata } from "../metadata";
 import { fromComposerMeta } from "../project-metadata-ttml";
@@ -284,7 +284,7 @@ function parseTtml(content: string, splitChar: string, _fallbackDuration?: numbe
   return {
     lines,
     metadata,
-    hasTimingData: lines.some((line) => isLineSynced(line) || isWordSynced(line)),
+    hasTimingData: lines.some(hasAnyTiming),
     agents: agents.length > 0 ? agents : undefined,
     groups: groups.length > 0 ? groups : undefined,
     lineKeys,
