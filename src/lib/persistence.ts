@@ -42,6 +42,7 @@ interface ProjectSaveInput {
   importedMetadataKeys: MetadataKey[];
   ttmlEditState: TtmlEditState;
   alignedTimings: AlignedTimings;
+  alignedWith: string[];
   alignmentNoticeDismissed: boolean;
   unisonLyricId: string | null;
   playedRanges: PlayedRange[];
