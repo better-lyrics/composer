@@ -413,6 +413,29 @@ describe("carryTemplateEdits · untimed instances", () => {
     ]);
   });
 
+  it("regression: text typed on an untimed shared instance keeps the timed instance's times when both are placed", () => {
+    const before = [
+      groupLine("L1", 0, { text: "Paper wings" }),
+      groupLine("L2", 1, { text: "Paper wings", words: words(16, ["Paper", "wings"]) }),
+    ];
+    const placed = new Map([
+      [0, 1.3],
+      [1, 15],
+    ]);
+    const out = carryTemplateEdits({
+      before,
+      after: before.with(0, withFields(before[0], { text: "Paper wings (glow)" })),
+      groups: [shared],
+      anchors: () => placed,
+      splitChar: DEFAULT_SPLIT_CHARACTER,
+    }).lines[1];
+    expect(lineText(out, DEFAULT_SPLIT_CHARACTER)).toBe("Paper wings (glow)");
+    expect(spans(out)).toEqual([
+      ["Paper", 16, 16.5],
+      ["wings", 16.5, 17],
+    ]);
+  });
+
   it("regression: a singer change on an untimed instance moves times onto its split by letters, never by position", () => {
     const syllables = (begin: number, texts: readonly string[]) =>
       words(begin, texts, 1).map((word, index) => ({ ...word, sep: "", joinsNext: index < texts.length - 1 }));

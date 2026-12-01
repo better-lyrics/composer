@@ -150,7 +150,8 @@ interface TrackCarry {
 // The edited track's content on the other instance's track: on the shared timing when the two share it, else on that
 // instance's own timing through the syllables' lineage. A line-synced track keeps its span.
 function carriedTrackTiming({ before, after, own, offset, counterpart, room, splitChar }: TrackCarry) {
-  if (offset !== null) {
+  const untimedEdit = !boundsOf(before) && !boundsOf(after);
+  if (offset !== null && !(untimedEdit && own && timedSyllables(own).length > 0)) {
     const span = isSpanTimed(after) ? ([after.begin + offset, after.end + offset] as const) : undefined;
     return { syllables: shifted(after.syllables, offset, counterpart), span };
   }
