@@ -1,8 +1,5 @@
 import { type BarePair, barePair, framedPair, isOneGroup } from "./background-vocal-brackets";
 import type { TimeRange } from "./group-shared-timing";
-import { wouldDropCrossInstance } from "./cross-instance";
-import { instanceKey } from "./instance-key";
-import { isLinked, isSlotLine, type SlotLine } from "./instance-predicates";
 import { manualBackgroundWordEdit } from "./line-lane-word-edits";
 import { drawnSyllables } from "./line-drawn-track";
 import type { LineUpdate, LyricLine, Syllable } from "./line";
@@ -11,6 +8,7 @@ import { trackText } from "./line-text";
 import { backgroundTrack, isSpanTimed, trackRole, untimedSyllablesOf } from "./line-track";
 import { mainTimingEdit, withBackgroundTrack, withTrackSyllables } from "./line-track-writes";
 import { mergeWordsIntoTrack } from "./word-merge-track";
+import { linesLeavingTheirTemplate } from "./word-move-template-detach";
 import { boundsOverlap } from "./word-overlap";
 import type { WordTiming } from "./word-timing";
 import { resolveOverlapsForward, trimTrailingSpaceFromLast } from "./word-spaces";
@@ -119,6 +117,36 @@ function withBareWords(moves: WordMove[], linesById: Map<string, LyricLine>, spl
   });
 }
 
+// Framed background words landing on a line with no background keep one pair there, as extraction would write it.
+function incomingPairs(
+  moves: WordMove[],
+  linesById: Map<string, LyricLine>,
+  splitChar: string,
+): Map<string, BarePair<Syllable>> {
+  const sourcesByTarget = new Map<string, Set<string>>();
+  for (const move of moves) {
+    if (move.sourceTrack !== "bg" || move.targetTrack !== "bg") continue;
+    sourcesByTarget.set(
+      move.targetLineId,
+      (sourcesByTarget.get(move.targetLineId) ?? new Set()).add(move.sourceLineId),
+    );
+  }
+  const pairs = new Map<string, BarePair<Syllable>>();
+  for (const [targetId, sourceIds] of sourcesByTarget) {
+    const sourcePairs = [...sourceIds].flatMap((id) => {
+      const source = linesById.get(id);
+      const pair = source && framedBackground(source, splitChar);
+      return pair ? [pair] : [];
+    });
+    if (sourcePairs.length === 0) continue;
+    pairs.set(targetId, {
+      syllables: sourcePairs.flatMap((pair) => pair.syllables),
+      partEnds: new Set(sourcePairs.flatMap((pair) => [...pair.partEnds])),
+    });
+  }
+  return pairs;
+}
+
 function withBackgroundSyllables(line: LyricLine, syllables: (track: readonly Syllable[]) => Syllable[]): LyricLine {
   const background = backgroundTrack(line);
   return background ? withBackgroundTrack(line, withTrackSyllables(background, syllables(background.syllables))) : line;
@@ -140,8 +168,10 @@ function lineUpdateFor(
   inserts: TargetInserts | undefined,
   rangeEnd: number,
   splitChar: string,
+  incomingPair: BarePair<Syllable> | undefined,
 ): Partial<LyricLine> | null {
-  const pair = removals?.bg.size || inserts?.bg.length ? framedBackground(original, splitChar) : undefined;
+  const ownPair = removals?.bg.size || inserts?.bg.length ? framedBackground(original, splitChar) : undefined;
+  const pair = ownPair ?? (backgroundTrack(original)?.syllables.length ? undefined : incomingPair);
   const line = pair ? withBackgroundSyllables(original, () => pair.syllables) : original;
   let words = nonEmpty(drawnSyllables(line, "main", splitChar));
   let backgroundWords = nonEmpty(drawnSyllables(line, "bg", splitChar));
@@ -180,54 +210,6 @@ function lineUpdateFor(
   return pair ? framedBackgroundEdit(line, updates, pair) : updates;
 }
 
-// An instance takes a move between two of its template lines only whole, so where another instance follows the
-// template at just one of the two lines, that line becomes its instance's own instead of diverging from the template.
-function linesMissingTheirPair(lines: readonly LyricLine[], pairs: readonly SlotLine[][]): string[] {
-  if (pairs.length === 0) return [];
-  const slotKey = (groupId: string, instanceIdx: number, slot: number) =>
-    `${instanceKey(groupId, instanceIdx)}\u0000${slot}`;
-  const groupIds = new Set(pairs.map(([line]) => line.groupId));
-  const instancesByGroup = new Map<string, Set<number>>();
-  const attached = new Map<string, SlotLine>();
-  for (const line of lines) {
-    if (!isLinked(line) || !groupIds.has(line.groupId)) continue;
-    instancesByGroup.set(line.groupId, (instancesByGroup.get(line.groupId) ?? new Set()).add(line.instanceIdx));
-    if (isSlotLine(line)) attached.set(slotKey(line.groupId, line.instanceIdx, line.templateLineIdx), line);
-  }
-  return pairs.flatMap(([source, target]) =>
-    [...(instancesByGroup.get(source.groupId) ?? [])].flatMap((instanceIdx) => {
-      const [from, to] = [source, target].map((line) =>
-        attached.get(slotKey(line.groupId, instanceIdx, line.templateLineIdx)),
-      );
-      const lone = from && to ? undefined : (from ?? to);
-      return lone ? [lone.id] : [];
-    }),
-  );
-}
-
-// Text moved between a group line and a line of any other instance, or of none, or a detached one, makes that group
-// line its instance's own; text moved inside one instance changes its template.
-function linesLeavingTheirTemplate(
-  lines: readonly LyricLine[],
-  moves: WordMove[],
-  linesById: Map<string, LyricLine>,
-): Set<string> {
-  const leaving = new Set<string>();
-  const pairs: SlotLine[][] = [];
-  for (const move of moves) {
-    const source = linesById.get(move.sourceLineId);
-    const target = linesById.get(move.targetLineId);
-    if (!source || !target || source.id === target.id) continue;
-    if (!wouldDropCrossInstance(source, target) && !source.detached === !target.detached) {
-      if (isSlotLine(source) && isSlotLine(target)) pairs.push([source, target]);
-      continue;
-    }
-    for (const line of [source, target]) if (isLinked(line) && !line.detached) leaving.add(line.id);
-  }
-  for (const id of linesMissingTheirPair(lines, pairs)) leaving.add(id);
-  return leaving;
-}
-
 // -- Entry point --------------------------------------------------------------
 
 function applyWordMoveAcrossLines(
@@ -249,6 +231,7 @@ function applyWordMoveAcrossLines(
   const leaving = linesLeavingTheirTemplate(lines, moves, linesById);
   const removeByLine = planRemovals(moves);
   const insertByLine = planInserts(withBareWords(moves, linesById, splitChar));
+  const pairsByTarget = incomingPairs(moves, linesById, splitChar);
 
   const updates: LineUpdate[] = [];
   for (const line of lines) {
@@ -258,7 +241,14 @@ function applyWordMoveAcrossLines(
       if (leaving.has(line.id)) updates.push({ id: line.id, updates: { detached: true } });
       continue;
     }
-    const lineUpdates = lineUpdateFor(line, removals, inserts, rangeOf(line).max, splitChar);
+    const lineUpdates = lineUpdateFor(
+      line,
+      removals,
+      inserts,
+      rangeOf(line).max,
+      splitChar,
+      pairsByTarget.get(line.id),
+    );
     if (!lineUpdates) return { ok: false, reject: "line-synced-source" };
     if (Object.keys(lineUpdates).length === 0) continue;
     updates.push({ id: line.id, updates: leaving.has(line.id) ? { ...lineUpdates, detached: true } : lineUpdates });

@@ -14,10 +14,12 @@ import { createLine, type FactoryLineOptions } from "@/test/factories";
 import { updatedLine } from "@/test/field-updates";
 import { applyWordMoveAcrossLines, type WordMove } from "insync/word-move-across-lines";
 import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { generateTTML } from "insync/ttml/write";
 
 // -- Helpers ------------------------------------------------------------------
 
 const DURATION = 60;
+const METADATA = { title: "Song", artists: [], album: "", duration: DURATION };
 const wholeSong = (): TimeRange => ({ min: 0, max: DURATION });
 
 function applyUpdates(lines: LyricLine[], updates: LineUpdate[]): LyricLine[] {
@@ -310,6 +312,85 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
       "home",
     ]);
     expect(timedSyllables(backgroundTrack(moved[0]))).toEqual([]);
+  });
+
+  it("regression: background words dragged onto a line with no background stay one bracketed pair there", () => {
+    const starLines = (backgroundWords: FactoryLineOptions["backgroundWords"], backgroundText: string) => [
+      createLine({
+        id: "A",
+        words: [
+          { text: "Hold", sep: " ", begin: 0, end: 0.5 },
+          { text: "me", sep: " ", begin: 0.5, end: 1 },
+          { text: "close", begin: 1, end: 1.5 },
+        ],
+        backgroundWords,
+        backgroundText,
+        backgroundTextSource: "manual",
+      }),
+      createLine({
+        id: "B",
+        words: [
+          { text: "Under", sep: " ", begin: 4, end: 4.5 },
+          { text: "every", sep: " ", begin: 4.5, end: 5 },
+          { text: "falling", sep: " ", begin: 5, end: 5.5 },
+          { text: "star", begin: 5.5, end: 6 },
+        ],
+      }),
+    ];
+    const dragOntoStarBackground = (lines: LyricLine[], sourceWordIndexes: number[]) => {
+      const moves = sourceWordIndexes.map((sourceWordIndex) => {
+        const source = timedSyllables(backgroundTrack(lines[0]))[sourceWordIndex];
+        return {
+          sourceLineId: "A",
+          sourceWordIndex,
+          sourceTrack: "bg" as const,
+          targetLineId: "B",
+          targetTrack: "bg" as const,
+          word: { ...source, begin: source.begin + 1.5, end: source.end + 1.5 },
+        };
+      });
+      const result = applyWordMoveAcrossLines(lines, moves, wholeSong, DEFAULT_SPLIT_CHARACTER);
+      if (!result.ok) throw new Error("expected ok");
+      const moved = applyUpdates(lines, result.updates);
+      const backgroundTexts = moved.map((line) => backgroundTrack(line)?.syllables.map((syllable) => syllable.text));
+      const exported = generateTTML({
+        metadata: METADATA,
+        agents: [],
+        lines: moved,
+        splitChar: DEFAULT_SPLIT_CHARACTER,
+      });
+      const exportedStarBackground = exported
+        .split("<p ")[2]
+        .match(/ttm:role="x-bg">(.*?)<\/span><\/p>/)?.[1]
+        .replace(/<[^>]+>/g, "");
+      const shown = shownEditText(moved, DEFAULT_SPLIT_CHARACTER).text.split("\n");
+      return { backgroundTexts, exportedStarBackground, shown };
+    };
+    const spaced = starLines(
+      [
+        { text: "(hold", sep: " ", begin: 1.5, end: 1.8 },
+        { text: "me", sep: " ", begin: 1.8, end: 2 },
+        { text: "close)", begin: 2, end: 2.4 },
+      ],
+      "(hold me close)",
+    );
+    const commaJoined = starLines(
+      [
+        { text: "(hold,", sep: " ", begin: 1.5, end: 1.8 },
+        { text: "me,", sep: " ", begin: 1.8, end: 2 },
+        { text: "close)", begin: 2, end: 2.4 },
+      ],
+      "(hold, me, close)",
+    );
+
+    expect(dragOntoStarBackground(spaced, [0])).toEqual({
+      backgroundTexts: [["(me", "close)"], ["(hold)"]],
+      exportedStarBackground: "(hold)",
+      shown: ["Hold me close (me close)", "(hold) Under every falling star"],
+    });
+    expect(dragOntoStarBackground(spaced, [0, 1]).backgroundTexts).toEqual([["(close)"], ["(hold", "me)"]]);
+    expect(dragOntoStarBackground(commaJoined, [0]).backgroundTexts).toEqual([["(me,", "close)"], ["(hold)"]]);
+    expect(dragOntoStarBackground(commaJoined, [0, 1]).backgroundTexts).toEqual([["(close)"], ["(hold,", "me)"]]);
   });
 
   it("moves two main words from one source into one target", () => {
