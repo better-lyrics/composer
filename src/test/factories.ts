@@ -119,6 +119,7 @@ function createProjectSaveInput(overrides: Partial<ProjectSaveInput> = {}): Proj
     importedMetadataKeys: [],
     ttmlEditState: null,
     alignedTimings: {},
+    alignedWith: [],
     unisonLyricId: null,
     alignmentNoticeDismissed: false,
     playedRanges: [],

@@ -26,10 +26,12 @@ function outgoingTtml({
   exportTiming,
   youtubeVideoId,
 }: OutgoingSource): string {
-  const { metadata, agents, lines, groups, parts, passthrough, alignedTimings } = useProjectStore.getState();
-  const { counts, untouchedIds } = alignmentBreakdown(lines, alignedTimings, playedRanges());
+  const { metadata, agents, lines, groups, parts, passthrough, alignedTimings, alignedWith } =
+    useProjectStore.getState();
+  const { counts, untouchedIds, lineStates } = alignmentBreakdown(lines, alignedTimings, playedRanges());
+  const details = { aligners: alignedWith, lineStates };
   if (editedContent !== null && editedContent !== generatedContent)
-    return withBuildTag(editedContent, { ...counts, handEdited: true });
+    return withBuildTag(editedContent, { ...counts, handEdited: true }, details);
   const settled = exportTiming === "line" ? lines : withExportTiming(lines, untouchedIds);
   const ttml = generateProjectTtml(
     { metadata, agents, lines: settled, groups, parts, passthrough },
@@ -38,7 +40,7 @@ function outgoingTtml({
     exportTiming,
     youtubeVideoId,
   );
-  return withBuildTag(ttml, { ...counts, handEdited: false });
+  return withBuildTag(ttml, { ...counts, handEdited: false }, details);
 }
 
 // -- Exports ------------------------------------------------------------------

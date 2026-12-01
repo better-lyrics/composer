@@ -71,6 +71,7 @@ vi.mock("@/audio/alignment/hubertfa/hubertfa-aligner", async () => {
       release: () => {},
       isLoaded: () => true,
       findsLines: () => seen.findsLines,
+      model: () => ({ id: "test-model", sha256: null }),
       locate: async () => {
         seen.locates++;
         return null;
@@ -166,6 +167,7 @@ describe("alignment store", () => {
     const result = await useAlignmentStore.getState().alignLines();
 
     expect(result).toEqual({ aligned: 1, skipped: 0, fellBack: 0, unknownWords: [], guessedWords: [] });
+    expect(useProjectStore.getState().alignedWith).toEqual([`${__APP_VERSION__} test-model`]);
     const [line, empty] = useProjectStore.getState().lines;
     expect(timedSyllables(mainTrack(line)).map((w) => w.text + w.sep)).toEqual(["hello ", "there"]);
     expect(timedSyllables(mainTrack(line))[0].begin).toBeGreaterThanOrEqual(10);

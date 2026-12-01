@@ -9,6 +9,8 @@ import { getModelBaseUrl } from "@/audio/separation/model-registry";
 // -- Types --------------------------------------------------------------------
 
 interface AlignmentAssets {
+  /** The resolved model's manifest id, whatever the setting asked for. */
+  id: string;
   model: CachedModel;
   dictionary: CachedModel;
   /** The model's phone table, when it has phones of its own. */
@@ -46,7 +48,8 @@ function getAlignmentAssets(model: AlignmentModel): AlignmentAssets | null {
   const base = getModelBaseUrl();
   if (!base) return null;
   return {
-    model: { url: model.modelUrl, approxBytes: model.approxBytes },
+    id: model.id,
+    model: { url: model.modelUrl, approxBytes: model.approxBytes, ...(model.sha256 ? { sha256: model.sha256 } : {}) },
     dictionary: { url: model.dictionaryUrl, approxBytes: DICTIONARY_APPROX_BYTES },
     phones: model.phonesUrl ? { url: model.phonesUrl, approxBytes: PHONE_TABLE_APPROX_BYTES } : null,
     japaneseDictionary: Object.fromEntries(

@@ -37,6 +37,19 @@ describe("build tag", () => {
     expect(withBuildTag(stale, TAG).match(/composer:build=/g)).toHaveLength(1);
   });
 
+  it("names the aligner and each line's state only when auto-aligned lines are exported, and keeps the counts readable", () => {
+    const details = { aligners: ["3.6.2 model-a sha256:ab12", 'model "b"'], lineStates: "f" };
+    const stale = TTML.replace("<tt ", '<tt composer:aligner="old" composer:aligned="hh" ');
+    const tagged = withBuildTag(stale, TAG, details);
+    expect(tagged).toContain(
+      ' composer:aligner="3.6.2 model-a sha256:ab12; model &quot;b&quot;" composer:aligned="f">',
+    );
+    expect(tagged.match(/composer:aligne[rd]=/g)).toHaveLength(2);
+    expect(readBuildTag(tagged)).toEqual(TAG);
+    expect(withBuildTag(stale, { ...TAG, untouched: 0, fixed: 0 }, details)).not.toContain("composer:aligne");
+    expect(withBuildTag(TTML, TAG, { ...details, lineStates: "fh" })).not.toContain("composer:aligned");
+  });
+
   it("reads a changed character or a tag moved to another song as nothing", () => {
     const value = tagValue(withBuildTag(TTML, TAG));
     const flipped = value.slice(0, 7) + (value[7] === "a" ? "b" : "a");

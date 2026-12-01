@@ -44,7 +44,11 @@ function readAlignedTimings(value: unknown): AlignedTimings {
   );
 }
 
+function readAlignedWith(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
+}
+
 // -- Exports ------------------------------------------------------------------
 
-export { readAlignedTimings, fingerprintChanged, timingFingerprint, v3TimingFingerprint };
+export { readAlignedTimings, readAlignedWith, fingerprintChanged, timingFingerprint, v3TimingFingerprint };
 export type { AlignedTimings };

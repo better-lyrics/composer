@@ -184,7 +184,7 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
       if (applicable.length > 0) {
         latest.commit(applyAlignedTimings(applicable));
         // Shared group copies change in the same write; linked siblings may be replaced with their timing unchanged.
-        recordRealignedLines(currentById);
+        recordRealignedLines(currentById, aligner.model());
         // Lines are tapped in Line mode; once they have word timing, refine words.
         latest.setGranularity("word");
       }
