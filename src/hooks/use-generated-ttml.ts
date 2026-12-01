@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { projectAudioSource } from "@/audio/project-audio-source";
-import { syncProgress } from "insync/line-sync-progress";
+import { exportProgress } from "insync/line-export";
 import type { TimingGranularity } from "insync/project-timing-granularity";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
@@ -73,7 +73,7 @@ function useGeneratedTtml(timing: TimingGranularity) {
   });
   const splitCharacter = useSettingsStore((state) => state.splitCharacter);
 
-  const progress = useMemo(() => syncProgress(lines, "line", getSplitCharacter()), [lines]);
+  const progress = useMemo(() => exportProgress(lines, getSplitCharacter()), [lines]);
   const content = sharedGeneratedTtml({
     metadata,
     agents,

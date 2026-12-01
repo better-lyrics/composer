@@ -1,4 +1,4 @@
-import { syncProgress } from "insync/line-sync-progress";
+import { exportProgress } from "insync/line-export";
 import type { ProjectTab } from "@/domain/project/tab";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -32,7 +32,7 @@ const CARD_ROOM: Record<string, string> = {
 function useOrbPlacement(activeTab: ProjectTab): OrbPlacement {
   // Export opens its side panel only once there is synced content to export.
   const exportPanel = useProjectStore(
-    (state) => state.activeTab === "export" && syncProgress(state.lines, "line", getSplitCharacter()).done > 0,
+    (state) => state.activeTab === "export" && exportProgress(state.lines, getSplitCharacter()).done > 0,
   );
   // The footer stops short of the Timeline preview sidebar, so with the sidebar open the orb stays in its corner.
   const previewSidebar = useSettingsStore((state) => state.previewSidebar);
