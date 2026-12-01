@@ -14,7 +14,7 @@ import { COMPOSER_NAMESPACES } from "./composer-namespace";
 import { type ParseResult, generateLineId } from "../parse-result";
 import { parseTtmlAlternates, withInlineAlternates } from "./alternates-read";
 import { extractTimedWords, parseTtmlDocument } from "./read-helpers";
-import { MAIN_BEGIN_ATTRIBUTE, MAIN_END_ATTRIBUTE } from "./main-span";
+import { MAIN_BEGIN_ATTRIBUTE, MAIN_END_ATTRIBUTE, MAIN_UNTIMED_ATTRIBUTE } from "./main-span";
 import { parseTtmlTimestamp } from "./timestamp";
 import { partsFromDivs } from "./parts-read";
 import { docPassthrough, withAgentCapture, withParagraphCapture } from "./passthrough-read";
@@ -41,8 +41,9 @@ function getComposerAttribute(el: XmlReadElement, name: string): string | null {
   return null;
 }
 
-// The span of a main track read as text: the one Composer wrote apart, else the `<p>` times.
+// The span of a main track read as text: none if marked untimed, the one Composer wrote apart, else the `<p>` times.
 function untimedMainSpan(p: XmlReadElement, begin: number, end: number): { begin?: number; end?: number } {
+  if (getComposerAttribute(p, MAIN_UNTIMED_ATTRIBUTE) === "true") return {};
   const mainBegin = getComposerAttribute(p, MAIN_BEGIN_ATTRIBUTE);
   const mainEnd = getComposerAttribute(p, MAIN_END_ATTRIBUTE);
   if (mainBegin !== null && mainEnd !== null) {

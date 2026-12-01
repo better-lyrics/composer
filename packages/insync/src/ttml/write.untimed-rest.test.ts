@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Syllable } from "../line";
+import { mainBounds } from "../line-bounds";
 import { lineFromFields } from "../line-from-fields";
 import { backgroundText, lineText } from "../line-text";
 import { backgroundTrack, isTimedSyllable, mainTrack, timedSyllables } from "../line-track";
@@ -173,5 +174,35 @@ describe("ttml · untimed rest after a punctuation syllable", () => {
     );
     const [reread] = parseTtml(exported(line), SPLIT).lines;
     expect([lineText(line, SPLIT), lineText(reread, SPLIT)]).toEqual(["p(mi|vin|)", "p(mi|vin|)"]);
+  });
+});
+
+describe("ttml · untimed main with a timed background", () => {
+  it("regression: export writes the line with the background's times and a read keeps the main untimed", () => {
+    const line = lineFromFields(
+      {
+        id: "u",
+        text: "lanterns drift home",
+        agentId: "v1",
+        backgroundText: "hush now",
+        backgroundWords: wordsFromSpaced([
+          { text: "hush ", begin: 1.522, end: 1.822 },
+          { text: "now", begin: 1.822, end: 2.1 },
+        ]),
+      },
+      SPLIT,
+    );
+    const ttml = exported(line);
+    expect(ttml).toContain('<p begin="0:01.522" end="0:02.100"');
+
+    const [read] = parseTtml(ttml, SPLIT).lines;
+    expect(lineText(read, SPLIT)).toBe("lanterns drift home");
+    expect(mainBounds(read)).toBeNull();
+    expect(mainTrack(read).agentId).toBe("v1");
+    expect(timedSyllables(backgroundTrack(read))).toMatchObject([
+      { text: "hush", begin: 1.522, end: 1.822 },
+      { text: "now", begin: 1.822, end: 2.1 },
+    ]);
+    expect(exported(read)).toBe(ttml);
   });
 });

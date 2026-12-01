@@ -1,5 +1,5 @@
 import { type TimeRange, UNBOUNDED_TIME_RANGE } from "./group-shared-timing";
-import { bgBounds, effectiveBounds } from "./line-bounds";
+import { anyTrackBounds } from "./line-bounds";
 import type { LineTrack, LyricLine } from "./line";
 import { backgroundTrack, isSpanTimed, mainTrack, timedSyllables } from "./line-track";
 import { withTrackSpan, withTrackWords } from "./line-track-writes";
@@ -23,7 +23,7 @@ function clampShiftDelta(lines: readonly LyricLine[], delta: number, range: Time
   let earliest = Number.POSITIVE_INFINITY;
   let latest = Number.NEGATIVE_INFINITY;
   for (const line of lines) {
-    const bounds = effectiveBounds(line) ?? bgBounds(line);
+    const bounds = anyTrackBounds(line);
     if (!bounds) continue;
     earliest = Math.min(earliest, bounds.begin);
     latest = Math.max(latest, bounds.end);
