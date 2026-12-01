@@ -3565,4 +3565,29 @@ describe("regressions", () => {
     expect(backgroundText(extracted, DEFAULT_SPLIT_CHARACTER)).toBe("(low tide)");
     expect(backgroundBracketRefusals([imported], DEFAULT_SPLIT_CHARACTER).get("imported")).toBe("glued");
   });
+
+  it("regression: a partly timed row merged after brackets typed on a word-synced line joins them as one pair", () => {
+    const lines = [
+      createLine({
+        id: "typed",
+        text: "low naïve (夜|空)",
+        words: [
+          { text: "low ", begin: 45.4, end: 45.7 },
+          { text: "naï", begin: 45.7, end: 46.1 },
+          { text: "ve", begin: 46.1, end: 46.6 },
+        ],
+      }),
+      createLine({ id: "row", text: "(oh yeah)", words: [{ text: "(oh ", begin: 47.7, end: 48 }] }),
+    ];
+    const [merged] = extractBackgroundVocals(
+      lines,
+      { mergeStandaloneLines: true, preserveBrackets: true, separator: "comma" },
+      DEFAULT_SPLIT_CHARACTER,
+      64,
+    );
+    expect(backgroundText(merged, DEFAULT_SPLIT_CHARACTER)).toBe("(夜|空, oh yeah)");
+    const timed = timedSyllables(backgroundTrack(merged));
+    expect(timed.map((word) => word.text + word.sep).join("")).toBe("(夜空, oh yeah)");
+    expect(timed.find((word) => word.text === "oh")?.begin).toBe(47.7);
+  });
 });

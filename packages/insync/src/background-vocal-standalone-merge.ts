@@ -154,12 +154,11 @@ function mergeStandaloneInto(
   const carried = sung?.length && own.words.length ? joinBracketedCarriedWords(sung, own.words, join) : sung;
   // The row's own untimed rest follows its timed words in the text, so the pair closes after it.
   const opened = (words: WordTiming[]) => (own.rest ? withOpenPair(words, join, own.words.length === 0) : words);
-  const baseWords = carried?.length
-    ? (roleWords(withSeededBackgroundWords(prev, splitChar), "bg") ?? storedBaseWords)
-    : storedBaseWords;
+  const base = carried?.length ? withSeededBackgroundWords(prev, splitChar) : prev;
+  const baseWords = carried?.length ? (roleWords(base, "bg") ?? storedBaseWords) : storedBaseWords;
 
   // Untimed words already after the base's timed ones stay before the row, so the row joins that untimed rest.
-  const baseRest = ownBackground(prev, splitChar).rest;
+  const baseRest = ownBackground(base, splitChar).rest;
   if (carried && carried.length > 0) {
     if (baseWords && baseWords.length > 0 && baseRest) {
       return withBackground(prev, { words: baseWords, text, source: keptBaseSource }, splitChar);
