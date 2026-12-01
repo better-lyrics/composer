@@ -175,7 +175,7 @@ function framedPair<S extends PairSyllable>(
     const next = syllables[index + 1];
     const seam = joinsByComma && next !== undefined && own.has(syllable.id) !== own.has(next.id);
     const endsPart = next !== undefined && !syllable.joinsNext && (partEnds.has(syllable.id) || seam);
-    return endsPart ? { ...syllable, text: withMark(syllable.text, "comma") } : syllable;
+    return endsPart ? { ...syllable, text: withMark(syllable.text, "comma"), sep: syllable.sep || " " } : syllable;
   });
   return bracketWordList(marked);
 }

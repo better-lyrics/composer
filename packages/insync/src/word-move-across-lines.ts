@@ -149,9 +149,12 @@ function incomingPairs(
       return pair ? [pair] : [];
     });
     if (sourcePairs.length === 0) continue;
+    // With the comma setting, each source pair is its own part on the shared lane.
+    const sourceEnds =
+      separator === "comma" ? sourcePairs.slice(0, -1).flatMap((pair) => pair.syllables.at(-1)?.id ?? []) : [];
     pairs.set(targetId, {
       syllables: sourcePairs.flatMap((pair) => pair.syllables),
-      partEnds: new Set(sourcePairs.flatMap((pair) => [...pair.partEnds])),
+      partEnds: new Set([...sourcePairs.flatMap((pair) => [...pair.partEnds]), ...sourceEnds]),
     });
   }
   return pairs;
@@ -184,8 +187,9 @@ function lineUpdateFor(
   rangeEnd: number,
   splitChar: string,
   pair: BarePair<Syllable> | undefined,
+  ownPair: boolean,
 ): Partial<LyricLine> | null {
-  const line = pair ? withBackgroundSyllables(original, () => pair.syllables) : original;
+  const line = pair && ownPair ? withBackgroundSyllables(original, () => pair.syllables) : original;
   let words = nonEmpty(drawnSyllables(line, "main", splitChar));
   let backgroundWords = nonEmpty(drawnSyllables(line, "bg", splitChar));
   let mainChanged = false;
@@ -249,7 +253,8 @@ function applyWordMoveAcrossLines(
   const pairsByTarget = incomingPairs(moves, linesById, splitChar, separator);
   const pairOf = (line: LyricLine, touchesBackground: boolean) => {
     const own = touchesBackground ? framedBackground(line, splitChar, separator) : undefined;
-    return own ?? (backgroundTrack(line)?.syllables.length ? undefined : pairsByTarget.get(line.id));
+    if (own) return { pair: own, ownPair: true };
+    return { pair: backgroundTrack(line)?.syllables.length ? undefined : pairsByTarget.get(line.id), ownPair: false };
   };
 
   const updates: LineUpdate[] = [];
@@ -260,14 +265,8 @@ function applyWordMoveAcrossLines(
       if (leaving.has(line.id)) updates.push({ id: line.id, updates: { detached: true } });
       continue;
     }
-    const lineUpdates = lineUpdateFor(
-      line,
-      removals,
-      inserts,
-      rangeOf(line).max,
-      splitChar,
-      pairOf(line, Boolean(removals?.bg.size || inserts?.bg.length)),
-    );
+    const { pair, ownPair } = pairOf(line, Boolean(removals?.bg.size || inserts?.bg.length));
+    const lineUpdates = lineUpdateFor(line, removals, inserts, rangeOf(line).max, splitChar, pair, ownPair);
     if (!lineUpdates) return { ok: false, reject: "line-synced-source" };
     if (Object.keys(lineUpdates).length === 0) continue;
     updates.push({ id: line.id, updates: leaving.has(line.id) ? { ...lineUpdates, detached: true } : lineUpdates });

@@ -16,6 +16,7 @@ import { applyWordMoveAcrossLines, type WordMove } from "insync/word-move-across
 import type { BackgroundSeparator } from "insync/background-vocal-brackets";
 import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 import { generateTTML } from "insync/ttml/write";
+import { newBackgroundTrack, withBackgroundTrack } from "insync/line-track-writes";
 
 // -- Helpers ------------------------------------------------------------------
 
@@ -390,6 +391,72 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
       "home",
     ]);
     expect(timedSyllables(backgroundTrack(moved[0]))).toEqual([]);
+  });
+
+  it("regression: a background word dropped on a line with an empty background track brings only itself", () => {
+    const [lineA, lineB, lineC] = linesWithBackground(
+      [
+        { text: "(ah,", sep: " ", begin: 1.2, end: 1.5 },
+        { text: "yeah)", begin: 1.5, end: 1.8 },
+      ],
+      "ah, yeah",
+    );
+    const withEmptyBackground = withBackgroundTrack(lineB, newBackgroundTrack(lineB.id));
+    expect(shownAfterBackgroundDrag([lineA, withEmptyBackground, lineC], 1, "B", "bg")).toEqual([
+      "the lantern glows (ah)",
+      "we glide (yeah)",
+      "home",
+    ]);
+  });
+
+  it("regression: framed words from two lines dropped on one empty lane keep a comma between them", () => {
+    const [lineA, lineB, lineC] = linesWithBackground(
+      [
+        { text: "(oh", sep: " ", begin: 1.2, end: 1.5 },
+        { text: "yeah)", begin: 1.5, end: 1.8 },
+      ],
+      "oh yeah",
+    );
+    const lineD = createLine({
+      id: "D",
+      words: [{ text: "far", begin: 6, end: 6.5 }],
+      backgroundWords: [
+        { text: "(hey,", sep: " ", begin: 6.5, end: 6.8 },
+        { text: "ho)", begin: 6.8, end: 7.1 },
+      ],
+      backgroundText: "hey, ho",
+      backgroundTextSource: "manual",
+    });
+    const lines = [lineA, lineB, lineC, lineD];
+    const yeah = timedSyllables(backgroundTrack(lineA))[1];
+    const ho = timedSyllables(backgroundTrack(lineD))[1];
+    const result = applyWordMoveAcrossLines(
+      lines,
+      [
+        {
+          sourceLineId: "A",
+          sourceWordIndex: 1,
+          sourceTrack: "bg",
+          targetLineId: "B",
+          targetTrack: "bg",
+          word: { ...yeah, begin: 2.3, end: 2.5 },
+        },
+        {
+          sourceLineId: "D",
+          sourceWordIndex: 1,
+          sourceTrack: "bg",
+          targetLineId: "B",
+          targetTrack: "bg",
+          word: { ...ho, begin: 2.5, end: 2.7 },
+        },
+      ],
+      wholeSong,
+      DEFAULT_SPLIT_CHARACTER,
+      "comma",
+    );
+    if (!result.ok) throw new Error("expected ok");
+    const shown = shownEditText(applyUpdates(lines, result.updates), DEFAULT_SPLIT_CHARACTER).text.split("\n");
+    expect(shown[1]).toBe("we glide (yeah, ho)");
   });
 
   it("regression: background words dragged onto a line with no background stay one bracketed pair there", () => {
