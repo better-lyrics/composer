@@ -258,7 +258,7 @@ function moveWordsAcrossLines(
         ctx.splitChar,
       );
       if (moves.length === 0) return [];
-      const result = applyWordMoveAcrossLines(lines, moves, rangeOf, ctx.splitChar);
+      const result = applyWordMoveAcrossLines(lines, moves, rangeOf, ctx.splitChar, ctx.backgroundSeparator);
       if (!result.ok) return refused({ reason: "move", reject: result.reject });
       report?.(result.detachedIds);
       return withMovedPieces(lines, moves, result.updates, ctx.splitChar);

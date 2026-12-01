@@ -44,6 +44,7 @@ function moveIntoChorus(sharesTiming: boolean) {
     ],
     timeRangeResolver(lines, groups, DURATION),
     DEFAULT_SPLIT_CHARACTER,
+    "comma",
   );
 }
 

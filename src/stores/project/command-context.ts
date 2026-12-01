@@ -10,6 +10,7 @@ function commandContext(): CommandContext {
   return {
     splitChar: getSplitCharacter(),
     shareTimingInNewGroups: useSettingsStore.getState().shareTimingInNewGroups,
+    backgroundSeparator: useSettingsStore.getState().backgroundSeparator,
     newId: () => crypto.randomUUID(),
     songEnd: songEndOrUnbounded(useAudioStore.getState().duration),
   };

@@ -1,3 +1,4 @@
+import type { BackgroundSeparator } from "../background-vocal-brackets";
 import type { LyricRoot, Outcome } from "./outcome";
 
 // -- Types --------------------------------------------------------------------
@@ -5,6 +6,7 @@ import type { LyricRoot, Outcome } from "./outcome";
 interface CommandContext {
   splitChar: string;
   shareTimingInNewGroups: boolean;
+  backgroundSeparator: BackgroundSeparator;
   newId: () => string;
   // Where the song ends, unbounded until the audio's length is known.
   songEnd: number;

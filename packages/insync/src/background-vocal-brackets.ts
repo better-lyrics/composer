@@ -109,9 +109,10 @@ function isOneGroup(token: string): boolean {
 
 const COMMA = SEPARATOR_MARK.comma;
 
-// The syllables of a background stored as one pair, without the pair's brackets or the commas between its parts.
-function barePair<S extends PairSyllable>(syllables: readonly S[]): BarePair<S> {
+// One pair's syllables without its brackets or, with the comma separator, the commas between its parts.
+function barePair<S extends PairSyllable>(syllables: readonly S[], separator: BackgroundSeparator): BarePair<S> {
   const unbracketed = unbracketWordList(syllables);
+  if (separator === "space") return { syllables: unbracketed, partEnds: new Set() };
   const endsPart = (syllable: S, index: number) =>
     index < unbracketed.length - 1 && !syllable.joinsNext && syllable.text.endsWith(COMMA);
   const partEnds = new Set(unbracketed.filter(endsPart).map((syllable) => syllable.id));
@@ -131,10 +132,39 @@ function partHeir(pair: BarePair<PairSyllable>, index: number, kept: ReadonlySet
   return undefined;
 }
 
-// The inverse of `barePair` once its syllables changed: syllables new to a comma-joined pair are a part of their own.
-function framedPair<S extends PairSyllable>(syllables: readonly S[], pair: BarePair<PairSyllable>): S[] {
+// For each moved syllable, the settled syllable it follows in `order`.
+function settledBefore(order: readonly PairSyllable[], moved: ReadonlySet<string>, settled: ReadonlySet<string>) {
+  const before = new Map<string, string | undefined>();
+  let last: string | undefined;
+  for (const { id } of order) {
+    if (moved.has(id)) before.set(id, last);
+    else if (settled.has(id)) last = id;
+  }
+  return before;
+}
+
+// Moved syllables of the pair that no longer follow the settled syllable they followed in it.
+function displacedSyllables(
+  syllables: readonly PairSyllable[],
+  pair: BarePair<PairSyllable>,
+  moved: ReadonlySet<string>,
+): Set<string> {
   const own = new Set(pair.syllables.map((syllable) => syllable.id));
-  const kept = new Set(syllables.map((syllable) => syllable.id));
+  const settled = new Set(syllables.flatMap(({ id }) => (own.has(id) && !moved.has(id) ? [id] : [])));
+  const was = settledBefore(pair.syllables, moved, settled);
+  const now = settledBefore(syllables, moved, settled);
+  return new Set([...now].flatMap(([id, before]) => (was.has(id) && was.get(id) !== before ? [id] : [])));
+}
+
+// The inverse of `barePair`: syllables new to a comma-joined pair, or moved within it, are a part of their own.
+function framedPair<S extends PairSyllable>(
+  syllables: readonly S[],
+  pair: BarePair<PairSyllable>,
+  moved: ReadonlySet<string>,
+): S[] {
+  const displaced = displacedSyllables(syllables, pair, moved);
+  const own = new Set(pair.syllables.flatMap(({ id }) => (displaced.has(id) ? [] : [id])));
+  const kept = new Set(syllables.flatMap(({ id }) => (displaced.has(id) ? [] : [id])));
   const partEnds = new Set([...pair.partEnds].filter((id) => kept.has(id)));
   pair.syllables.forEach(({ id }, index) => {
     const heir = pair.partEnds.has(id) && !kept.has(id) ? partHeir(pair, index, kept) : undefined;

@@ -13,6 +13,7 @@ import type { WordTiming } from "insync/word-timing";
 import { createLine, type FactoryLineOptions } from "@/test/factories";
 import { updatedLine } from "@/test/field-updates";
 import { applyWordMoveAcrossLines, type WordMove } from "insync/word-move-across-lines";
+import type { BackgroundSeparator } from "insync/background-vocal-brackets";
 import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 import { generateTTML } from "insync/ttml/write";
 
@@ -54,8 +55,8 @@ function linesWithBackground(
   return [lineA, lineB, createLine({ id: "C", words: [{ text: "home", begin: 4, end: 4.5 }] })];
 }
 
-function shownAfterMove(lines: LyricLine[], move: WordMove): string[] {
-  const result = applyWordMoveAcrossLines(lines, [move], wholeSong, DEFAULT_SPLIT_CHARACTER);
+function shownAfterMove(lines: LyricLine[], move: WordMove, separator: BackgroundSeparator = "comma"): string[] {
+  const result = applyWordMoveAcrossLines(lines, [move], wholeSong, DEFAULT_SPLIT_CHARACTER, separator);
   if (!result.ok) throw new Error("expected ok");
   return shownEditText(applyUpdates(lines, result.updates), DEFAULT_SPLIT_CHARACTER).text.split("\n");
 }
@@ -66,17 +67,15 @@ function shownAfterBackgroundDrag(
   sourceWordIndex: number,
   targetLineId: string,
   targetTrack: "word" | "bg",
+  separator: BackgroundSeparator = "comma",
 ): string[] {
   const source = timedSyllables(backgroundTrack(lines[0]))[sourceWordIndex];
   const word = { ...source, begin: source.begin + 2, end: source.end + 2 };
-  return shownAfterMove(lines, {
-    sourceLineId: "A",
-    sourceWordIndex,
-    sourceTrack: "bg",
-    targetLineId,
-    targetTrack,
-    word,
-  });
+  return shownAfterMove(
+    lines,
+    { sourceLineId: "A", sourceWordIndex, sourceTrack: "bg", targetLineId, targetTrack, word },
+    separator,
+  );
 }
 
 function findById(lines: LyricLine[], id: string): LyricLine {
@@ -118,6 +117,7 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
 
     expect(result.ok).toBe(true);
@@ -158,6 +158,7 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
 
     expect(result.ok).toBe(true);
@@ -202,6 +203,7 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
 
     expect(result.ok).toBe(true);
@@ -242,6 +244,7 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
 
     expect(result.ok).toBe(true);
@@ -292,6 +295,81 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
     expect(shownAfterMove(lines, intoBackground)).toEqual(["the lantern glows (oh, ah, glide)", "we", "home"]);
   });
 
+  it("regression: with the space separator a comma inside a bracketed background stays lyric text", () => {
+    const lines = linesWithBackground(
+      [
+        { text: "(well,", sep: " ", begin: 1.2, end: 1.5 },
+        { text: "I", sep: " ", begin: 1.5, end: 1.7 },
+        { text: "know)", begin: 1.7, end: 1.9 },
+      ],
+      "(well, I know)",
+    );
+    const glide = { ...timedSyllables(mainTrack(lines[1]))[1], begin: 1.9, end: 2.2 };
+    const intoBackground = {
+      sourceLineId: "B",
+      sourceWordIndex: 1,
+      sourceTrack: "word" as const,
+      targetLineId: "A",
+      targetTrack: "bg" as const,
+      word: glide,
+    };
+
+    expect(shownAfterMove(lines, intoBackground, "space")).toEqual([
+      "the lantern glows (well, I know glide)",
+      "we",
+      "home",
+    ]);
+    expect(shownAfterMove(lines, intoBackground, "comma")).toEqual([
+      "the lantern glows (well, I know, glide)",
+      "we",
+      "home",
+    ]);
+    expect(shownAfterBackgroundDrag(lines, 0, "B", "word", "space")).toEqual([
+      "the lantern glows (I know)",
+      "we glide well,",
+      "home",
+    ]);
+    expect(shownAfterBackgroundDrag(lines, 0, "B", "word", "comma")).toEqual([
+      "the lantern glows (I know)",
+      "we glide well",
+      "home",
+    ]);
+  });
+
+  it("regression: a word moved later inside its own comma-joined background starts a part of its own", () => {
+    const lines = linesWithBackground(
+      [
+        { text: "(oh,", sep: " ", begin: 1.2, end: 1.5 },
+        { text: "ah)", begin: 1.5, end: 1.8 },
+      ],
+      "(oh, ah)",
+    );
+    const ohLater = {
+      sourceLineId: "A",
+      sourceWordIndex: 0,
+      sourceTrack: "bg" as const,
+      targetLineId: "A",
+      targetTrack: "bg" as const,
+      word: { ...timedSyllables(backgroundTrack(lines[0]))[0], begin: 1.9, end: 2.1 },
+    };
+    const unmoved = linesWithBackground(
+      [
+        { text: "(oh", sep: " ", begin: 1.2, end: 1.3 },
+        { text: "ah,", sep: " ", begin: 1.4, end: 1.6 },
+        { text: "yeah)", begin: 1.6, end: 1.8 },
+      ],
+      "(oh ah, yeah)",
+    );
+    const ohInPlace = {
+      ...ohLater,
+      word: { ...timedSyllables(backgroundTrack(unmoved[0]))[0], begin: 1.3, end: 1.4 },
+    };
+
+    expect(shownAfterMove(lines, ohLater, "comma")[0]).toBe("the lantern glows (ah, oh)");
+    expect(shownAfterMove(lines, ohLater, "space")[0]).toBe("the lantern glows (ah oh,)");
+    expect(shownAfterMove(unmoved, ohInPlace, "comma")[0]).toBe("the lantern glows (oh ah, yeah)");
+  });
+
   it("regression: a word dragged out of a bracketed background with an untimed rest leaves the rest bracketed and untimed", () => {
     const lines = linesWithBackground([{ text: "(oh", sep: " ", begin: 1.2, end: 1.5 }], "(oh ah)");
     const move = {
@@ -302,7 +380,7 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
       targetTrack: "word" as const,
       word: { ...timedSyllables(backgroundTrack(lines[0]))[0], begin: 3.2, end: 3.5 },
     };
-    const result = applyWordMoveAcrossLines(lines, [move], wholeSong, DEFAULT_SPLIT_CHARACTER);
+    const result = applyWordMoveAcrossLines(lines, [move], wholeSong, DEFAULT_SPLIT_CHARACTER, "comma");
     if (!result.ok) throw new Error("expected ok");
     const moved = applyUpdates(lines, result.updates);
 
@@ -349,7 +427,7 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
           word: { ...source, begin: source.begin + 1.5, end: source.end + 1.5 },
         };
       });
-      const result = applyWordMoveAcrossLines(lines, moves, wholeSong, DEFAULT_SPLIT_CHARACTER);
+      const result = applyWordMoveAcrossLines(lines, moves, wholeSong, DEFAULT_SPLIT_CHARACTER, "comma");
       if (!result.ok) throw new Error("expected ok");
       const moved = applyUpdates(lines, result.updates);
       const backgroundTexts = moved.map((line) => backgroundTrack(line)?.syllables.map((syllable) => syllable.text));
@@ -430,6 +508,7 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
 
     expect(result.ok).toBe(true);
@@ -483,6 +562,7 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
 
     expect(result.ok).toBe(true);
@@ -527,6 +607,7 @@ describe("applyWordMoveAcrossLines: across instances", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     if (!result.ok) throw new Error(`expected a move, got ${result.reject}`);
     expect(result.detachedIds).toEqual(["A", "B"]);
@@ -564,6 +645,7 @@ describe("applyWordMoveAcrossLines: rejections", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("expected reject");
@@ -597,6 +679,7 @@ describe("applyWordMoveAcrossLines: rejections", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("expected reject");
@@ -639,6 +722,7 @@ describe("applyWordMoveAcrossLines: rejections", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("expected reject");
@@ -677,6 +761,7 @@ describe("applyWordMoveAcrossLines: invariants", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
 
     expect(result.ok).toBe(true);
@@ -712,6 +797,7 @@ describe("applyWordMoveAcrossLines: invariants", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("expected ok");
@@ -755,6 +841,7 @@ describe("applyWordMoveAcrossLines: invariants", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
 
     expect(result.ok).toBe(true);
@@ -793,6 +880,7 @@ describe("applyWordMoveAcrossLines: invariants", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(JSON.stringify(input)).toBe(snapshot);
   });
@@ -824,6 +912,7 @@ describe("applyWordMoveAcrossLines: invariants", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("expected ok");
@@ -854,6 +943,7 @@ describe("applyWordMoveAcrossLines: invariants", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("expected ok");
@@ -891,6 +981,7 @@ describe("applyWordMoveAcrossLines: edge cases", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("expected ok");
@@ -923,6 +1014,7 @@ describe("applyWordMoveAcrossLines: edge cases", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(result.ok).toBe(false);
     if (result.ok) throw new Error("expected reject");
@@ -953,6 +1045,7 @@ describe("applyWordMoveAcrossLines: edge cases", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     expect(result.ok).toBe(true);
   });
@@ -963,7 +1056,7 @@ describe("applyWordMoveAcrossLines: edge cases", () => {
       words: [{ text: "only", begin: 0, end: 0.5 }],
     });
     const input = [lineA];
-    const result = applyWordMoveAcrossLines(input, [], wholeSong, DEFAULT_SPLIT_CHARACTER);
+    const result = applyWordMoveAcrossLines(input, [], wholeSong, DEFAULT_SPLIT_CHARACTER, "comma");
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("expected ok");
     expect(result.updates).toEqual([]);
@@ -994,7 +1087,7 @@ describe("applyWordMoveAcrossLines: drawn lines", () => {
       createLine({ id: "B", text: "delta", words: [{ text: "delta", begin: 5, end: 5.4 }] }),
       createLine({ id: "U", text: "untouched", words: [{ text: "untouched", begin: 9, end: 10 }] }),
     ];
-    const result = applyWordMoveAcrossLines(lines, [moveAlphaTo("B")], wholeSong, DEFAULT_SPLIT_CHARACTER);
+    const result = applyWordMoveAcrossLines(lines, [moveAlphaTo("B")], wholeSong, DEFAULT_SPLIT_CHARACTER, "comma");
     if (!result.ok) throw new Error("expected ok");
     expect(result.updates.map((u) => u.id)).toEqual(["A", "B"]);
   });
@@ -1011,7 +1104,7 @@ describe("applyWordMoveAcrossLines: drawn lines", () => {
       createLine({ id: "B", text: "delta", words: [{ text: "delta", begin: 5, end: 5.4 }] }),
       createLine({ id: "C", text: "Line synced only", begin: 17, end: 20 }),
     ];
-    const result = applyWordMoveAcrossLines(lines, [moveAlphaTo("B")], wholeSong, DEFAULT_SPLIT_CHARACTER);
+    const result = applyWordMoveAcrossLines(lines, [moveAlphaTo("B")], wholeSong, DEFAULT_SPLIT_CHARACTER, "comma");
     if (!result.ok) throw new Error("expected ok");
     expect(result.updates.some((u) => u.id === "C")).toBe(false);
   });
@@ -1027,7 +1120,7 @@ describe("applyWordMoveAcrossLines: drawn lines", () => {
       }),
       createLine({ id: "B", text: "delta", begin: 5, end: 5.4 }),
     ];
-    const result = applyWordMoveAcrossLines(lines, [moveAlphaTo("B")], wholeSong, DEFAULT_SPLIT_CHARACTER);
+    const result = applyWordMoveAcrossLines(lines, [moveAlphaTo("B")], wholeSong, DEFAULT_SPLIT_CHARACTER, "comma");
     expect(result).toEqual({ ok: false, reject: "line-synced-target" });
   });
 
@@ -1036,7 +1129,7 @@ describe("applyWordMoveAcrossLines: drawn lines", () => {
       createLine({ id: "A", text: "Line synced only", begin: 1, end: 2 }),
       createLine({ id: "B", text: "delta", words: [{ text: "delta", begin: 5, end: 5.4 }] }),
     ];
-    const result = applyWordMoveAcrossLines(lines, [moveAlphaTo("B")], wholeSong, DEFAULT_SPLIT_CHARACTER);
+    const result = applyWordMoveAcrossLines(lines, [moveAlphaTo("B")], wholeSong, DEFAULT_SPLIT_CHARACTER, "comma");
     expect(result).toEqual({ ok: false, reject: "line-synced-source" });
   });
 
@@ -1059,6 +1152,7 @@ describe("applyWordMoveAcrossLines: drawn lines", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     if (!result.ok) throw new Error("expected ok");
     const toB = result.updates.find((u) => u.id === "B")?.updates;
@@ -1090,6 +1184,7 @@ describe("applyWordMoveAcrossLines: partly synced lines", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     if (!result.ok) throw new Error("expected ok");
     const b = findById(applyUpdates([lineA, lineB], result.updates), "B");
@@ -1124,6 +1219,7 @@ describe("applyWordMoveAcrossLines: partly synced lines", () => {
       ],
       wholeSong,
       DEFAULT_SPLIT_CHARACTER,
+      "comma",
     );
     if (!result.ok) throw new Error("expected ok");
     const after = findById(applyUpdates([line], result.updates), "A");
