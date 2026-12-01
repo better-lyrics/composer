@@ -149,7 +149,6 @@ function incomingPairs(
       return pair ? [pair] : [];
     });
     if (sourcePairs.length === 0) continue;
-    // With the comma setting, each source pair is its own part on the shared lane.
     const sourceEnds =
       separator === "comma" ? sourcePairs.slice(0, -1).flatMap((pair) => pair.syllables.at(-1)?.id ?? []) : [];
     pairs.set(targetId, {
