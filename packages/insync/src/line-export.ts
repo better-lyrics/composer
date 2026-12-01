@@ -17,8 +17,17 @@ function exportedBounds(line: LyricLine, splitChar: string): Bounds | null {
 
 // -- Aggregates ---------------------------------------------------------------
 
-// Out of the lines with lyrics, how many an export writes.
+let lastProgress: { lines: readonly LyricLine[]; splitChar: string; progress: SyncProgress } | null = null;
+
+// Store selectors call this on every update, so an unchanged lines array returns the last count.
 function exportProgress(lines: readonly LyricLine[], splitChar: string): SyncProgress {
+  if (lastProgress?.lines === lines && lastProgress.splitChar === splitChar) return lastProgress.progress;
+  const progress = countExported(lines, splitChar);
+  lastProgress = { lines, splitChar, progress };
+  return progress;
+}
+
+function countExported(lines: readonly LyricLine[], splitChar: string): SyncProgress {
   let done = 0;
   let total = 0;
   for (const line of lines) {
