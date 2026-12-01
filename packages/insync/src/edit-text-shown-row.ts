@@ -157,4 +157,4 @@ function shownEditText(lines: readonly LyricLine[], splitChar: string): ShownEdi
 // -- Exports ------------------------------------------------------------------
 
 export type { BackgroundRange, ShownEditText };
-export { keepsBackgroundToken, NO_RANGES, shiftedRange, shownEditText, shownRow };
+export { isOneGroup, keepsBackgroundToken, NO_RANGES, shiftedRange, shownEditText, shownRow };

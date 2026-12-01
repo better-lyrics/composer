@@ -1,3 +1,5 @@
+import { bracketWordList, unbracketWordList } from "./background-vocal-brackets";
+import { isOneGroup } from "./edit-text-shown-row";
 import type { TimeRange } from "./group-shared-timing";
 import { wouldDropCrossInstance } from "./cross-instance";
 import { instanceKey } from "./instance-key";
@@ -6,7 +8,8 @@ import { manualBackgroundWordEdit } from "./line-lane-word-edits";
 import { drawnSyllables } from "./line-drawn-track";
 import type { LineUpdate, LyricLine } from "./line";
 import { isLineSynced } from "./line-predicates";
-import { trackRole, untimedSyllablesOf } from "./line-track";
+import { trackText } from "./line-text";
+import { backgroundTrack, isSpanTimed, trackRole, untimedSyllablesOf } from "./line-track";
 import { mainTimingEdit } from "./line-track-writes";
 import { mergeWordsIntoTrack } from "./word-merge-track";
 import { boundsOverlap } from "./word-overlap";
@@ -100,6 +103,23 @@ function planInserts(moves: WordMove[]): Map<string, TargetInserts> {
   return insertByLine;
 }
 
+// A background that reads as one pair keeps the pair around the words it keeps, and its words move out bare.
+function bareFramedBackground(line: LyricLine, splitChar: string): WordTiming[] | undefined {
+  const background = backgroundTrack(line);
+  if (!background || isSpanTimed(background) || untimedSyllablesOf(line, "bg").length > 0) return undefined;
+  if (!isOneGroup(trackText(background, splitChar).trim())) return undefined;
+  return unbracketWordList(drawnSyllables(line, "bg", splitChar));
+}
+
+function withBareWords(moves: WordMove[], linesById: Map<string, LyricLine>, splitChar: string): WordMove[] {
+  return moves.map((move) => {
+    const source = linesById.get(move.sourceLineId);
+    const bare = move.sourceTrack === "bg" && source && bareFramedBackground(source, splitChar);
+    const sourceWord = bare ? bare[move.sourceWordIndex] : undefined;
+    return sourceWord ? { ...move, word: { ...move.word, text: sourceWord.text } } : move;
+  });
+}
+
 function nonEmpty(words: WordTiming[]): WordTiming[] | undefined {
   return words.length > 0 ? words : undefined;
 }
@@ -112,7 +132,8 @@ function lineUpdateFor(
   splitChar: string,
 ): Partial<LyricLine> | null {
   let words = nonEmpty(drawnSyllables(line, "main", splitChar));
-  let backgroundWords = nonEmpty(drawnSyllables(line, "bg", splitChar));
+  const framedBackground = bareFramedBackground(line, splitChar);
+  let backgroundWords = nonEmpty(framedBackground ?? drawnSyllables(line, "bg", splitChar));
   let mainChanged = false;
   let bgChanged = false;
   if (removals?.word.size && words) {
@@ -137,6 +158,7 @@ function lineUpdateFor(
     );
     bgChanged = true;
   }
+  if (bgChanged && framedBackground) backgroundWords = bracketWordList(backgroundWords ?? []);
 
   let updates: Partial<LyricLine> = {};
   if (mainChanged) {
@@ -216,7 +238,7 @@ function applyWordMoveAcrossLines(
 
   const leaving = linesLeavingTheirTemplate(lines, moves, linesById);
   const removeByLine = planRemovals(moves);
-  const insertByLine = planInserts(moves);
+  const insertByLine = planInserts(withBareWords(moves, linesById, splitChar));
 
   const updates: LineUpdate[] = [];
   for (const line of lines) {

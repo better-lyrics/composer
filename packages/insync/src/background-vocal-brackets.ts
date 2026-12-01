@@ -33,6 +33,16 @@ function bracketWordList(words: WordTiming[]): WordTiming[] {
   return out;
 }
 
+// The inverse of `bracketWordList`: the words of one pair without the pair's own brackets.
+function unbracketWordList(words: readonly WordTiming[]): WordTiming[] {
+  if (words.length === 0) return [...words];
+  const out = [...words];
+  out[0] = { ...out[0], text: out[0].text.replace(/^\(/, "") };
+  const last = out[out.length - 1];
+  out[out.length - 1] = { ...last, text: last.text.replace(/\)$/, "") };
+  return out;
+}
+
 // -- Separators ---------------------------------------------------------------
 
 type BackgroundSeparator = "space" | "comma";
@@ -164,6 +174,7 @@ export {
   joinExtractedParts,
   needsOnePair,
   onePairText,
+  unbracketWordList,
   withOpenPair,
   wordsOpeningPair,
   backgroundParts,
