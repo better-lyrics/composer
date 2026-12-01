@@ -6,19 +6,21 @@ import type { StateCreator } from "zustand";
 
 interface AlignmentReviewState {
   alignedTimings: AlignedTimings;
+  /** Every distinct aligner stamp (`alignerStamp`) that timed lines of this project, in order of first use. */
+  alignedWith: string[];
   alignmentNoticeDismissed: boolean;
 }
 
 interface AlignmentReviewActions {
-  recordAlignedTimings: (lineIds: readonly string[]) => void;
-  restoreAlignmentReview: (alignedTimings: AlignedTimings, dismissed: boolean) => void;
+  recordAlignedTimings: (lineIds: readonly string[], aligner: string | null) => void;
+  restoreAlignmentReview: (alignedTimings: AlignedTimings, dismissed: boolean, alignedWith: string[]) => void;
   dismissAlignmentNotice: () => void;
 }
 
 // -- Initial State ------------------------------------------------------------
 
 function createAlignmentReviewInitialState(): AlignmentReviewState {
-  return { alignedTimings: {}, alignmentNoticeDismissed: false };
+  return { alignedTimings: {}, alignedWith: [], alignmentNoticeDismissed: false };
 }
 
 // -- Slice --------------------------------------------------------------------
@@ -28,7 +30,7 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
 ) => ({
   ...createAlignmentReviewInitialState(),
 
-  recordAlignedTimings: (lineIds) =>
+  recordAlignedTimings: (lineIds, aligner) =>
     set((state) => {
       const linesById = new Map(state.lines.map((line) => [line.id, line]));
       const alignedTimings: AlignedTimings = { ...state.alignedTimings };
@@ -36,10 +38,13 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
         const line = linesById.get(id);
         if (line) alignedTimings[id] = timingFingerprint(line);
       }
-      return { alignedTimings, alignmentNoticeDismissed: false, isDirty: true };
+      const known = aligner === null || state.alignedWith.includes(aligner);
+      const alignedWith = known ? state.alignedWith : [...state.alignedWith, aligner];
+      return { alignedTimings, alignedWith, alignmentNoticeDismissed: false, isDirty: true };
     }),
 
-  restoreAlignmentReview: (alignedTimings, dismissed) => set({ alignedTimings, alignmentNoticeDismissed: dismissed }),
+  restoreAlignmentReview: (alignedTimings, dismissed, alignedWith) =>
+    set({ alignedTimings, alignedWith, alignmentNoticeDismissed: dismissed }),
 
   dismissAlignmentNotice: () => set({ alignmentNoticeDismissed: true, isDirty: true }),
 });

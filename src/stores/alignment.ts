@@ -184,7 +184,7 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
         // Timing only: deriving text would drop the untimed words of partly synced lines.
         latest.updateLinesWithHistory(applicable, { deriveText: false });
         // Shared group copies change in the same write; linked siblings may be replaced with their timing unchanged.
-        recordRealignedLines(currentById);
+        recordRealignedLines(currentById, aligner.model());
         // Lines are tapped in Line mode; once they have word timing, refine words.
         latest.setGranularity("word");
       }

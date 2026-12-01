@@ -51,6 +51,7 @@ function currentSaveInput(): ProjectSaveInput {
     importedMetadataKeys: projectState.importedMetadataKeys,
     ttmlEditState: projectState.ttmlEditState,
     alignedTimings: projectState.alignedTimings,
+    alignedWith: projectState.alignedWith,
     alignmentNoticeDismissed: projectState.alignmentNoticeDismissed,
     unisonLyricId: projectState.unisonLyricId,
     playedRanges: playedRanges(),

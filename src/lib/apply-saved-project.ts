@@ -1,6 +1,6 @@
 import { restorePlayedRanges } from "@/audio/playback-ranges";
 import { DEFAULT_AGENTS } from "@/domain/agent/colors";
-import { readAlignedTimings } from "@/domain/alignment/fingerprint";
+import { readAlignedTimings, readAlignedWith } from "@/domain/alignment/fingerprint";
 import { readPlayedRanges } from "@/domain/alignment/played-ranges";
 import { withSeededBackground } from "@/domain/line/background";
 import { savedExportTiming } from "@/domain/project/export-timing";
@@ -52,7 +52,11 @@ function applySavedProject(project: SavedProject, origin: SavedProjectOrigin): s
   state.restoreImportedMetadataKeys((project.importedMetadataKeys ?? []).filter(isMetadataKey));
   state.setTtmlEditState(project.ttmlEditState ?? null);
   state.restoreUnisonLink(readUnisonLyricId(project.unisonLyricId));
-  state.restoreAlignmentReview(readAlignedTimings(project.alignedTimings), project.alignmentNoticeDismissed === true);
+  state.restoreAlignmentReview(
+    readAlignedTimings(project.alignedTimings),
+    project.alignmentNoticeDismissed === true,
+    readAlignedWith(project.alignedWith),
+  );
   restorePlayedRanges(readPlayedRanges(project.playedRanges));
   if (origin === "file") state.clearHistory();
   state.markClean();

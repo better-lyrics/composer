@@ -20,6 +20,8 @@ interface AlignmentReview {
 interface AlignmentBreakdown {
   counts: AlignmentCounts;
   untouchedIds: Set<string>;
+  /** One letter per exported line, in order: h timed by hand, f auto-aligned then changed, u untouched, p untouched and played. */
+  lineStates: string;
 }
 
 // -- Constants ----------------------------------------------------------------
@@ -60,19 +62,26 @@ function alignmentBreakdown(
 ): AlignmentBreakdown {
   const counts: AlignmentCounts = { untouched: 0, played: 0, fixed: 0, handSynced: 0 };
   const untouchedIds = new Set<string>();
+  const states: string[] = [];
   const playedRuns = mergeRanges(played);
   for (const line of lines) {
     if (!isExportedLine(line)) continue;
-    if (alignedTimings[line.id] === undefined) counts.handSynced++;
-    else if (!isUntouched(line, alignedTimings)) counts.fixed++;
-    else {
+    if (alignedTimings[line.id] === undefined) {
+      counts.handSynced++;
+      states.push("h");
+    } else if (!isUntouched(line, alignedTimings)) {
+      counts.fixed++;
+      states.push("f");
+    } else {
       counts.untouched++;
       untouchedIds.add(line.id);
       const bounds = effectiveBounds(line);
-      if (bounds && coversSpan(playedRuns, bounds.begin, bounds.end)) counts.played++;
+      const wasPlayed = bounds !== null && coversSpan(playedRuns, bounds.begin, bounds.end);
+      if (wasPlayed) counts.played++;
+      states.push(wasPlayed ? "p" : "u");
     }
   }
-  return { counts, untouchedIds };
+  return { counts, untouchedIds, lineStates: states.join("") };
 }
 
 // -- Exports ------------------------------------------------------------------

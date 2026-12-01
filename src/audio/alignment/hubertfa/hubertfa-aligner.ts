@@ -4,13 +4,14 @@ import { AlignmentWorker } from "@/audio/alignment/hubertfa/worker-host";
 import { releaseIdleRoformer } from "@/audio/separation/shared-separation-worker";
 import { splitByCharacters } from "@/audio/alignment/split-by-characters";
 import type { AlignmentSegment, Aligner } from "@/audio/alignment/types";
+import type { AlignerModel } from "@/domain/alignment/build-tag";
 import type { WordInterval } from "@/domain/alignment/words";
 
 // -- State --------------------------------------------------------------------
 
 let worker: AlignmentWorker | null = null;
 // What the loaded worker was set up with, so a kept model is only reused when it fits the run.
-let loaded: { modelId: string; japanese: boolean; findsLines: boolean } | null = null;
+let loaded: { modelId: string; japanese: boolean; findsLines: boolean; model: AlignerModel } | null = null;
 // The last released worker, which frees its GPU before it ends; another model loads only after it has.
 let ending: Promise<void> = Promise.resolve();
 
@@ -73,7 +74,7 @@ const hubertfaAligner: Aligner = {
     try {
       const { findsLines } = await next.init(assets, onProgress, japanese);
       worker = next;
-      loaded = { modelId, japanese, findsLines };
+      loaded = { modelId, japanese, findsLines, model: { id: assets.id, sha256: assets.model.sha256 ?? null } };
     } catch (err) {
       ending = next.shutDown();
       throw err;
@@ -110,6 +111,8 @@ const hubertfaAligner: Aligner = {
   },
 
   findsLines: () => loaded?.findsLines ?? false,
+
+  model: () => loaded?.model ?? null,
 
   release: () => {
     if (worker) ending = worker.shutDown();

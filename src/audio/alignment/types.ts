@@ -1,3 +1,4 @@
+import type { AlignerModel } from "@/domain/alignment/build-tag";
 import type { HanReading, LatinReader } from "@/domain/alignment/language";
 import type { AlignmentWord, PartSplit, WordInterval } from "@/domain/alignment/words";
 
@@ -88,6 +89,8 @@ interface Aligner {
    * `wide` window from well before the begin tap, with no search and no anchor.
    */
   findsLines: () => boolean;
+  /** The model that is loaded, to record with the lines it times; null when none is or the aligner has no model. */
+  model: () => AlignerModel | null;
   /** Whether a model that fits these options is already in memory, so a run needs no load. */
   isLoaded: (options: { japanese: boolean; modelId: string }) => boolean;
   /** Frees the model. The next run prepares again from the download cache. */
