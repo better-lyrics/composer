@@ -197,6 +197,15 @@ describe("syncGaps", () => {
     expect(isProjectFullySynced([line])).toBe(false);
   });
 
+  it("regression: French spaced punctuation timed with its word is not a gap", () => {
+    const line = createLine({
+      text: "T'as capté ? « Faut pas »",
+      words: [word("T'as ", 1, 2), word("capté ? ", 2, 3), word("« Faut ", 3, 4), word("pas »", 4, 5)],
+    });
+    expect(syncGaps([line])).toEqual([]);
+    expect(isProjectFullySynced([line])).toBe(true);
+  });
+
   it("marks the untimed tail of a partly synced line", () => {
     const line = createLine({ text: "aku sayang kamu", words: [word("aku ", 1, 2)] });
     expect(syncGaps([line])[0]).toMatchObject({ kind: "partial", timedSlots: 1, slotCount: 3, problemSlots: [1, 2] });
