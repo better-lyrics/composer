@@ -1,4 +1,4 @@
-import { hasBalancedBrackets } from "./background-vocal-brackets";
+import { bracketGroups, hasBalancedBrackets, isOneGroup } from "./background-vocal-brackets";
 import { alternateBackgroundPlacement } from "./language-background-placement";
 import type { LyricLine } from "./line";
 import { backgroundText, lineText, syllableJoint } from "./line-text";
@@ -35,34 +35,6 @@ const NO_RANGES: readonly BackgroundRange[] = [];
 
 function isBracketed(text: string): boolean {
   return text.startsWith("(") && text.endsWith(")");
-}
-
-// Where each top-level `(...)` group of a token starts and ends; null when the token is not groups apart by spaces.
-function bracketGroups(token: string): [number, number][] | null {
-  const groups: [number, number][] = [];
-  let depth = 0;
-  let start = 0;
-  for (let index = 0; index < token.length; index++) {
-    const char = token[index];
-    if (depth === 0 && char !== "(") {
-      if (char.trim()) return null;
-      continue;
-    }
-    if (char === "(") {
-      if (depth === 0) start = index;
-      depth++;
-    } else if (char === ")") {
-      depth--;
-      if (depth === 0) groups.push([start, index + 1]);
-    }
-  }
-  return depth === 0 && groups.length > 0 ? groups : null;
-}
-
-// A token that reads as exactly one `(...)` group, so typing never stores unbalanced brackets in a background.
-function isOneGroup(token: string): boolean {
-  const groups = bracketGroups(token);
-  return groups?.length === 1 && groups[0][0] === 0 && groups[0][1] === token.length;
 }
 
 // The opening bracket still closes only at the very end, while a pair inside may be half typed.
@@ -157,4 +129,4 @@ function shownEditText(lines: readonly LyricLine[], splitChar: string): ShownEdi
 // -- Exports ------------------------------------------------------------------
 
 export type { BackgroundRange, ShownEditText };
-export { isOneGroup, keepsBackgroundToken, NO_RANGES, shiftedRange, shownEditText, shownRow };
+export { keepsBackgroundToken, NO_RANGES, shiftedRange, shownEditText, shownRow };

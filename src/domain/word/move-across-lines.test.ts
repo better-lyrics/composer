@@ -10,9 +10,9 @@ import { lineText } from "insync/line-text";
 import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { newWordId } from "insync/word-id";
 import type { WordTiming } from "insync/word-timing";
-import { createLine } from "@/test/factories";
+import { createLine, type FactoryLineOptions } from "@/test/factories";
 import { updatedLine } from "@/test/field-updates";
-import { applyWordMoveAcrossLines } from "insync/word-move-across-lines";
+import { applyWordMoveAcrossLines, type WordMove } from "insync/word-move-across-lines";
 import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
@@ -24,6 +24,56 @@ function applyUpdates(lines: LyricLine[], updates: LineUpdate[]): LyricLine[] {
   return lines.map((line) => {
     const update = updates.find((u) => u.id === line.id);
     return update ? { ...line, ...update.updates } : line;
+  });
+}
+
+function linesWithBackground(
+  backgroundWords: FactoryLineOptions["backgroundWords"],
+  backgroundText: string,
+): LyricLine[] {
+  const lineA = createLine({
+    id: "A",
+    words: [
+      { text: "the", sep: " ", begin: 0, end: 0.3 },
+      { text: "lantern", sep: " ", begin: 0.3, end: 0.8 },
+      { text: "glows", begin: 0.8, end: 1.2 },
+    ],
+    backgroundWords,
+    backgroundText,
+    backgroundTextSource: "manual",
+  });
+  const lineB = createLine({
+    id: "B",
+    words: [
+      { text: "we", sep: " ", begin: 2, end: 2.3 },
+      { text: "glide", begin: 2.3, end: 2.8 },
+    ],
+  });
+  return [lineA, lineB, createLine({ id: "C", words: [{ text: "home", begin: 4, end: 4.5 }] })];
+}
+
+function shownAfterMove(lines: LyricLine[], move: WordMove): string[] {
+  const result = applyWordMoveAcrossLines(lines, [move], wholeSong, DEFAULT_SPLIT_CHARACTER);
+  if (!result.ok) throw new Error("expected ok");
+  return shownEditText(applyUpdates(lines, result.updates), DEFAULT_SPLIT_CHARACTER).text.split("\n");
+}
+
+// Drags a background word of line A two seconds later.
+function shownAfterBackgroundDrag(
+  lines: LyricLine[],
+  sourceWordIndex: number,
+  targetLineId: string,
+  targetTrack: "word" | "bg",
+): string[] {
+  const source = timedSyllables(backgroundTrack(lines[0]))[sourceWordIndex];
+  const word = { ...source, begin: source.begin + 2, end: source.end + 2 };
+  return shownAfterMove(lines, {
+    sourceLineId: "A",
+    sourceWordIndex,
+    sourceTrack: "bg",
+    targetLineId,
+    targetTrack,
+    word,
   });
 }
 
@@ -201,42 +251,65 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
   });
 
   it("regression: a word dragged out of a bracketed background leaves both lines' brackets balanced", () => {
-    const lineA = createLine({
-      id: "A",
-      words: [
-        { text: "the", sep: " ", begin: 0, end: 0.3 },
-        { text: "lantern", sep: " ", begin: 0.3, end: 0.8 },
-        { text: "glows", begin: 0.8, end: 1.2 },
-      ],
-      backgroundWords: [
+    const lines = linesWithBackground(
+      [
         { text: "(oh", sep: " ", begin: 1.2, end: 1.5 },
         { text: "ah)", begin: 1.5, end: 1.8 },
       ],
-      backgroundText: "(oh ah)",
-      backgroundTextSource: "manual",
-    });
-    const lineB = createLine({
-      id: "B",
-      words: [
-        { text: "we", sep: " ", begin: 2, end: 2.3 },
-        { text: "glide", begin: 2.3, end: 2.8 },
-      ],
-    });
-    const lineC = createLine({ id: "C", words: [{ text: "home", begin: 4, end: 4.5 }] });
-    const dragged = (sourceWordIndex: number, targetLineId: string, targetTrack: "word" | "bg") => {
-      const source = timedSyllables(backgroundTrack(lineA))[sourceWordIndex];
-      const word = { ...source, begin: source.begin + 2, end: source.end + 2 };
-      const lines = [lineA, lineB, lineC];
-      const move = { sourceLineId: "A", sourceWordIndex, sourceTrack: "bg" as const, targetLineId, targetTrack, word };
-      const result = applyWordMoveAcrossLines(lines, [move], wholeSong, DEFAULT_SPLIT_CHARACTER);
-      if (!result.ok) throw new Error("expected ok");
-      return shownEditText(applyUpdates(lines, result.updates), DEFAULT_SPLIT_CHARACTER).text.split("\n");
-    };
+      "(oh ah)",
+    );
+    const dragged = (sourceWordIndex: number, targetLineId: string, targetTrack: "word" | "bg") =>
+      shownAfterBackgroundDrag(lines, sourceWordIndex, targetLineId, targetTrack);
 
     expect(dragged(1, "B", "word")).toEqual(["the lantern glows (oh)", "we glide ah", "home"]);
     expect(dragged(0, "B", "word")).toEqual(["the lantern glows (ah)", "we glide oh", "home"]);
     expect(dragged(1, "B", "bg")).toEqual(["the lantern glows (oh)", "we glide (ah)", "home"]);
     expect(dragged(1, "A", "word")).toEqual(["the lantern glows (oh) ah", "we glide", "home"]);
+  });
+
+  it("regression: a word dragged out of a comma-joined bracketed background takes no comma and leaves none behind", () => {
+    const lines = linesWithBackground(
+      [
+        { text: "(oh,", sep: " ", begin: 1.2, end: 1.5 },
+        { text: "ah)", begin: 1.5, end: 1.8 },
+      ],
+      "(oh, ah)",
+    );
+
+    expect(shownAfterBackgroundDrag(lines, 1, "B", "word")).toEqual(["the lantern glows (oh)", "we glide ah", "home"]);
+    expect(shownAfterBackgroundDrag(lines, 0, "B", "word")).toEqual(["the lantern glows (ah)", "we glide oh", "home"]);
+    const glide = { ...timedSyllables(mainTrack(lines[1]))[1], begin: 1.8, end: 2.2 };
+    const intoBackground = {
+      sourceLineId: "B",
+      sourceWordIndex: 1,
+      sourceTrack: "word" as const,
+      targetLineId: "A",
+      targetTrack: "bg" as const,
+      word: glide,
+    };
+    expect(shownAfterMove(lines, intoBackground)).toEqual(["the lantern glows (oh, ah, glide)", "we", "home"]);
+  });
+
+  it("regression: a word dragged out of a bracketed background with an untimed rest leaves the rest bracketed and untimed", () => {
+    const lines = linesWithBackground([{ text: "(oh", sep: " ", begin: 1.2, end: 1.5 }], "(oh ah)");
+    const move = {
+      sourceLineId: "A",
+      sourceWordIndex: 0,
+      sourceTrack: "bg" as const,
+      targetLineId: "B",
+      targetTrack: "word" as const,
+      word: { ...timedSyllables(backgroundTrack(lines[0]))[0], begin: 3.2, end: 3.5 },
+    };
+    const result = applyWordMoveAcrossLines(lines, [move], wholeSong, DEFAULT_SPLIT_CHARACTER);
+    if (!result.ok) throw new Error("expected ok");
+    const moved = applyUpdates(lines, result.updates);
+
+    expect(shownEditText(moved, DEFAULT_SPLIT_CHARACTER).text.split("\n")).toEqual([
+      "the lantern glows (ah)",
+      "we glide oh",
+      "home",
+    ]);
+    expect(timedSyllables(backgroundTrack(moved[0]))).toEqual([]);
   });
 
   it("moves two main words from one source into one target", () => {

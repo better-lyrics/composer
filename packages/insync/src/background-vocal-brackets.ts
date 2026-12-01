@@ -1,5 +1,16 @@
+import { splitTrailingWhitespace } from "./from-words";
 import { wordFromSpaced } from "./word-spaced-words";
 import type { WordTiming } from "./word-timing";
+
+// -- Types --------------------------------------------------------------------
+
+type PairSyllable = Pick<WordTiming, "id" | "text" | "sep" | "joinsNext">;
+
+// `partEnds` are the syllables that ended a part, before the separator marks came off.
+interface BarePair<S extends PairSyllable> {
+  syllables: S[];
+  partEnds: ReadonlySet<string>;
+}
 
 // -- Trailing space accessors -------------------------------------------------
 
@@ -14,27 +25,27 @@ function trailingSpaceOf(s: string): string {
 
 // -- Word-list bracket wrapping -----------------------------------------------
 
-function bracketWordList(words: WordTiming[]): WordTiming[] {
+function bracketWordList<S extends PairSyllable>(words: S[]): S[] {
   if (words.length === 0) return words;
   if (words.length === 1) {
     const only = words[0];
     const spaced = only.text + only.sep;
-    return [wordFromSpaced({ ...only, text: `(${stripTrailingSpace(spaced)})${trailingSpaceOf(spaced)}` })];
+    return [{ ...only, ...splitTrailingWhitespace(`(${stripTrailingSpace(spaced)})${trailingSpaceOf(spaced)}`) }];
   }
   const first = words[0];
   const last = words[words.length - 1];
   const lastSpaced = last.text + last.sep;
   const out = [...words];
   out[0] = { ...first, text: `(${first.text}` };
-  out[out.length - 1] = wordFromSpaced({
+  out[out.length - 1] = {
     ...last,
-    text: `${stripTrailingSpace(lastSpaced)})${trailingSpaceOf(lastSpaced)}`,
-  });
+    ...splitTrailingWhitespace(`${stripTrailingSpace(lastSpaced)})${trailingSpaceOf(lastSpaced)}`),
+  };
   return out;
 }
 
 // The inverse of `bracketWordList`: the words of one pair without the pair's own brackets.
-function unbracketWordList(words: readonly WordTiming[]): WordTiming[] {
+function unbracketWordList<S extends PairSyllable>(words: readonly S[]): S[] {
   if (words.length === 0) return [...words];
   const out = [...words];
   out[0] = { ...out[0], text: out[0].text.replace(/^\(/, "") };
@@ -62,6 +73,81 @@ function joinExtractedParts(parts: readonly string[], separator: BackgroundSepar
 function withMark(text: string, separator: BackgroundSeparator): string {
   const mark = SEPARATOR_MARK[separator];
   return text.trimEnd().endsWith(mark) ? text.trimEnd() : `${text}${mark}`;
+}
+
+// -- Groups -------------------------------------------------------------------
+
+// Where each top-level `(...)` group of a token starts and ends; null when the token is not groups apart by spaces.
+function bracketGroups(token: string): [number, number][] | null {
+  const groups: [number, number][] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < token.length; index++) {
+    const char = token[index];
+    if (depth === 0 && char !== "(") {
+      if (char.trim()) return null;
+      continue;
+    }
+    if (char === "(") {
+      if (depth === 0) start = index;
+      depth++;
+    } else if (char === ")") {
+      depth--;
+      if (depth === 0) groups.push([start, index + 1]);
+    }
+  }
+  return depth === 0 && groups.length > 0 ? groups : null;
+}
+
+// A token that reads as exactly one `(...)` group, so typing never stores unbalanced brackets in a background.
+function isOneGroup(token: string): boolean {
+  const groups = bracketGroups(token);
+  return groups?.length === 1 && groups[0][0] === 0 && groups[0][1] === token.length;
+}
+
+// -- One pair -----------------------------------------------------------------
+
+const COMMA = SEPARATOR_MARK.comma;
+
+// The syllables of a background stored as one pair, without the pair's brackets or the commas between its parts.
+function barePair<S extends PairSyllable>(syllables: readonly S[]): BarePair<S> {
+  const unbracketed = unbracketWordList(syllables);
+  const endsPart = (syllable: S, index: number) =>
+    index < unbracketed.length - 1 && !syllable.joinsNext && syllable.text.endsWith(COMMA);
+  const partEnds = new Set(unbracketed.filter(endsPart).map((syllable) => syllable.id));
+  const bare = unbracketed.map((syllable) =>
+    partEnds.has(syllable.id) ? { ...syllable, text: syllable.text.slice(0, -COMMA.length) } : syllable,
+  );
+  return { syllables: bare, partEnds };
+}
+
+// The kept syllable that ends a part once the part's last syllable has gone.
+function partHeir(pair: BarePair<PairSyllable>, index: number, kept: ReadonlySet<string>): string | undefined {
+  for (let before = index - 1; before >= 0; before--) {
+    const { id } = pair.syllables[before];
+    if (pair.partEnds.has(id)) return undefined;
+    if (kept.has(id)) return id;
+  }
+  return undefined;
+}
+
+// The inverse of `barePair` once its syllables changed: syllables new to a comma-joined pair are a part of their own.
+function framedPair<S extends PairSyllable>(syllables: readonly S[], pair: BarePair<PairSyllable>): S[] {
+  const own = new Set(pair.syllables.map((syllable) => syllable.id));
+  const kept = new Set(syllables.map((syllable) => syllable.id));
+  const partEnds = new Set([...pair.partEnds].filter((id) => kept.has(id)));
+  pair.syllables.forEach(({ id }, index) => {
+    const heir = pair.partEnds.has(id) && !kept.has(id) ? partHeir(pair, index, kept) : undefined;
+    if (heir) partEnds.add(heir);
+  });
+  const joinsByComma = pair.partEnds.size > 0;
+  const marked = syllables.map((syllable, index) => {
+    const next = syllables[index + 1];
+    const seam = joinsByComma && next !== undefined && own.has(syllable.id) !== own.has(next.id);
+    const endsPart = next !== undefined && !syllable.joinsNext && (partEnds.has(syllable.id) || seam);
+    return endsPart ? { ...syllable, text: withMark(syllable.text, "comma") } : syllable;
+  });
+  return bracketWordList(marked);
 }
 
 // -- Parts --------------------------------------------------------------------
@@ -165,16 +251,19 @@ function wordsOpeningPair(words: readonly WordTiming[], join: BracketJoin): Word
 
 // -- Exports ------------------------------------------------------------------
 
-export type { BackgroundSeparator, BracketJoin };
+export type { BackgroundSeparator, BarePair, BracketJoin };
 export {
+  barePair,
+  bracketGroups,
   bracketWordList,
+  framedPair,
   hasBalancedBrackets,
+  isOneGroup,
   joinBackgroundText,
   joinBracketedCarriedWords,
   joinExtractedParts,
   needsOnePair,
   onePairText,
-  unbracketWordList,
   withOpenPair,
   wordsOpeningPair,
   backgroundParts,

@@ -1,16 +1,15 @@
-import { bracketWordList, unbracketWordList } from "./background-vocal-brackets";
-import { isOneGroup } from "./edit-text-shown-row";
+import { type BarePair, barePair, framedPair, isOneGroup } from "./background-vocal-brackets";
 import type { TimeRange } from "./group-shared-timing";
 import { wouldDropCrossInstance } from "./cross-instance";
 import { instanceKey } from "./instance-key";
 import { isLinked, isSlotLine, type SlotLine } from "./instance-predicates";
 import { manualBackgroundWordEdit } from "./line-lane-word-edits";
 import { drawnSyllables } from "./line-drawn-track";
-import type { LineUpdate, LyricLine } from "./line";
+import type { LineUpdate, LyricLine, Syllable } from "./line";
 import { isLineSynced } from "./line-predicates";
 import { trackText } from "./line-text";
 import { backgroundTrack, isSpanTimed, trackRole, untimedSyllablesOf } from "./line-track";
-import { mainTimingEdit } from "./line-track-writes";
+import { mainTimingEdit, withBackgroundTrack, withTrackSyllables } from "./line-track-writes";
 import { mergeWordsIntoTrack } from "./word-merge-track";
 import { boundsOverlap } from "./word-overlap";
 import type { WordTiming } from "./word-timing";
@@ -103,21 +102,32 @@ function planInserts(moves: WordMove[]): Map<string, TargetInserts> {
   return insertByLine;
 }
 
-// A background that reads as one pair keeps the pair around the words it keeps, and its words move out bare.
-function bareFramedBackground(line: LyricLine, splitChar: string): WordTiming[] | undefined {
+// A background that reads as one pair keeps the pair around the syllables it keeps, and its words move out bare.
+function framedBackground(line: LyricLine, splitChar: string): BarePair<Syllable> | undefined {
   const background = backgroundTrack(line);
-  if (!background || isSpanTimed(background) || untimedSyllablesOf(line, "bg").length > 0) return undefined;
+  if (!background || isSpanTimed(background)) return undefined;
   if (!isOneGroup(trackText(background, splitChar).trim())) return undefined;
-  return unbracketWordList(drawnSyllables(line, "bg", splitChar));
+  return barePair(background.syllables);
 }
 
 function withBareWords(moves: WordMove[], linesById: Map<string, LyricLine>, splitChar: string): WordMove[] {
   return moves.map((move) => {
     const source = linesById.get(move.sourceLineId);
-    const bare = move.sourceTrack === "bg" && source && bareFramedBackground(source, splitChar);
-    const sourceWord = bare ? bare[move.sourceWordIndex] : undefined;
+    const pair = move.sourceTrack === "bg" && source ? framedBackground(source, splitChar) : undefined;
+    const sourceWord = pair?.syllables[move.sourceWordIndex];
     return sourceWord ? { ...move, word: { ...move.word, text: sourceWord.text } } : move;
   });
+}
+
+function withBackgroundSyllables(line: LyricLine, syllables: (track: readonly Syllable[]) => Syllable[]): LyricLine {
+  const background = backgroundTrack(line);
+  return background ? withBackgroundTrack(line, withTrackSyllables(background, syllables(background.syllables))) : line;
+}
+
+function framedBackgroundEdit(line: LyricLine, updates: Partial<LyricLine>, pair: BarePair<Syllable>) {
+  if (!updates.tracks) return updates;
+  const framed = withBackgroundSyllables({ ...line, ...updates }, (syllables) => framedPair(syllables, pair));
+  return { ...updates, tracks: framed.tracks };
 }
 
 function nonEmpty(words: WordTiming[]): WordTiming[] | undefined {
@@ -125,15 +135,16 @@ function nonEmpty(words: WordTiming[]): WordTiming[] | undefined {
 }
 
 function lineUpdateFor(
-  line: LyricLine,
+  original: LyricLine,
   removals: SourceRemovals | undefined,
   inserts: TargetInserts | undefined,
   rangeEnd: number,
   splitChar: string,
 ): Partial<LyricLine> | null {
+  const pair = removals?.bg.size || inserts?.bg.length ? framedBackground(original, splitChar) : undefined;
+  const line = pair ? withBackgroundSyllables(original, () => pair.syllables) : original;
   let words = nonEmpty(drawnSyllables(line, "main", splitChar));
-  const framedBackground = bareFramedBackground(line, splitChar);
-  let backgroundWords = nonEmpty(framedBackground ?? drawnSyllables(line, "bg", splitChar));
+  let backgroundWords = nonEmpty(drawnSyllables(line, "bg", splitChar));
   let mainChanged = false;
   let bgChanged = false;
   if (removals?.word.size && words) {
@@ -158,7 +169,6 @@ function lineUpdateFor(
     );
     bgChanged = true;
   }
-  if (bgChanged && framedBackground) backgroundWords = bracketWordList(backgroundWords ?? []);
 
   let updates: Partial<LyricLine> = {};
   if (mainChanged) {
@@ -167,7 +177,7 @@ function lineUpdateFor(
     updates = mainEdit;
   }
   if (bgChanged) updates = manualBackgroundWordEdit(line, backgroundWords ?? [], splitChar, updates);
-  return updates;
+  return pair ? framedBackgroundEdit(line, updates, pair) : updates;
 }
 
 // An instance takes a move between two of its template lines only whole, so where another instance follows the
