@@ -27,7 +27,6 @@ function effectiveBounds(line: LyricLine): Bounds | null {
   return { begin: Math.min(main.begin, bg.begin), end: Math.max(main.end, bg.end) };
 }
 
-// Where a line has any timing: an untimed main with a timed background spans the background.
 function anyTrackBounds(line: LyricLine): Bounds | null {
   return effectiveBounds(line) ?? bgBounds(line);
 }

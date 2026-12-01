@@ -11,7 +11,7 @@ interface TaggedWord {
 }
 
 interface MergeOptions {
-  // Keeps every joined word on both sides in one piece; the caller re-times the result into order.
+  // The caller re-times the result into order.
   keepWordsWhole?: boolean;
 }
 

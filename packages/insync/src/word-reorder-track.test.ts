@@ -246,7 +246,7 @@ describe("reorderWordTrack edge cases and invariants", () => {
     const result = reorderWordTrack(track, new Set([0]), 5, { min: 0, max: 12 });
 
     const begins = result.map((w) => w.begin);
-    expect(begins).toEqual([...begins].toSorted((a, b) => a - b));
+    expect(begins).toEqual(begins.toSorted((a, b) => a - b));
   });
 
   it("keeps groupmates joined after the move", () => {
@@ -333,6 +333,6 @@ describe("reorderWordTrack keeps other words whole", () => {
 
     expect(syllablesText(result, "|")).toBe("き|み 星|空 夜|の");
     const begins = result.map((w) => w.begin);
-    expect(begins).toEqual([...begins].toSorted((a, b) => a - b));
+    expect(begins).toEqual(begins.toSorted((a, b) => a - b));
   });
 });

@@ -4,7 +4,7 @@
 const MAIN_BEGIN_ATTRIBUTE = "mainBegin";
 const MAIN_END_ATTRIBUTE = "mainEnd";
 
-// Marks a main track with no timing on a `<p>` timed by its background, so a reread does not time it with the `<p>`.
+// So a reread does not time an untimed main with its background-timed `<p>`.
 const MAIN_UNTIMED_ATTRIBUTE = "mainUntimed";
 
 // -- Exports ------------------------------------------------------------------
