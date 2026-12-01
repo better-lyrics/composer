@@ -16,9 +16,14 @@ import { getSplitCharacter } from "@/utils/split-character";
 // -- Helpers ------------------------------------------------------------------
 
 function groupLabels(lines: readonly LyricLine[], lineIds: readonly string[], groups: readonly LinkGroup[]): string[] {
-  const ids = new Set(lineIds);
-  const groupIds = new Set(lines.flatMap((line) => (ids.has(line.id) && line.groupId ? [line.groupId] : [])));
-  return groups.flatMap((group) => (groupIds.has(group.id) ? [group.label] : []));
+  const linesById = new Map(lines.map((line) => [line.id, line]));
+  const labelsById = new Map(groups.map((group) => [group.id, group.label]));
+  const labels = lineIds.flatMap((id) => {
+    const groupId = linesById.get(id)?.groupId;
+    const label = groupId && labelsById.get(groupId);
+    return label ? [label] : [];
+  });
+  return [...new Set(labels)];
 }
 
 // -- Tool ---------------------------------------------------------------------
