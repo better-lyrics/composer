@@ -2,11 +2,11 @@ import { type BackgroundSeparator, type BarePair, barePair, framedPair, isOneGro
 import type { TimeRange } from "./group-shared-timing";
 import { manualBackgroundWordEdit } from "./line-lane-word-edits";
 import { drawnSyllables } from "./line-drawn-track";
-import type { LineUpdate, LyricLine, Syllable } from "./line";
+import type { LineUpdate, LyricLine, Syllable, TrackRole } from "./line";
 import { isLineSynced } from "./line-predicates";
 import { trackText } from "./line-text";
-import { backgroundTrack, isSpanTimed, trackRole, untimedSyllablesOf } from "./line-track";
-import { mainTimingEdit, withBackgroundTrack, withTrackSyllables } from "./line-track-writes";
+import { backgroundTrack, isSpanTimed, trackOf, trackRole, untimedSyllablesOf } from "./line-track";
+import { mainTimingEdit, withRoleTrack, withTrackSyllables } from "./line-track-writes";
 import { mergeWordsIntoTrack } from "./word-merge-track";
 import { linesLeavingTheirTemplate } from "./word-move-template-detach";
 import { boundsOverlap } from "./word-overlap";
@@ -100,16 +100,17 @@ function planInserts(moves: WordMove[]): Map<string, TargetInserts> {
   return insertByLine;
 }
 
-// A background that reads as one pair keeps the pair around the syllables it keeps, and its words move out bare.
-function framedBackground(
+// A lane that reads as one pair keeps the pair around the syllables it keeps, and its words move out bare.
+function framedTrack(
   line: LyricLine,
+  role: TrackRole,
   splitChar: string,
   separator: BackgroundSeparator,
 ): BarePair<Syllable> | undefined {
-  const background = backgroundTrack(line);
-  if (!background || isSpanTimed(background)) return undefined;
-  if (!isOneGroup(trackText(background, splitChar).trim())) return undefined;
-  return barePair(background.syllables, separator);
+  const track = trackOf(line, role);
+  if (!track || isSpanTimed(track)) return undefined;
+  if (!isOneGroup(trackText(track, splitChar).trim())) return undefined;
+  return barePair(track.syllables, separator);
 }
 
 function withBareWords(
@@ -120,7 +121,7 @@ function withBareWords(
 ): WordMove[] {
   return moves.map((move) => {
     const source = linesById.get(move.sourceLineId);
-    const pair = move.sourceTrack === "bg" && source ? framedBackground(source, splitChar, separator) : undefined;
+    const pair = source && framedTrack(source, trackRole(move.sourceTrack), splitChar, separator);
     const sourceWord = pair?.syllables[move.sourceWordIndex];
     return sourceWord ? { ...move, word: { ...move.word, text: sourceWord.text } } : move;
   });
@@ -133,19 +134,17 @@ function incomingPairs(
   splitChar: string,
   separator: BackgroundSeparator,
 ): Map<string, BarePair<Syllable>> {
-  const sourcesByTarget = new Map<string, Set<string>>();
+  const sourcesByTarget = new Map<string, Map<string, WordMove>>();
   for (const move of moves) {
-    if (move.sourceTrack !== "bg" || move.targetTrack !== "bg") continue;
-    sourcesByTarget.set(
-      move.targetLineId,
-      (sourcesByTarget.get(move.targetLineId) ?? new Set()).add(move.sourceLineId),
-    );
+    if (move.targetTrack !== "bg") continue;
+    const sources = sourcesByTarget.get(move.targetLineId) ?? new Map<string, WordMove>();
+    sourcesByTarget.set(move.targetLineId, sources.set(`${move.sourceLineId}\u0000${move.sourceTrack}`, move));
   }
   const pairs = new Map<string, BarePair<Syllable>>();
-  for (const [targetId, sourceIds] of sourcesByTarget) {
-    const sourcePairs = [...sourceIds].flatMap((id) => {
-      const source = linesById.get(id);
-      const pair = source && framedBackground(source, splitChar, separator);
+  for (const [targetId, sources] of sourcesByTarget) {
+    const sourcePairs = [...sources.values()].flatMap(({ sourceLineId, sourceTrack }) => {
+      const source = linesById.get(sourceLineId);
+      const pair = source && framedTrack(source, trackRole(sourceTrack), splitChar, separator);
       return pair ? [pair] : [];
     });
     if (sourcePairs.length === 0) continue;
@@ -159,19 +158,24 @@ function incomingPairs(
   return pairs;
 }
 
-function withBackgroundSyllables(line: LyricLine, syllables: (track: readonly Syllable[]) => Syllable[]): LyricLine {
-  const background = backgroundTrack(line);
-  return background ? withBackgroundTrack(line, withTrackSyllables(background, syllables(background.syllables))) : line;
+function withRoleSyllables(
+  line: LyricLine,
+  role: TrackRole,
+  syllables: (track: readonly Syllable[]) => Syllable[],
+): LyricLine {
+  if (!trackOf(line, role)) return line;
+  return withRoleTrack(line, role, (track) => withTrackSyllables(track, syllables(track.syllables)));
 }
 
-function framedBackgroundEdit(
+function framedEdit(
   line: LyricLine,
   updates: Partial<LyricLine>,
+  role: TrackRole,
   pair: BarePair<Syllable>,
   moved: ReadonlySet<string>,
 ) {
   if (!updates.tracks) return updates;
-  const framed = withBackgroundSyllables({ ...line, ...updates }, (syllables) => framedPair(syllables, pair, moved));
+  const framed = withRoleSyllables({ ...line, ...updates }, role, (syllables) => framedPair(syllables, pair, moved));
   return { ...updates, tracks: framed.tracks };
 }
 
@@ -187,8 +191,10 @@ function lineUpdateFor(
   splitChar: string,
   pair: BarePair<Syllable> | undefined,
   ownPair: boolean,
+  mainPair: BarePair<Syllable> | undefined,
 ): Partial<LyricLine> | null {
-  const line = pair && ownPair ? withBackgroundSyllables(original, () => pair.syllables) : original;
+  const bareMain = mainPair ? withRoleSyllables(original, "main", () => mainPair.syllables) : original;
+  const line = pair && ownPair ? withRoleSyllables(bareMain, "bg", () => pair.syllables) : bareMain;
   let words = nonEmpty(drawnSyllables(line, "main", splitChar));
   let backgroundWords = nonEmpty(drawnSyllables(line, "bg", splitChar));
   let mainChanged = false;
@@ -223,8 +229,9 @@ function lineUpdateFor(
     updates = mainEdit;
   }
   if (bgChanged) updates = manualBackgroundWordEdit(line, backgroundWords ?? [], splitChar, updates);
+  if (mainPair) updates = framedEdit(line, updates, "main", mainPair, new Set(inserts?.word.map((word) => word.id)));
   const moved = new Set(inserts?.bg.map((word) => word.id));
-  return pair ? framedBackgroundEdit(line, updates, pair, moved) : updates;
+  return pair ? framedEdit(line, updates, "bg", pair, moved) : updates;
 }
 
 // -- Entry point --------------------------------------------------------------
@@ -251,7 +258,7 @@ function applyWordMoveAcrossLines(
   const insertByLine = planInserts(withBareWords(moves, linesById, splitChar, separator));
   const pairsByTarget = incomingPairs(moves, linesById, splitChar, separator);
   const pairOf = (line: LyricLine, touchesBackground: boolean) => {
-    const own = touchesBackground ? framedBackground(line, splitChar, separator) : undefined;
+    const own = touchesBackground ? framedTrack(line, "bg", splitChar, separator) : undefined;
     if (own) return { pair: own, ownPair: true };
     return { pair: backgroundTrack(line)?.syllables.length ? undefined : pairsByTarget.get(line.id), ownPair: false };
   };
@@ -265,7 +272,9 @@ function applyWordMoveAcrossLines(
       continue;
     }
     const { pair, ownPair } = pairOf(line, Boolean(removals?.bg.size || inserts?.bg.length));
-    const lineUpdates = lineUpdateFor(line, removals, inserts, rangeOf(line).max, splitChar, pair, ownPair);
+    const mainPair = removals?.word.size ? framedTrack(line, "main", splitChar, separator) : undefined;
+    const rangeEnd = rangeOf(line).max;
+    const lineUpdates = lineUpdateFor(line, removals, inserts, rangeEnd, splitChar, pair, ownPair, mainPair);
     if (!lineUpdates) return { ok: false, reject: "line-synced-source" };
     if (Object.keys(lineUpdates).length === 0) continue;
     updates.push({ id: line.id, updates: leaving.has(line.id) ? { ...lineUpdates, detached: true } : lineUpdates });

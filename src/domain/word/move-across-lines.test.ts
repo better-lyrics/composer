@@ -393,6 +393,22 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
     expect(timedSyllables(backgroundTrack(moved[0]))).toEqual([]);
   });
 
+  it("regression: a word dragged from a bracketed main row into its own background keeps both brackets balanced", () => {
+    const row = createLine({ id: "A", text: "(oh yeah)", words: [{ text: "(oh", sep: " ", begin: 6.9, end: 7.2 }] });
+    const lines = [row, createLine({ id: "B", words: [{ text: "home", begin: 9, end: 9.5 }] })];
+    const word = { ...timedSyllables(mainTrack(row))[0], begin: 7.1, end: 7.4 };
+    expect(
+      shownAfterMove(lines, {
+        sourceLineId: "A",
+        sourceWordIndex: 0,
+        sourceTrack: "word",
+        targetLineId: "A",
+        targetTrack: "bg",
+        word,
+      }),
+    ).toEqual(["(yeah) (oh)", "home"]);
+  });
+
   it("regression: a background word dropped on a line with an empty background track brings only itself", () => {
     const [lineA, lineB, lineC] = linesWithBackground(
       [
