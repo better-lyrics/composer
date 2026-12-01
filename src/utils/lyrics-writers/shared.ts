@@ -1,7 +1,7 @@
 import { drawnSyllables, drawnUntimedSyllables } from "insync/line-drawn-track";
 import type { Agent } from "insync/agent";
-import { anyTrackBounds } from "insync/line-bounds";
 import type { LyricLine, TrackRole } from "insync/line";
+import { exportedBounds } from "insync/line-export";
 import { isWordSynced } from "insync/line-predicates";
 import { backgroundTrack, mainTrack } from "insync/line-track";
 import type { ProjectMetadata } from "insync/metadata";
@@ -27,7 +27,6 @@ interface WritableLine {
   writtenWords: WordTiming[];
   text: string;
   hasWordTiming: boolean;
-  // An untimed main's text, written untagged before the timed background words.
   untimedLead: string;
 }
 
@@ -77,7 +76,7 @@ function withBackground(main: WordTiming[], background: WordTiming[]): WordTimin
 // holds one text track per line.
 function writableLines(lines: readonly LyricLine[]): WritableLine[] {
   return lines.flatMap((line) => {
-    const bounds = anyTrackBounds(line);
+    const bounds = exportedBounds(line, getSplitCharacter());
     if (!bounds) return [];
     const main = drawnSyllables(line, "main", getSplitCharacter()).filter((word) => word.text.trim().length > 0);
     const background = backgroundOf(line, bounds);

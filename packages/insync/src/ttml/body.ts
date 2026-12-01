@@ -11,7 +11,7 @@ import { escapeXmlAttribute } from "../xml-node";
 import { BACKGROUND_ANCHOR, TEXT_ANCHOR } from "./anchors";
 import type { Indent } from "./head";
 import { backgroundEnvelope, lineEnvelope, milliseconds, partEnvelope, writtenTimes } from "./kept-times";
-import { isExportedLine } from "./line-keys";
+import { isExportedLine } from "../line-export";
 import { MAIN_BEGIN_ATTRIBUTE, MAIN_END_ATTRIBUTE, MAIN_UNTIMED_ATTRIBUTE } from "./main-span";
 import { emitWordSpan, spanEndsInSpace } from "./markup";
 import {

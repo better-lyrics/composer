@@ -358,7 +358,37 @@ describe("invariants", () => {
 
     expect(writeLrc(doc([line]))).toContain("[00:01.52]Low tide <00:01.52>(hush <00:01.82>now)<00:02.10>");
     expect(writeSrt(doc([line]))).toBe("1\n00:00:01,522 --> 00:00:02,100\nLow tide (hush now)\n");
-    expect(writeQrc(doc([line]))).toContain("[1522,578]Low tide (hush (1522,300)now)(1822,278)");
+    expect(writeQrc(doc([line]))).toContain("[1522,578]Low tide (hush now)");
+  });
+
+  it("regression: QRC writes an untimed main before timed background words as line text, so a read keeps it apart", () => {
+    const line = createLine({
+      text: "Low tide",
+      backgroundText: "hush now",
+      backgroundWords: [
+        { text: "hush", sep: " ", begin: 1.522, end: 1.822 },
+        { text: "now", begin: 1.822, end: 2.1 },
+      ],
+    });
+
+    const [read] = parseQrc(writeQrc(doc([line]))).lines;
+    expect(timedSyllables(mainTrack(read)).map((word) => word.text)).not.toContain("Low tide (hush");
+    expect(lineText(read, DEFAULT_SPLIT_CHARACTER)).toBe("Low tide (hush now)");
+  });
+
+  it("regression: a line with no main lyrics and a timed background is left out, as the TTML export leaves it", () => {
+    const line = createLine({
+      text: "",
+      backgroundText: "hush now",
+      backgroundWords: [
+        { text: "hush", sep: " ", begin: 1.522, end: 1.822 },
+        { text: "now", begin: 1.822, end: 2.1 },
+      ],
+    });
+
+    expect(writeLrc(doc([line]))).not.toContain("hush");
+    expect(writeSrt(doc([line]))).toBe("");
+    expect(writeQrc(doc([line]))).not.toContain("hush");
   });
 
   it("never mutates the input lines", () => {

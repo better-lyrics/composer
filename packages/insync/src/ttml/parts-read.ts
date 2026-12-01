@@ -6,7 +6,7 @@ import { sectionAnchors } from "./anchors";
 import { ITUNES_NS } from "./modelled";
 import { nodePassthrough } from "./passthrough-read";
 import { capturedTimes, partEnvelope } from "./kept-times";
-import { isExportedLine } from "./line-keys";
+import { isExportedLine } from "../line-export";
 
 // -- Helpers ------------------------------------------------------------------
 

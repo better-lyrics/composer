@@ -1,7 +1,5 @@
 import type { LyricLine } from "../line";
-import { anyTrackBounds, effectiveBounds } from "../line-bounds";
-import { hasMainLyrics } from "../line-predicates";
-import { backgroundText } from "../line-text";
+import { isExportedLine } from "../line-export";
 
 // -- Types --------------------------------------------------------------------
 
@@ -32,11 +30,6 @@ function sortedTextItems(items: string): string {
 }
 
 // -- Functions ----------------------------------------------------------------
-
-function isExportedLine(line: LyricLine, splitChar: string): boolean {
-  if (hasMainLyrics(line, splitChar)) return anyTrackBounds(line) !== null;
-  return effectiveBounds(line) !== null && !!backgroundText(line, splitChar)?.trim();
-}
 
 function keyedExportLines(lines: readonly LyricLine[], splitChar: string): KeyedLine[] {
   return lines
@@ -91,5 +84,5 @@ function renumberLineKeys(ttml: string, from: LineKeyIds, to: LineKeyIds): strin
 
 // -- Exports ------------------------------------------------------------------
 
-export { canonicalLineKeys, isExportedLine, keyedExportLines, lineKeyIds, renumberLineKeys };
+export { canonicalLineKeys, keyedExportLines, lineKeyIds, renumberLineKeys };
 export type { KeyedLine, LineKeyIds };

@@ -206,7 +206,7 @@ function isProjectFullySynced(lines: readonly LyricLine[], splitChar: string): b
 
 // -- Exports ------------------------------------------------------------------
 
-export type { SyncGap, SyncGapTrack, SyncGranularity };
+export type { SyncGap, SyncGapTrack, SyncGranularity, SyncProgress };
 export {
   fullySyncedLineCount,
   isLineFullyTimed,
