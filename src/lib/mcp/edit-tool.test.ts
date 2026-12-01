@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { LinkGroup } from "insync/group";
+import { lineFromFields } from "insync/line-from-fields";
+import { lineText } from "insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { ToolInputError } from "@/domain/mcp/tool-args";
+import { adoptOpenProjectId } from "@/lib/open-project-session";
+import { editLyricLines } from "@/lib/mcp/edit-tool";
+import { INITIAL_STATE, useProjectStore } from "@/stores/project";
+
+const chorus: LinkGroup = { id: "g1", label: "Chorus", color: "#f472b6", templateVersion: 1 };
+
+function chorusLine(id: string, instanceIdx: number, templateLineIdx: number, text: string) {
+  return lineFromFields(
+    { id, text, agentId: "v1", groupId: "g1", instanceIdx, templateLineIdx },
+    DEFAULT_SPLIT_CHARACTER,
+  );
+}
+
+function textOf(id: string): string | undefined {
+  const line = useProjectStore.getState().lines.find((candidate) => candidate.id === id);
+  return line && lineText(line, DEFAULT_SPLIT_CHARACTER);
+}
+
+describe("edit_lines", () => {
+  beforeEach(() => {
+    useProjectStore.setState(INITIAL_STATE);
+    useProjectStore.getState().restoreLyrics({
+      lines: [
+        chorusLine("c1a", 0, 0, "paper boats at dawn"),
+        chorusLine("c1b", 0, 1, "drifting past the pier"),
+        lineFromFields({ id: "v1", text: "the harbour lights go out", agentId: "v1" }, DEFAULT_SPLIT_CHARACTER),
+        chorusLine("c2a", 1, 0, "paper boats at dawn"),
+        chorusLine("c2b", 1, 1, "drifting past the pier"),
+      ],
+      groups: [chorus],
+    });
+    adoptOpenProjectId("p1");
+  });
+
+  it("regression: two copies of a chorus line typed differently keep both texts, and the reply names the line that left its link", () => {
+    const result = editLyricLines({
+      lines: [
+        { lineId: "c1a", text: "paper boats at dusk" },
+        { lineId: "c2a", text: "paper boats at noon" },
+      ],
+    });
+
+    expect(textOf("c1a")).toBe("paper boats at dusk");
+    expect(textOf("c2a")).toBe("paper boats at noon");
+    expect(result).toMatchObject({ saved: 2, detachedLineIds: ["c2a"] });
+  });
+
+  it("refuses a change that takes lines out of their link, naming the group", () => {
+    expect(() =>
+      editLyricLines({
+        lines: [
+          { lineId: "v1", text: "a quiet street below" },
+          { lineId: "c2b", text: "the harbour lights go out" },
+        ],
+      }),
+    ).toThrow(
+      new ToolInputError(
+        "This edit would detach Chorus from their link. Ask the user to make it in Composer's Edit tab.",
+      ),
+    );
+  });
+});

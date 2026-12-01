@@ -1,8 +1,10 @@
+import { lineFromFields } from "insync/line-from-fields";
 import { mainTrack } from "insync/line-track";
+import { withAgent, withRoleWords } from "insync/line-track-writes";
 import type { LyricLine } from "insync/line";
 import { planGesture } from "insync/sync-commit-gesture";
-import { planLines, plainWindow } from "@/stores/alignment-plan";
-import { createLine } from "@/test/factories";
+import { isUnchanged, planLines, plainWindow } from "@/stores/alignment-plan";
+import { createLine, createWords } from "@/test/factories";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
@@ -187,5 +189,39 @@ describe("planLines in Line mode", () => {
       }),
     );
     expect(windows).toEqual(scenario.windows);
+  });
+});
+
+describe("isUnchanged", () => {
+  it("regression: a singer change mid-run keeps both jobs of a line, and a retime drops them", () => {
+    const line = lineFromFields(
+      {
+        id: "L1",
+        text: "hello there",
+        agentId: "v1",
+        words: createWords([
+          { text: "hello ", begin: 10, end: 11 },
+          { text: "there", begin: 11, end: 12 },
+        ]),
+        backgroundText: "oh",
+        backgroundWords: createWords([{ text: "oh", begin: 11, end: 11.5 }]),
+      },
+      DEFAULT_SPLIT_CHARACTER,
+    );
+    const jobs = planLines([line], undefined, true);
+    expect(jobs.map((job) => job.track)).toEqual(["word", "bg"]);
+
+    const sung = withAgent(line, "v2");
+    expect(jobs.every((job) => isUnchanged(sung, job))).toBe(true);
+
+    const retimed = withRoleWords(
+      line,
+      "main",
+      createWords([
+        { text: "hello ", begin: 10, end: 10.5 },
+        { text: "there", begin: 10.5, end: 12 },
+      ]),
+    );
+    expect(jobs.some((job) => isUnchanged(retimed, job))).toBe(false);
   });
 });

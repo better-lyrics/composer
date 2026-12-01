@@ -1,6 +1,8 @@
 import { typeLyrics } from "insync/commands/edit-text";
 import { linesToEditText } from "insync/edit-text";
+import type { LinkGroup } from "insync/group";
 import { instanceAnchors } from "insync/group-template-copy";
+import type { LyricLine } from "insync/line";
 import { songEndOrUnbounded } from "insync/song-end";
 import { decideEditTextAction } from "@/domain/edit-text/decide-edit-text-action";
 import { lineView } from "@/domain/mcp/line-view";
@@ -10,6 +12,14 @@ import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { docOfLines } from "@/stores/project/with-body";
 import { getSplitCharacter } from "@/utils/split-character";
+
+// -- Helpers ------------------------------------------------------------------
+
+function groupLabels(lines: readonly LyricLine[], lineIds: readonly string[], groups: readonly LinkGroup[]): string[] {
+  const ids = new Set(lineIds);
+  const groupIds = new Set(lines.flatMap((line) => (ids.has(line.id) && line.groupId ? [line.groupId] : [])));
+  return groups.flatMap((group) => (groupIds.has(group.id) ? [group.label] : []));
+}
 
 // -- Tool ---------------------------------------------------------------------
 
@@ -48,9 +58,10 @@ function editLyricLines(args: ToolArgs): unknown {
     songEnd: songEndOrUnbounded(useAudioStore.getState().duration),
   });
   if (action.kind !== "apply") return { saved: 0, lines: [] };
-  if (action.detachedIds.length > 0 || action.removedIds.length > 0) {
+  if (action.structural && (action.detachedIds.length > 0 || action.removedIds.length > 0)) {
+    const labels = groupLabels(lines, [...action.detachedIds, ...action.removedIds], groups);
     throw new ToolInputError(
-      "This edit would detach linked instances from their link. Ask the user to make it in Composer's Edit tab.",
+      `This edit would detach ${labels.join(", ") || "linked instances"} from their link. Ask the user to make it in Composer's Edit tab.`,
     );
   }
 
@@ -58,6 +69,7 @@ function editLyricLines(args: ToolArgs): unknown {
   const after = useProjectStore.getState().lines;
   return {
     saved: edited.size,
+    ...(action.detachedIds.length > 0 && { detachedLineIds: action.detachedIds }),
     splitCharacter,
     lines: [...edited]
       .toSorted((a, b) => a - b)

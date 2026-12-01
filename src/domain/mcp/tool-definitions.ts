@@ -94,6 +94,7 @@ const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
       "Write each line in the same form get_lines returns: spaces between words, and the project's split character (get_project splitCharacter, usually |) between syllables inside a word. Each syllable is one timing slot.",
       "Timing is never set here: syllables that still match keep theirs, and added or changed syllables get timing Composer reconciles the same way it does for a person, which the user may want to re-sync.",
       "Lines cannot be added or removed. A changed line's transliteration and translations then report *-source-changed; rewrite them with set_transliterations and set_translations, then align.",
+      "Copies of a linked line given different text keep both, and the ones that now differ leave their link (detachedLineIds in the reply).",
       "One undo step in Composer.",
     ].join(" "),
     inputSchema: {

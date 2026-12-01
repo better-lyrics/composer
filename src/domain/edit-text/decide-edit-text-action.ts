@@ -17,6 +17,8 @@ type EditTextAction =
       finalLines: LyricLine[];
       editText: string;
       editRanges: readonly BackgroundRange[];
+      // Rows were added, removed or moved, not only retyped.
+      structural: boolean;
       // Group lines the edit made their instance's own, and ones it removed from their instance.
       detachedIds: readonly string[];
       removedIds: readonly string[];
@@ -108,6 +110,7 @@ function decideEditTextAction({
       finalLines,
       editText: shown.text,
       editRanges: shown.ranges,
+      structural: true,
       detachedIds: moved.detachedIds,
       removedIds: moved.removedIds,
       splits: [],
@@ -134,6 +137,7 @@ function decideEditTextAction({
     finalLines,
     editText: shown.text,
     editRanges: shown.ranges,
+    structural: false,
     detachedIds,
     removedIds: [],
     splits,

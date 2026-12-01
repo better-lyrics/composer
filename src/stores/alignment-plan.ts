@@ -4,7 +4,7 @@ import { sungTransliteration } from "@/domain/alignment/transliteration";
 import { alignmentWindow, sliceWindow } from "@/domain/alignment/window";
 import { groupAlignmentWords, groupTimedWords, type AlignmentWord, type WordInterval } from "@/domain/alignment/words";
 import { bgBounds, mainBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
+import type { LineTrack, LyricLine } from "insync/line";
 import { isLineSynced, isWordSynced } from "insync/line-predicates";
 import { backgroundText, lineText } from "insync/line-text";
 import { backgroundTrack, isSpanTimed, mainTrack, roleWords, timedSyllables, type WordTrack } from "insync/line-track";
@@ -188,15 +188,25 @@ function countAlignableLines(lines: readonly LyricLine[], targets?: readonly Ali
   return { lineTimed, wordTimed: main.length - lineTimed, background: all.length - main.length, lines: count };
 }
 
+// A singer change rebuilds the track around the same syllables, so it is not a retime.
+function sameTiming(current: LineTrack | undefined, planned: LineTrack | undefined): boolean {
+  if (current === planned) return true;
+  if (!current || !planned) return false;
+  return current.syllables === planned.syllables && current.begin === planned.begin && current.end === planned.end;
+}
+
 // A line the user retimed or retyped mid-run keeps their edit. The store
 // replaces a line's object (and its words arrays) on every change.
 function isUnchanged(current: LyricLine | undefined, planned: PlannedLine): boolean {
   if (!current || lineText(current, getSplitCharacter()) !== lineText(planned.line, getSplitCharacter())) return false;
   // The line's own timing set a background job's window too.
   if (planned.track === "bg") {
-    return mainTrack(current) === mainTrack(planned.line) && backgroundTrack(current) === backgroundTrack(planned.line);
+    return (
+      sameTiming(mainTrack(current), mainTrack(planned.line)) &&
+      sameTiming(backgroundTrack(current), backgroundTrack(planned.line))
+    );
   }
-  if (planned.existing) return timedSyllables(mainTrack(current)) === planned.existing;
+  if (planned.existing) return sameTiming(mainTrack(current), mainTrack(planned.line));
   const span = mainBounds(current);
   return isLineSynced(current) && span?.begin === planned.taps.begin && span.end === planned.taps.end;
 }
