@@ -18,6 +18,7 @@ describe("alignTransliterationToSlices", () => {
       "de",
     ]);
     if ("error" in result) throw new Error(result.error);
+    expect(Object.keys(result.pieces ?? {})).toEqual(WORDS.map((word) => word.id));
     const pieces = WORDS.map((word) => result.pieces?.[word.id]);
     expect(pieces.map((piece) => piece?.text)).toEqual(["Mizu tamari ni", "ashi o", "tsukkon", "de"]);
     expect(pieces.slice(0, -1).map((piece) => piece?.joinerAfter)).toEqual(["  ", "  ", ""]);
