@@ -169,4 +169,23 @@ describe("alignmentBreakdown", () => {
     const blank = createLine({ id: "B1", text: "", begin: 60, end: 61 });
     expect(alignmentBreakdown([...SONG, blank], fingerprintsOf(SONG), []).counts.handSynced).toBe(0);
   });
+
+  it("regression: a line timed only by its background counts as exported, played by the background's span", () => {
+    const backgroundOnly = createLine({
+      id: "H1",
+      text: "Low tide",
+      backgroundText: "hush now",
+      backgroundWords: [
+        { text: "hush", sep: " ", begin: 60.5, end: 60.8 },
+        { text: "now", begin: 60.8, end: 61.1 },
+      ],
+    });
+    const lines = [...SONG, backgroundOnly];
+    const fingerprints = fingerprintsOf(lines);
+
+    expect(alignmentBreakdown(lines, fingerprints, [[60, 62]]).lineStates).toBe("uuuuuuuup");
+    expect(alignmentReview(lines, fingerprints).timedCount).toBe(
+      alignmentBreakdown(lines, fingerprints, []).untouchedIds.size,
+    );
+  });
 });
