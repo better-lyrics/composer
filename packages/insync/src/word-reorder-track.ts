@@ -27,7 +27,7 @@ function reorderWordTrack(
     if (draggedIndices.has(index)) dragged.push({ ...word, begin: word.begin + delta, end: word.end + delta });
     else rest.push({ ...word });
   });
-  return resolveOverlapsForward(mergeWordsIntoTrack(rest, dragged), range.max);
+  return resolveOverlapsForward(mergeWordsIntoTrack(rest, dragged, [], { keepWordsWhole: true }), range.max);
 }
 
 // -- Exports ------------------------------------------------------------------

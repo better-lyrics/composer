@@ -346,6 +346,21 @@ describe("writeQrc", () => {
 // -- Invariants ---------------------------------------------------------------
 
 describe("invariants", () => {
+  it("regression: a line with an untimed main and a timed background is written at the background's time", () => {
+    const line = createLine({
+      text: "Low tide",
+      backgroundText: "hush now",
+      backgroundWords: [
+        { text: "hush", sep: " ", begin: 1.522, end: 1.822 },
+        { text: "now", begin: 1.822, end: 2.1 },
+      ],
+    });
+
+    expect(writeLrc(doc([line]))).toContain("[00:01.52]Low tide <00:01.52>(hush <00:01.82>now)<00:02.10>");
+    expect(writeSrt(doc([line]))).toBe("1\n00:00:01,522 --> 00:00:02,100\nLow tide (hush now)\n");
+    expect(writeQrc(doc([line]))).toContain("[1522,578]Low tide (hush (1522,300)now)(1822,278)");
+  });
+
   it("never mutates the input lines", () => {
     const lines = [wordLine("a"), lineSynced("B", 40, 41)];
     const snapshot = structuredClone(lines);

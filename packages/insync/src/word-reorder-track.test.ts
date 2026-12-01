@@ -317,3 +317,22 @@ describe("regressions: T9 syllable drag past a neighbor", () => {
     expect(syllablesText(result, "|")).toBe("there Hel|lo");
   });
 });
+
+describe("reorderWordTrack keeps other words whole", () => {
+  it("regression: a word dropped in the gap between another word's syllables lands after that word", () => {
+    const track: WordTiming[] = [
+      { id: "w53", text: "星", sep: "", begin: 22.131, end: 22.284, joinsNext: true },
+      { id: "w54", text: "空", sep: " ", begin: 22.284, end: 22.824, joinsNext: false },
+      { id: "w55", text: "き", sep: "", begin: 22.824, end: 23.018, joinsNext: true },
+      { id: "w56", text: "み", sep: " ", begin: 23.174, end: 23.543, joinsNext: false },
+      { id: "w57", text: "夜", sep: "", begin: 23.543, end: 24.147, joinsNext: true },
+      { id: "w58", text: "の", sep: "", begin: 24.147, end: 24.444, joinsNext: false },
+    ];
+
+    const result = reorderWordTrack(track, new Set([0, 1]), 1.011, { min: 0, max: 60 });
+
+    expect(syllablesText(result, "|")).toBe("き|み 星|空 夜|の");
+    const begins = result.map((w) => w.begin);
+    expect(begins).toEqual([...begins].toSorted((a, b) => a - b));
+  });
+});

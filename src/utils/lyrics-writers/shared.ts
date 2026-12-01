@@ -1,6 +1,6 @@
 import { drawnSyllables, drawnUntimedSyllables } from "insync/line-drawn-track";
 import type { Agent } from "insync/agent";
-import { effectiveBounds } from "insync/line-bounds";
+import { anyTrackBounds } from "insync/line-bounds";
 import type { LyricLine, TrackRole } from "insync/line";
 import { isWordSynced } from "insync/line-predicates";
 import { backgroundTrack, mainTrack } from "insync/line-track";
@@ -27,6 +27,8 @@ interface WritableLine {
   writtenWords: WordTiming[];
   text: string;
   hasWordTiming: boolean;
+  // An untimed main's text, written untagged before the timed background words.
+  untimedLead: string;
 }
 
 interface WritableBackground {
@@ -63,6 +65,10 @@ function backgroundOf(line: LyricLine, bounds: Bounds): WritableBackground {
   return { words, writtenWords: words };
 }
 
+function leadBefore(lead: string, body: string): string {
+  return lead ? `${lead} ${body}` : body;
+}
+
 function withBackground(main: WordTiming[], background: WordTiming[]): WordTiming[] {
   return background.length > 0 ? [...withTrailingSpace(main), ...background] : main;
 }
@@ -71,24 +77,29 @@ function withBackground(main: WordTiming[], background: WordTiming[]): WordTimin
 // holds one text track per line.
 function writableLines(lines: readonly LyricLine[]): WritableLine[] {
   return lines.flatMap((line) => {
-    const bounds = effectiveBounds(line);
+    const bounds = anyTrackBounds(line);
     if (!bounds) return [];
     const main = drawnSyllables(line, "main", getSplitCharacter()).filter((word) => word.text.trim().length > 0);
     const background = backgroundOf(line, bounds);
     const words = withBackground(main, background.words);
     if (words.length === 0) return [];
     const writtenWords = withBackground(withUntimedRest(main, line, "main"), background.writtenWords);
+    const untimedLead = main.length === 0 ? spacedText(drawnUntimedSyllables(line, "main")).trim() : "";
     return [
       {
         agentId: mainTrack(line).agentId,
         bounds,
         words,
         writtenWords,
-        text: writtenWords
-          .map((word) => word.text + word.sep)
-          .join("")
-          .trim(),
+        text: leadBefore(
+          untimedLead,
+          writtenWords
+            .map((word) => word.text + word.sep)
+            .join("")
+            .trim(),
+        ),
         hasWordTiming: isWordSynced(line) || Boolean(drawnSyllables(line, "bg", getSplitCharacter()).length),
+        untimedLead,
       },
     ];
   });
@@ -105,5 +116,5 @@ function songTags(metadata: ProjectMetadata): string[] {
 
 // -- Exports ------------------------------------------------------------------
 
-export { songTags, writableLines };
+export { leadBefore, songTags, writableLines };
 export type { LyricsWriterInput, WritableLine };

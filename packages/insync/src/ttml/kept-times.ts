@@ -1,6 +1,6 @@
 import { formatTime } from "../format-time";
 import type { LyricLine } from "../line";
-import { bgBounds, effectiveBounds } from "../line-bounds";
+import { anyTrackBounds, bgBounds, effectiveBounds } from "../line-bounds";
 import { type KeptTimes, keptTimes } from "../passthrough";
 import { parseTtmlTimestamp } from "./timestamp";
 import type { XmlReadElement } from "./xml-read-tree";
@@ -20,7 +20,7 @@ interface Bounds {
 const envelopeOf = ({ begin, end }: Bounds): Envelope => [formatTime(begin), formatTime(end)];
 
 function lineEnvelope(line: LyricLine): Envelope | null {
-  const bounds = effectiveBounds(line);
+  const bounds = anyTrackBounds(line);
   return bounds && envelopeOf(bounds);
 }
 
@@ -34,7 +34,7 @@ function partEnvelope(lines: readonly LyricLine[]): Envelope | null {
   let begin = Number.POSITIVE_INFINITY;
   let end = Number.NEGATIVE_INFINITY;
   for (const line of lines) {
-    const bounds = effectiveBounds(line);
+    const bounds = anyTrackBounds(line);
     if (!bounds) continue;
     begin = Math.min(begin, bounds.begin);
     end = Math.max(end, bounds.end);

@@ -1,6 +1,6 @@
 import type { LyricLine } from "../line";
+import { anyTrackBounds, effectiveBounds } from "../line-bounds";
 import { hasMainLyrics } from "../line-predicates";
-import { isLineTimed } from "../line-sync-progress";
 import { backgroundText } from "../line-text";
 
 // -- Types --------------------------------------------------------------------
@@ -34,7 +34,8 @@ function sortedTextItems(items: string): string {
 // -- Functions ----------------------------------------------------------------
 
 function isExportedLine(line: LyricLine, splitChar: string): boolean {
-  return isLineTimed(line, splitChar) && (hasMainLyrics(line, splitChar) || !!backgroundText(line, splitChar)?.trim());
+  if (hasMainLyrics(line, splitChar)) return anyTrackBounds(line) !== null;
+  return effectiveBounds(line) !== null && !!backgroundText(line, splitChar)?.trim();
 }
 
 function keyedExportLines(lines: readonly LyricLine[], splitChar: string): KeyedLine[] {

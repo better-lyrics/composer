@@ -1,4 +1,10 @@
-import { type LyricsWriterInput, type WritableLine, songTags, writableLines } from "@/utils/lyrics-writers/shared";
+import {
+  type LyricsWriterInput,
+  leadBefore,
+  type WritableLine,
+  songTags,
+  writableLines,
+} from "@/utils/lyrics-writers/shared";
 
 // -- Constants ----------------------------------------------------------------
 
@@ -32,7 +38,7 @@ function lineBody(line: WritableLine): string {
       return `<${lrcClock(word.begin)}>${word.text}${word.sep}`;
     })
     .join("");
-  return `${tagged}<${lrcClock(latestEnd)}>`;
+  return `${leadBefore(line.untimedLead, tagged)}<${lrcClock(latestEnd)}>`;
 }
 
 // -- Writer -------------------------------------------------------------------

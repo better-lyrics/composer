@@ -12,7 +12,7 @@ import { BACKGROUND_ANCHOR, TEXT_ANCHOR } from "./anchors";
 import type { Indent } from "./head";
 import { backgroundEnvelope, lineEnvelope, milliseconds, partEnvelope, writtenTimes } from "./kept-times";
 import { isExportedLine } from "./line-keys";
-import { MAIN_BEGIN_ATTRIBUTE, MAIN_END_ATTRIBUTE } from "./main-span";
+import { MAIN_BEGIN_ATTRIBUTE, MAIN_END_ATTRIBUTE, MAIN_UNTIMED_ATTRIBUTE } from "./main-span";
 import { emitWordSpan, spanEndsInSpace } from "./markup";
 import {
   anchorResolver,
@@ -124,10 +124,11 @@ function paragraph(line: LyricLine, source: BodySource, indent: string, splitCha
             index === pieces.length - 1 ? { ...piece, anchors: [...piece.anchors, TEXT_ANCHOR] } : piece,
         );
   const mainSpanAttr = isLineSynced(line) ? mainSpanAttributes(line, begin, end) : "";
+  const untimedMainAttr = mainBounds(line) ? "" : ` composer:${MAIN_UNTIMED_ATTRIBUTE}="true"`;
   const background = backgroundSpan(line, source.writesWords, splitChar);
   const units = background ? [...content, { out: background, anchors: [BACKGROUND_ANCHOR] }] : content;
   const written = keptAmongInline(units, line.passthrough, [...trackOrder(main), BACKGROUND_ANCHOR]);
-  return `${indent}<p begin="${escapeXmlAttribute(begin)}" end="${escapeXmlAttribute(end)}"${keyAttr}${agentAttr}${groupAttr}${mainSpanAttr}${keptAttributes(line.passthrough)}>${written}</p>`;
+  return `${indent}<p begin="${escapeXmlAttribute(begin)}" end="${escapeXmlAttribute(end)}"${keyAttr}${agentAttr}${groupAttr}${mainSpanAttr}${untimedMainAttr}${keptAttributes(line.passthrough)}>${written}</p>`;
 }
 
 // -- Sections -----------------------------------------------------------------
@@ -214,7 +215,7 @@ function bodyBreaks(source: BodySource, written: readonly LyricLine[], lineOrder
 // A project without song parts writes every line in one `<div>`.
 function bodyLines(source: BodySource, ind: Indent, splitChar: string): string[] {
   const durAttr = source.duration ? ` dur="${formatTime(source.duration)}"` : "";
-  const written = source.lines.filter((line) => effectiveBounds(line) && isExportedLine(line, splitChar));
+  const written = source.lines.filter((line) => isExportedLine(line, splitChar));
   const lineOrder = runAnchors(source.lines);
   const writer: Writer = { source, ind, written: new Set(), lineOrder };
   const divs = runs(written, source.parts ?? [], bodyBreaks(source, written, lineOrder)).map((run) => ({
