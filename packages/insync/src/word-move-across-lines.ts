@@ -209,14 +209,14 @@ function lineUpdateFor(
   }
   if (inserts?.word.length) {
     words = resolveOverlapsForward(
-      mergeWordsIntoTrack(words ?? [], inserts.word, untimedSyllablesOf(line, "main")),
+      mergeWordsIntoTrack(words ?? [], inserts.word, untimedSyllablesOf(line, "main"), { keepWordsWhole: true }),
       rangeEnd,
     );
     mainChanged = true;
   }
   if (inserts?.bg.length) {
     backgroundWords = resolveOverlapsForward(
-      mergeWordsIntoTrack(backgroundWords ?? [], inserts.bg, untimedSyllablesOf(line, "bg")),
+      mergeWordsIntoTrack(backgroundWords ?? [], inserts.bg, untimedSyllablesOf(line, "bg"), { keepWordsWhole: true }),
       rangeEnd,
     );
     bgChanged = true;

@@ -409,6 +409,41 @@ describe("applyWordMoveAcrossLines: happy paths", () => {
     ).toEqual(["(yeah) (oh)", "home"]);
   });
 
+  it("regression: a word dropped from another line into the gap inside a word lands after that word", () => {
+    const lineA = createLine({ id: "A", words: [{ text: "spark", begin: 0, end: 0.4 }] });
+    const lineB = createLine({
+      id: "B",
+      words: [
+        { text: "we", sep: " ", begin: 2, end: 2.2 },
+        { text: "glid", sep: "", joinsNext: true, begin: 2.2, end: 2.4 },
+        { text: "ing", sep: " ", begin: 2.6, end: 2.9 },
+        { text: "home", begin: 3.2, end: 3.6 },
+      ],
+    });
+    const spark = timedSyllables(mainTrack(lineA))[0];
+    const result = applyWordMoveAcrossLines(
+      [lineA, lineB],
+      [
+        {
+          sourceLineId: "A",
+          sourceWordIndex: 0,
+          sourceTrack: "word",
+          targetLineId: "B",
+          targetTrack: "word",
+          word: { ...spark, begin: 2.42, end: 2.52 },
+        },
+      ],
+      wholeSong,
+      DEFAULT_SPLIT_CHARACTER,
+      "comma",
+    );
+    if (!result.ok) throw new Error("expected ok");
+    const b = findById(applyUpdates([lineA, lineB], result.updates), "B");
+    const syllables = timedSyllables(mainTrack(b));
+    expect(syllables.map((syllable) => syllable.text.trimEnd())).toEqual(["we", "glid", "ing", "spark", "home"]);
+    expect(syllables[1].joinsNext).toBe(true);
+  });
+
   it("regression: a background word dropped on a line with an empty background track brings only itself", () => {
     const [lineA, lineB, lineC] = linesWithBackground(
       [
