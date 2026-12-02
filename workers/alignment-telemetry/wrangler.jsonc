@@ -1,0 +1,27 @@
+// Stores the timing data Composer shares after a Unison submission. Deployed on
+// its own, separately from Composer's static assets (the root wrangler.jsonc).
+// See README.md here.
+{
+  "name": "composer-alignment-telemetry",
+  "account_id": "f5dbfc5cf299cd799bf49f258675f82b",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-09",
+  "workers_dev": true,
+  "preview_urls": false,
+  "r2_buckets": [
+    {
+      "binding": "TELEMETRY",
+      "bucket_name": "composer-alignment-telemetry"
+    }
+  ],
+  // Per IP. Someone submits a song a few times at most; this only stops floods.
+  "ratelimits": [
+    {
+      "name": "POST_LIMITER",
+      "namespace_id": "4801",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
+  // Off so client IPs are not kept in logs.
+  "observability": { "enabled": false }
+}

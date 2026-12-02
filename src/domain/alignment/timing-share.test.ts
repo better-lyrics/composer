@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { timingFingerprint } from "@/domain/alignment/fingerprint";
+import { timingShareLines } from "@/domain/alignment/timing-share";
+import { createLine } from "@/test/factories";
+
+describe("timingShareLines", () => {
+  it("pairs what auto-align gave a line with the timing the user fixed it to", () => {
+    const [first, ...rest] = [
+      { text: "Is ", begin: 12.41, end: 12.77 },
+      { text: "this ", begin: 12.77, end: 13.02 },
+      { text: "real", begin: 13.02, end: 13.9 },
+    ];
+    const backgroundWords = [{ text: "(real)", begin: 14.005, end: 14.5 }];
+    const aligned = createLine({ id: "L1", text: "Is this real", words: [first, ...rest], backgroundWords });
+    const fixed = createLine({
+      id: "L1",
+      text: "Is this real",
+      words: [{ ...first, begin: 12.3 }, ...rest],
+      backgroundWords,
+    });
+    const tapped = createLine({ id: "L2", text: "Tapped", begin: 20, end: 21 });
+
+    const lines = timingShareLines([fixed, tapped], { L1: timingFingerprint(aligned) }, []);
+
+    expect(lines).toEqual([
+      {
+        state: "f",
+        text: "Is this real",
+        aligned: {
+          word: [
+            [12.41, 12.77],
+            [12.77, 13.02],
+            [13.02, 13.9],
+          ],
+          bg: [[14.005, 14.5]],
+        },
+        final: {
+          word: [
+            { text: "Is ", begin: 12.3, end: 12.77 },
+            { text: "this ", begin: 12.77, end: 13.02 },
+            { text: "real", begin: 13.02, end: 13.9 },
+          ],
+          bg: [{ text: "(real)", begin: 14.005, end: 14.5 }],
+        },
+      },
+      { state: "h", text: "Tapped", aligned: null, final: { word: [{ text: "Tapped", begin: 20, end: 21 }], bg: [] } },
+    ]);
+  });
+});
