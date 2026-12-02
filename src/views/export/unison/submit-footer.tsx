@@ -4,6 +4,7 @@ import { ConnectPopover } from "@/ui/unison/connect-popover";
 import { UnisonAvatar } from "@/ui/unison/unison-avatar";
 import { cn } from "@/utils/cn";
 import { DIVIDED_SECTION_STYLES } from "@/views/export/unison/panel-section";
+import { ShareTimingRow } from "@/views/export/unison/share-timing-row";
 import { IconAlertCircle, IconAlertTriangle, IconCloudUpload } from "@tabler/icons-react";
 import { useId } from "react";
 
@@ -97,6 +98,7 @@ const SubmitFooter: React.FC<SubmitFooterProps> = ({
       ) : (
         <MetaRow identity={identity} outcome={outcome} />
       )}
+      <ShareTimingRow />
       <Button
         size="lg"
         variant="primary"

@@ -5,6 +5,8 @@ interface UnisonSettings {
   unisonLibraryColumn: boolean;
   unisonLibraryNotices: boolean;
   unisonWantedShelf: boolean;
+  /** Set by the checkbox above the submit button, not a Settings row. */
+  shareAlignmentTiming: boolean;
 }
 
 interface UnisonFeatures {
@@ -21,6 +23,7 @@ const UNISON_SETTING_DEFAULTS: UnisonSettings = {
   unisonLibraryColumn: true,
   unisonLibraryNotices: true,
   unisonWantedShelf: true,
+  shareAlignmentTiming: true,
 };
 
 // -- Functions -----------------------------------------------------------------
