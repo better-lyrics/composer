@@ -21,11 +21,14 @@ const MAX_TEXT = 2000;
 const MAX_SHORT = 200;
 const MAX_SECONDS = 24 * 60 * 60;
 
-const TOP_KEYS = ["schemaVersion", "app", "unison", "ttmlSha256", "aligners", "lines"];
-const LINE_KEYS = ["state", "text", "aligned", "final"];
-const TRACK_KEYS = ["word", "bg"];
-const LINE_STATES = ["h", "f", "u", "p"];
-const SEND_KINDS = ["new", "update", "suggest"];
+const TOP_KEYS = new Set(["schemaVersion", "app", "unison", "ttmlSha256", "aligners", "lines"]);
+const LINE_KEYS = new Set(["state", "text", "aligned", "final"]);
+const TRACK_KEYS = new Set(["word", "bg"]);
+const WORD_KEYS = new Set(["text", "begin", "end"]);
+const APP_KEYS = new Set(["version", "commit"]);
+const UNISON_KEYS = new Set(["lyricId", "kind"]);
+const LINE_STATES = new Set(["h", "f", "u", "p"]);
+const SEND_KINDS = new Set(["new", "update", "suggest"]);
 
 // -- Helpers ------------------------------------------------------------------
 
@@ -33,8 +36,8 @@ function isObject(value: Json | undefined): value is { [key: string]: Json } {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function hasOnly(value: { [key: string]: Json }, keys: readonly string[]): boolean {
-  return Object.keys(value).every((key) => keys.includes(key));
+function hasOnly(value: { [key: string]: Json }, keys: ReadonlySet<string>): boolean {
+  return Object.keys(value).every((key) => keys.has(key));
 }
 
 function isText(value: Json | undefined, max: number): value is string {
@@ -56,7 +59,7 @@ function isSpan(value: Json): boolean {
 function isWord(value: Json): boolean {
   return (
     isObject(value) &&
-    hasOnly(value, ["text", "begin", "end"]) &&
+    hasOnly(value, WORD_KEYS) &&
     isText(value.text, MAX_SHORT) &&
     isSeconds(value.begin) &&
     isSeconds(value.end)
@@ -74,7 +77,7 @@ function isTracks(value: Json | undefined, item: (entry: Json) => boolean): bool
 
 function lineError(line: Json): string | null {
   if (!isObject(line) || !hasOnly(line, LINE_KEYS)) return "line has unknown fields";
-  if (typeof line.state !== "string" || !LINE_STATES.includes(line.state)) return "line state";
+  if (typeof line.state !== "string" || !LINE_STATES.has(line.state)) return "line state";
   if (!isText(line.text, MAX_TEXT)) return "line text";
   if (line.aligned !== null && !isTracks(line.aligned, isSpan)) return "line aligned";
   if (!isTracks(line.final, isWord)) return "line final";
@@ -87,12 +90,12 @@ function checkPayload(body: Json): Check {
   if (!isObject(body) || !hasOnly(body, TOP_KEYS)) return { ok: false, error: "unknown top-level fields" };
   if (body.schemaVersion !== SCHEMA_VERSION) return { ok: false, error: "schemaVersion" };
   const { app, unison } = body;
-  if (!isObject(app) || !hasOnly(app, ["version", "commit"])) return { ok: false, error: "app" };
+  if (!isObject(app) || !hasOnly(app, APP_KEYS)) return { ok: false, error: "app" };
   if (!isText(app.version, MAX_SHORT) || !isText(app.commit, MAX_SHORT)) return { ok: false, error: "app" };
-  if (!isObject(unison) || !hasOnly(unison, ["lyricId", "kind"])) return { ok: false, error: "unison" };
+  if (!isObject(unison) || !hasOnly(unison, UNISON_KEYS)) return { ok: false, error: "unison" };
   if (typeof unison.lyricId !== "number" || !Number.isSafeInteger(unison.lyricId) || unison.lyricId <= 0)
     return { ok: false, error: "unison lyricId" };
-  if (typeof unison.kind !== "string" || !SEND_KINDS.includes(unison.kind)) return { ok: false, error: "unison kind" };
+  if (typeof unison.kind !== "string" || !SEND_KINDS.has(unison.kind)) return { ok: false, error: "unison kind" };
   if (!isText(body.ttmlSha256, 64) || !SHA256_HEX.test(body.ttmlSha256)) return { ok: false, error: "ttmlSha256" };
   if (!isList(body.aligners, 20, (entry) => isText(entry, MAX_SHORT))) return { ok: false, error: "aligners" };
   const lines = body.lines;
