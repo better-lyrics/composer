@@ -1,4 +1,4 @@
-import { type SongQuery, songSearchUrl } from "@/domain/musicbrainz/query";
+import { type SongQuery, leadArtist, songSearchUrl } from "@/domain/musicbrainz/query";
 import type { MbSearchResponse } from "@/domain/musicbrainz/types";
 import { MusicBrainzHttpError, fetchMusicBrainz } from "@/lib/musicbrainz-client";
 
@@ -19,7 +19,11 @@ async function searchRecordings(query: SongQuery, signal?: AbortSignal): Promise
       if (!isNotFound(error)) throw error;
     }
   }
-  return fetchMusicBrainz<MbSearchResponse>(songSearchUrl({ ...query, isrc: null }), signal);
+  const byName = { ...query, isrc: null };
+  const found = await fetchMusicBrainz<MbSearchResponse>(songSearchUrl(byName), signal);
+  const lead = leadArtist(query.artist);
+  if (found.recordings.length > 0 || !lead) return found;
+  return fetchMusicBrainz<MbSearchResponse>(songSearchUrl({ ...byName, artist: lead }), signal);
 }
 
 // -- Exports ------------------------------------------------------------------
