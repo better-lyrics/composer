@@ -4,6 +4,7 @@ import type { LyricsSubmission } from "@/lib/unison/api-types";
 import { linkVideo, saveRevision, submitLyrics } from "@/lib/unison/endpoints";
 import { captureLinkTarget, linkProjectToLyric } from "@/lib/unison/project-link";
 import type { RevisionInput } from "@/lib/unison/revision-types";
+import { captureTimingShare, sendTimingShare } from "@/lib/unison/timing-share";
 import { showSubmittedToast, showSuggestionSentToast, showUpdateSentToast } from "@/utils/unison-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -77,7 +78,9 @@ function useSubmitToUnison(keyId: string, onError: (error: unknown) => void): Un
 
   const submitNew = async (submission: LyricsSubmission, videoIds: readonly string[]) => {
     const linkTarget = captureLinkTarget();
+    const timing = captureTimingShare();
     const { id } = await submitLyrics(submission);
+    sendTimingShare(timing, { lyricId: id, kind: "new", ttml: submission.lyrics });
     // The request can outlive a project switch; the link goes to the project that sent it.
     await linkProjectToLyric(linkTarget, String(id));
     const unlinked = await linkExtraVideos(id, videoIds);
@@ -87,14 +90,18 @@ function useSubmitToUnison(keyId: string, onError: (error: unknown) => void): Un
   };
 
   const sendUpdate = async (lyricId: number, input: RevisionInput) => {
+    const timing = captureTimingShare();
     const { revision } = await saveRevision(lyricId, input);
+    sendTimingShare(timing, { lyricId, kind: "update", ttml: input.lyrics });
     showUpdateSentToast(revision.status === "live");
     noteGuideSignal("export.unisonUpdate");
     await refresh(lyricId);
   };
 
   const sendSuggestion = async ({ lyricId, input, note, owner, ownerDecisionSec }: SuggestRequest) => {
+    const timing = captureTimingShare();
     const { decider } = await saveRevision(lyricId, input, note);
+    sendTimingShare(timing, { lyricId, kind: "suggest", ttml: input.lyrics });
     showSuggestionSentToast(decider, owner, ownerDecisionSec);
     await refresh(lyricId);
   };
