@@ -33,7 +33,7 @@ const WhatsShared: React.FC = () => (
         <b>When:</b> once, after Unison accepts this submission. Nothing is sent if you uncheck this first.
       </p>
       <p>
-        <b>Never:</b> audio, your name or email.
+        <b>Never:</b> audio or your email. The lyric ID links to your public Unison submission.
       </p>
     </div>
   </Popover>
