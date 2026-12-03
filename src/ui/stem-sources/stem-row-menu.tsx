@@ -1,8 +1,10 @@
 import { formatTime } from "@braccato/insync/format-time";
-import { IconDots, IconReplace, IconTrash, IconUpload } from "@tabler/icons-react";
+import { IconDots, IconDownload, IconReplace, IconTrash, IconUpload } from "@tabler/icons-react";
 import { useState } from "react";
 import type { StemOrigin, StemSlot } from "@/domain/stems/stem-slot";
+import { downloadUrl, sanitizeFileName } from "@/lib/download-file";
 import { useConfirm } from "@/stores/confirm-store";
+import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 import { IconButton } from "@/ui/icon-button";
 import { KEEPS_POPOVERS_OPEN_PROPS } from "@/ui/keeps-popovers-open";
@@ -50,6 +52,16 @@ const StemRowMenu: React.FC<StemRowMenuProps> = ({ slot, origin, onImportFile })
     if (confirmed) await useSeparationStore.getState().removeImportedStem(slot);
   };
 
+  const downloadStem = () => {
+    const url = useSeparationStore.getState().stemUrls[slot];
+    if (!url) return;
+    const songTitle = sanitizeFileName(useProjectStore.getState().metadata.title, "song");
+    const separatedName = `${songTitle} (${lowerLabel}).wav`;
+    downloadUrl(url, origin === "imported" && details ? details.name : separatedName);
+  };
+
+  const downloadItem = <MenuItem icon={IconDownload} label={`Download ${lowerLabel}`} onSelect={downloadStem} />;
+
   return (
     <>
       <IconButton
@@ -70,6 +82,7 @@ const StemRowMenu: React.FC<StemRowMenuProps> = ({ slot, origin, onImportFile })
                   detail={`${formatTime(details.durationSeconds, 2)} ・ ${formatFileSize(details.bytes)}`}
                 />
               )}
+              {downloadItem}
               <MenuItem icon={IconReplace} label="Replace file…" onSelect={() => onImportFile(slot)} />
               <MenuItem
                 icon={IconTrash}
@@ -81,6 +94,7 @@ const StemRowMenu: React.FC<StemRowMenuProps> = ({ slot, origin, onImportFile })
           ) : (
             <>
               <MenuHeader title={`Separated ${lowerLabel}`} detail="Made by the vocal model" />
+              {downloadItem}
               <MenuItem icon={IconUpload} label="Import a file instead…" onSelect={() => onImportFile(slot)} />
             </>
           )}
