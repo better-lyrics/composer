@@ -100,7 +100,7 @@ async function fetchMinePages(
 }
 
 function fetchLyric(id: number, options: CallOptions = {}): Promise<UnisonLyric> {
-  return unisonFetch(`/lyrics/${id}`, options);
+  return unisonFetch(`/lyrics/${id}`, { ...options, auth: "optional" });
 }
 
 function submitLyrics(input: LyricsSubmission, options: CallOptions = {}): Promise<LyricsSubmissionResult> {
@@ -116,7 +116,7 @@ function searchLyrics(q: string, options: CallOptions = {}): Promise<UnisonSearc
 }
 
 function fetchVariants(videoId: string, options: CallOptions = {}): Promise<UnisonVariant[]> {
-  return unisonFetch(`/lyrics/variants/${encodeURIComponent(videoId)}`, options);
+  return unisonFetch(`/lyrics/variants/${encodeURIComponent(videoId)}`, { ...options, auth: "optional" });
 }
 
 // -- Revisions -----------------------------------------------------------------

@@ -10,7 +10,7 @@ type UnisonMethod = "GET" | "POST" | "PUT" | "DELETE";
 interface UnisonRequestOptions {
   method?: UnisonMethod;
   body?: unknown;
-  auth?: boolean;
+  auth?: boolean | "optional";
   signal?: AbortSignal;
   query?: Record<string, string | undefined>;
 }
@@ -98,7 +98,7 @@ async function sendRequest(path: string, options: UnisonRequestOptions): Promise
   const { method = "GET", body, auth = false, signal, query } = options;
   const headers = new Headers();
   const session = auth ? readUnisonSession() : null;
-  if (auth && !session) {
+  if (auth === true && !session) {
     // An expired session is dropped while reading it; tell subscribers so the UI shows signed out.
     clearUnisonSession();
     throw new UnisonError("AUTH_REQUIRED", 401, "Sign in to Unison first");

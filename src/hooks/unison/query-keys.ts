@@ -17,8 +17,11 @@ const unisonQueryKeys = {
   allSearches: () => [UNISON_QUERY_ROOT, "search"] as const,
   search: (query: string) => [UNISON_QUERY_ROOT, "search", query] as const,
   lyric: (id: number) => [UNISON_QUERY_ROOT, "lyric", id] as const,
+  lyricSeenBy: (id: number, viewerKeyId: string | null) => [UNISON_QUERY_ROOT, "lyric", id, viewerKeyId] as const,
   allVariants: () => [UNISON_QUERY_ROOT, "variants"] as const,
   variants: (videoId: string) => [UNISON_QUERY_ROOT, "variants", videoId] as const,
+  variantsSeenBy: (videoId: string, viewerKeyId: string | null) =>
+    [UNISON_QUERY_ROOT, "variants", videoId, viewerKeyId] as const,
   revisions: (id: number) => [UNISON_QUERY_ROOT, "revisions", id] as const,
   revisionDiff: (id: number, revId: number, againstRevId: number | null) =>
     [UNISON_QUERY_ROOT, "revisions", id, "diff", revId, againstRevId] as const,
