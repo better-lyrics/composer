@@ -15,6 +15,11 @@ export async function resolve(specifier, context, next) {
     const file = existsSync(path) ? target : existsSync(`${path}.ts`) ? pathToFileURL(`${path}.ts`) : target;
     return next(file.href, context);
   }
+  if (specifier.startsWith(".") && context.parentURL?.endsWith(".ts")) {
+    const target = new URL(specifier, context.parentURL);
+    const path = fileURLToPath(target);
+    if (!existsSync(path) && existsSync(`${path}.ts`)) return next(pathToFileURL(`${path}.ts`).href, context);
+  }
   return next(specifier, context);
 }
 

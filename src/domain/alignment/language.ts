@@ -3,7 +3,7 @@ import { detectNonLatinLanguage, hasLatinLetter } from "insync/language-script-d
 import type { LyricLine } from "insync/line";
 import { backgroundText, lineText } from "insync/line-text";
 import { languageName } from "insync/project-language";
-import { getSplitCharacter } from "@/utils/split-character";
+import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Types --------------------------------------------------------------------
 
@@ -63,7 +63,7 @@ function isAlignableLanguage(code: string): boolean {
 function hanReadingFor(language: string | undefined, lines: readonly LyricLine[]): HanReading {
   const base = baseLanguage(language);
   if (base === "ja" || base === "zh") return base;
-  const splitChar = getSplitCharacter();
+  const splitChar = DEFAULT_SPLIT_CHARACTER;
   return lines.some((line) => hasKana(lineText(line, splitChar)) || hasKana(backgroundText(line, splitChar) ?? ""))
     ? "ja"
     : "zh";
@@ -81,7 +81,7 @@ function lineReadingFor(language: string | undefined, lines: readonly LyricLine[
 function songLanguage(language: string | undefined, lines: readonly LyricLine[]): string | null {
   const base = baseLanguage(language);
   if (base) return base;
-  const text = lines.map((value) => lineText(value, getSplitCharacter())).join("\n");
+  const text = lines.map((value) => lineText(value, DEFAULT_SPLIT_CHARACTER)).join("\n");
   return detectNonLatinLanguage(text) ?? (hasLatinLetter(text) ? "en" : null);
 }
 

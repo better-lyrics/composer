@@ -53,7 +53,7 @@ function typedLyricLines(
   splitCharacter: string,
   songEnd: number | undefined,
 ): LyricLine[] {
-  if (!ranges) return textToLyricLines(text, defaultAgentId, lines, splitCharacter);
+  if (!ranges) return textToLyricLines(text, defaultAgentId, lines, splitCharacter, undefined, songEnd);
   const rows = editRows(text, ranges);
   const mainTexts = rows.map((row) => row.text);
   const backgrounds = rows.map((row) => row.background);
