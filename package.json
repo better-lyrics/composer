@@ -43,7 +43,7 @@
     "driver.js": "^1.14.0",
     "lit": "^3.3.3",
     "motion": "^14.14.0",
-    "music-metadata": "^12.3.2",
+    "music-metadata": "^13.0.1",
     "nanoid": "^6.0.2",
     "node-diff3": "^3.2.1",
     "obscenity": "^0.4.6",
