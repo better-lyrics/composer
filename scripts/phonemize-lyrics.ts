@@ -21,8 +21,9 @@ import { type G2pContext, lineToPhoneUnits } from "@/audio/alignment/hubertfa/g2
 import { createJapaneseReader } from "@/audio/alignment/hubertfa/japanese-tokenizer";
 import { parseDictionary } from "@/audio/alignment/hubertfa/lexicon";
 import { parsePhoneTable } from "@/audio/alignment/hubertfa/readers/phone-table";
-import { hasHan, splitCjkPart } from "@/domain/alignment/cjk";
+import { hasHan } from "@/domain/alignment/cjk";
 import { lineReadingFor } from "@/domain/alignment/language";
+import { alignmentWordParts } from "@/domain/alignment/words";
 import { lineFromFields } from "insync/line-from-fields";
 import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 import { pinyin } from "pinyin-pro";
@@ -33,6 +34,7 @@ interface InputLine {
   text: string;
 }
 
+const LOG_PREFIX = "phonemize:";
 const HUBERTFA = new URL("../src/audio/alignment/hubertfa/", import.meta.url);
 const KUROMOJI_DICT = new URL("../node_modules/@sglkc/kuromoji/dict/", import.meta.url);
 
@@ -40,7 +42,7 @@ const { values } = parseArgs({
   options: { languages: { type: "string", default: "en" }, dictionary: { type: "string" }, phones: { type: "string" } },
 });
 const modelLanguages = (values.languages ?? "en").split(",").map((language) => language.trim());
-if (!values.dictionary) console.error("phonemize: no --dictionary, so English words are guessed from spelling");
+if (!values.dictionary) console.error(LOG_PREFIX, "no --dictionary, so English words are guessed from spelling");
 
 const phoneTable = values.phones ? parsePhoneTable(JSON.parse(await readFile(values.phones, "utf8"))) : null;
 const english = parseDictionary(values.dictionary ? await readFile(values.dictionary, "utf8") : "");
@@ -59,11 +61,7 @@ async function japaneseReader(): Promise<NonNullable<G2pContext["readJapanese"]>
 }
 
 async function phonemize({ id, language, text }: InputLine) {
-  // Each space-separated word, split into the parts the app times on their own.
-  const words = text
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => splitCjkPart(word));
+  const words = alignmentWordParts(text, DEFAULT_SPLIT_CHARACTER);
   const parts = words.flat();
   const { hanReading, latinReader } = lineReadingFor(language, [
     lineFromFields({ id: String(id), text, agentId: "v1" }, DEFAULT_SPLIT_CHARACTER),
@@ -93,6 +91,6 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Numb
   try {
     process.stdout.write(`${JSON.stringify(await phonemize(JSON.parse(line) as InputLine))}\n`);
   } catch (error) {
-    console.error(`phonemize: skipped a line that failed (${(error as Error).message}): ${line}`);
+    console.error(LOG_PREFIX, `skipped a line that failed (${(error as Error).message}): ${line}`);
   }
 }

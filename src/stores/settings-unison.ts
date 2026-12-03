@@ -5,7 +5,6 @@ interface UnisonSettings {
   unisonLibraryColumn: boolean;
   unisonLibraryNotices: boolean;
   unisonWantedShelf: boolean;
-  /** Set by the checkbox above the submit button, not a Settings row. */
   shareAlignmentTiming: boolean;
 }
 

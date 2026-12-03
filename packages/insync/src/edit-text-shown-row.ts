@@ -112,13 +112,17 @@ function shiftedRange(range: BackgroundRange, by: number): BackgroundRange {
   return by === 0 ? range : { ...range, start: range.start + by, end: range.end + by };
 }
 
-// The Edit text: one row per line, each showing its background track inline.
-function shownEditText(lines: readonly LyricLine[], splitChar: string): ShownEditText {
+// The Edit text: one row per line, each showing its background track inline. `rowOf` replaces the shown row of a line.
+function shownEditText(
+  lines: readonly LyricLine[],
+  splitChar: string,
+  rowOf: (line: LyricLine) => ShownRow | undefined = () => undefined,
+): ShownEditText {
   const rows: string[] = [];
   const ranges: BackgroundRange[] = [];
   let offset = 0;
   for (const line of lines) {
-    const row = shownRow(line, splitChar);
+    const row = rowOf(line) ?? shownRow(line, splitChar);
     for (const background of row.backgrounds) ranges.push(shiftedRange(background, offset));
     rows.push(row.text);
     offset += row.text.length + 1;
@@ -128,5 +132,5 @@ function shownEditText(lines: readonly LyricLine[], splitChar: string): ShownEdi
 
 // -- Exports ------------------------------------------------------------------
 
-export type { BackgroundRange, ShownEditText };
+export type { BackgroundRange, ShownEditText, ShownRow };
 export { keepsBackgroundToken, NO_RANGES, shiftedRange, shownEditText, shownRow };

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { LinkGroup } from "insync/group";
 import { lineFromFields } from "insync/line-from-fields";
-import { lineText } from "insync/line-text";
+import { backgroundText, lineText } from "insync/line-text";
 import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 import { ToolInputError } from "@/domain/mcp/tool-args";
 import { adoptOpenProjectId } from "@/lib/open-project-session";
@@ -64,5 +64,28 @@ describe("edit_lines", () => {
         "This edit would detach Chorus from their link. Ask the user to make it in Composer's Edit tab.",
       ),
     );
+  });
+
+  it("regression: an edit keeps the background vocals of every row, including one with brackets in its main text", () => {
+    const bracketed = lineFromFields(
+      { id: "b1", text: "hold (on) to me", backgroundText: "(stay)", agentId: "v1" },
+      DEFAULT_SPLIT_CHARACTER,
+    );
+    const backed = lineFromFields(
+      { id: "b2", text: "lanterns drift", backgroundText: "(away)", agentId: "v1" },
+      DEFAULT_SPLIT_CHARACTER,
+    );
+    useProjectStore.getState().restoreLyrics({ lines: [bracketed, backed], groups: [] });
+
+    editLyricLines({ lines: [{ lineId: "b2", text: "lanterns drifting" }] });
+
+    const background = (id: string) => {
+      const line = useProjectStore.getState().lines.find((candidate) => candidate.id === id);
+      return line && backgroundText(line, DEFAULT_SPLIT_CHARACTER);
+    };
+    expect(textOf("b1")).toBe("hold (on) to me");
+    expect(background("b1")).toBe("(stay)");
+    expect(textOf("b2")).toBe("lanterns drifting");
+    expect(background("b2")).toBe("(away)");
   });
 });

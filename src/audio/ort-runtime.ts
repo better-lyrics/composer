@@ -54,6 +54,7 @@ interface Ort {
 }
 
 const WEBGPU_POWER_PREFERENCE = "high-performance";
+const LOG_PREFIX = "[ort-runtime]";
 
 const loaded: Partial<Record<Backend, Ort>> = {};
 // Reading ORT's device before its first WebGPU session would create one, so the device is only read once a session was tried.
@@ -123,7 +124,7 @@ async function releaseWebGpu(runtime: Ort | null, sessions: readonly (OrtSession
     device.destroy();
     await device.lost;
   } catch (err) {
-    console.warn("[ort-runtime] couldn't release WebGPU cleanly before the worker ends", err);
+    console.warn(LOG_PREFIX, "couldn't release WebGPU cleanly before the worker ends", err);
   }
 }
 

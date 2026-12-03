@@ -2,7 +2,13 @@ import type { AlignmentSegment } from "@/audio/alignment/types";
 import type { LineReading } from "@/domain/alignment/language";
 import { sungTransliteration } from "@/domain/alignment/transliteration";
 import { alignmentWindow, sliceWindow } from "@/domain/alignment/window";
-import { groupAlignmentWords, groupTimedWords, type AlignmentWord, type WordInterval } from "@/domain/alignment/words";
+import {
+  alignmentWordParts,
+  groupAlignmentWords,
+  groupTimedWords,
+  type AlignmentWord,
+  type WordInterval,
+} from "@/domain/alignment/words";
 import { bgBounds, mainBounds } from "insync/line-bounds";
 import type { LineTrack, LyricLine } from "insync/line";
 import { isLineSynced, isWordSynced } from "insync/line-predicates";
@@ -122,11 +128,7 @@ function planLines(lines: readonly LyricLine[], targets: readonly AlignTarget[] 
   let previous: WordInterval | null = null;
   const wordsAt = (i: number): string[][] => {
     if (i < 0 || i >= lines.length) return [];
-    const { parts, trailingSpace } = splitIntoWordsWithMeta(
-      lineText(lines[i], getSplitCharacter()),
-      getSplitCharacter(),
-    );
-    return groupAlignmentWords(parts, trailingSpace).map((word) => word.parts);
+    return alignmentWordParts(lineText(lines[i], getSplitCharacter()), getSplitCharacter());
   };
   lines.forEach((line, i) => {
     const tracks = wanted?.get(line.id);

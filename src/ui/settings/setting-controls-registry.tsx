@@ -74,6 +74,7 @@ const SETTING_CONTROLS: Record<SettingId, SettingControl> = {
   unisonLibraryColumn: TOGGLE,
   unisonLibraryNotices: TOGGLE,
   unisonWantedShelf: TOGGLE,
+  shareAlignmentTiming: TOGGLE,
   showSyllableIndicators: TOGGLE,
   autoExtractBackgroundVocals: TOGGLE,
   mergeStandaloneBackgroundLines: TOGGLE,

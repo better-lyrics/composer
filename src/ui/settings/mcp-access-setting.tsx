@@ -3,6 +3,7 @@ import { useSettingsStore } from "@/stores/settings";
 import { settingEntry } from "@/stores/settings-catalog";
 import { CopyableCommand } from "@/ui/settings/copyable-command";
 import { Switch } from "@/ui/switch";
+import { cn } from "@/utils/cn";
 import { stripTrailingSlashes } from "@/utils/url";
 import { IconCheck, IconExclamationCircle, IconLoader2 } from "@tabler/icons-react";
 import { useSyncExternalStore } from "react";
@@ -27,7 +28,7 @@ const StatusLine: React.FC<{ status: McpBridgeStatus }> = ({ status }) => {
         ? "text-composer-text-muted"
         : "text-rose-500";
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs ${tone}`}>
+    <span className={cn("inline-flex items-center gap-1.5 text-xs", tone)}>
       <Icon size={12} className={status === "connecting" ? "animate-spin" : undefined} />
       {STATUS_COPY[status]}
     </span>

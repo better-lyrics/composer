@@ -6,6 +6,7 @@ import { useState } from "react";
 // -- Constants ----------------------------------------------------------------
 
 const COPIED_RESET_MS = 1800;
+const LOG_PREFIX = "[CopyableCommand]";
 
 // -- Component ----------------------------------------------------------------
 
@@ -23,7 +24,7 @@ const CopyableCommand: React.FC<CopyableCommandProps> = ({ command, copyLabel })
       setCopied(true);
       setTimeout(() => setCopied(false), COPIED_RESET_MS);
     } catch (err: unknown) {
-      console.error("clipboard write failed", err);
+      console.error(LOG_PREFIX, "clipboard write failed", err);
     }
   };
 

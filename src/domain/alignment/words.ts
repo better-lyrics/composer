@@ -2,6 +2,7 @@ import { splitCjkPart } from "@/domain/alignment/cjk";
 import { newWordId } from "insync/word-id";
 import type { WordTiming } from "insync/word-timing";
 import { splitTrailingWhitespace } from "insync/from-words";
+import { splitIntoWordsWithMeta } from "insync/lyric-words";
 
 // -- Types --------------------------------------------------------------------
 
@@ -55,6 +56,12 @@ function groupAlignmentWords(parts: string[], trailingSpace: boolean[]): Alignme
     }
   }
   return words;
+}
+
+/** A line's text as auto-align reads it: each word's parts. */
+function alignmentWordParts(text: string, splitChar: string): string[][] {
+  const { parts, trailingSpace } = splitIntoWordsWithMeta(text, splitChar);
+  return groupAlignmentWords(parts, trailingSpace).map((word) => word.parts);
 }
 
 // Regroups a word-synced line's timings into whole words: a word runs until a
@@ -148,5 +155,13 @@ function retimeWords(existing: readonly WordTiming[], partIntervals: WordInterva
 
 // -- Exports ------------------------------------------------------------------
 
-export { closeShortGaps, groupAlignmentWords, groupTimedWords, retimeWords, sanitizeIntervals, timingsFromParts };
+export {
+  alignmentWordParts,
+  closeShortGaps,
+  groupAlignmentWords,
+  groupTimedWords,
+  retimeWords,
+  sanitizeIntervals,
+  timingsFromParts,
+};
 export type { AlignmentWord, PartSplit, WordInterval };
