@@ -1,4 +1,4 @@
-import { msFromSeconds } from "insync/time";
+import { type Ms, msFromSeconds, secondsFromMs } from "insync/time";
 import { drawnSyllables } from "insync/line-drawn-track";
 import type { LyricLine } from "insync/line";
 import type { WordTiming } from "insync/word-timing";
@@ -7,6 +7,18 @@ import { getSplitCharacter } from "@/utils/split-character";
 // -- Types --------------------------------------------------------------------
 
 type AlignedTimings = Record<string, string>;
+
+type TimingSpan = [begin: number, end: number];
+
+/** The word spans a fingerprint was taken from, per track. */
+interface FingerprintSpans {
+  word: TimingSpan[];
+  bg: TimingSpan[];
+}
+
+// -- Constants ----------------------------------------------------------------
+
+const SPAN_PATTERN = /^(-?\d+)-(-?\d+)$/;
 
 // -- Functions ----------------------------------------------------------------
 
@@ -37,6 +49,22 @@ function fingerprintChanged(before: LyricLine | undefined, after: LyricLine): bo
   return before !== undefined && before !== after && timingFingerprint(before) !== timingFingerprint(after);
 }
 
+function trackSpans(part: string | undefined): TimingSpan[] {
+  if (!part) return [];
+  return part.split(",").flatMap((span) => {
+    const match = SPAN_PATTERN.exec(span);
+    return match
+      ? [[secondsFromMs(Number(match[1]) as Ms), secondsFromMs(Number(match[2]) as Ms)] satisfies TimingSpan]
+      : [];
+  });
+}
+
+/** Reads a `timingFingerprint` back into the spans it records, in seconds. */
+function fingerprintSpans(fingerprint: string): FingerprintSpans {
+  const [word, bg] = fingerprint.split("|");
+  return { word: trackSpans(word), bg: trackSpans(bg) };
+}
+
 function readAlignedTimings(value: unknown): AlignedTimings {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
   return Object.fromEntries(
@@ -50,5 +78,12 @@ function readAlignedWith(value: unknown): string[] {
 
 // -- Exports ------------------------------------------------------------------
 
-export { readAlignedTimings, readAlignedWith, fingerprintChanged, timingFingerprint, v3TimingFingerprint };
-export type { AlignedTimings };
+export {
+  fingerprintChanged,
+  fingerprintSpans,
+  readAlignedTimings,
+  readAlignedWith,
+  timingFingerprint,
+  v3TimingFingerprint,
+};
+export type { AlignedTimings, FingerprintSpans };

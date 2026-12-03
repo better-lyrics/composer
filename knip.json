@@ -3,8 +3,13 @@
   "ignoreExportsUsedInFile": false,
   "workspaces": {
     ".": {
-      "entry": ["src/router.tsx", "src/App.tsx", "scripts/build-seo-assets.ts"],
-      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts"],
+      "entry": [
+        "src/router.tsx",
+        "src/App.tsx",
+        "scripts/build-seo-assets.ts",
+        "workers/alignment-telemetry/src/index.ts"
+      ],
+      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "workers/**/*.ts"],
       "ignoreDependencies": ["@vercel/og", "@dnd-kit/sortable", "@dnd-kit/utilities", "lit", "tailwindcss"]
     },
     "packages/insync": {

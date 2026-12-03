@@ -47,6 +47,13 @@ function songSearchUrl(query: SongQuery): string {
   return url.toString();
 }
 
+// A tag like "Artist A, Artist B" rarely matches a MusicBrainz credit, which joins names with "&" or "feat.".
+function leadArtist(artist: string): string | null {
+  const [first, ...rest] = artist.split(",");
+  const lead = first.trim();
+  return rest.length > 0 && lead ? lead : null;
+}
+
 function recordingLookupUrl(recordingId: string): string {
   const url = apiUrl(`/recording/${encodeURIComponent(recordingId)}`);
   url.searchParams.set("inc", LOOKUP_INCLUDES.join(" "));
@@ -55,5 +62,5 @@ function recordingLookupUrl(recordingId: string): string {
 
 // -- Exports ------------------------------------------------------------------
 
-export { recordingLookupUrl, songSearchUrl };
+export { leadArtist, recordingLookupUrl, songSearchUrl };
 export type { SongQuery };

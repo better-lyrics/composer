@@ -1,4 +1,5 @@
 import type { LyricLine } from "./line";
+import { hasLetterOrDigit } from "./letter-or-digit";
 import { effectiveBounds } from "./line-bounds";
 import { hasMainLyrics, isLineSynced } from "./line-predicates";
 import { backgroundText, lineText } from "./line-text";
@@ -77,11 +78,16 @@ function slotRangesOf(parts: readonly string[], words: readonly WordTiming[], sp
   return ranges;
 }
 
+// A word timed over several slots merges words only when two of them hold letters or digits: French spaces "capté ?".
+function mergesWords(parts: readonly string[], { start, end }: SlotRange): boolean {
+  return parts.slice(start, end).filter(hasLetterOrDigit).length > 1;
+}
+
 function problemSlotsOf(parts: readonly string[], words: readonly WordTiming[], splitChar: string): number[] {
   const problems: number[] = [];
   const ranges = slotRangesOf(parts, words, splitChar);
-  for (const { start, end } of ranges) {
-    if (end - start > 1) for (let index = start; index < end; index++) problems.push(index);
+  for (const range of ranges) {
+    if (mergesWords(parts, range)) for (let index = range.start; index < range.end; index++) problems.push(index);
   }
   for (let index = ranges.at(-1)?.end ?? 0; index < parts.length; index++) problems.push(index);
   return problems;
