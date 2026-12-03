@@ -3,9 +3,17 @@ import type { LanguagePiece } from "insync/language";
 import { withAddedPieces } from "insync/language-pieces";
 import { drawnSyllables } from "insync/line-drawn-track";
 import { manualBackgroundWordEdit } from "insync/line-lane-word-edits";
-import type { LyricLine, MainTrack } from "insync/line";
-import { type WordTrack, isSpanTimed, mainTrack, trackRole, untimedSyllablesOf } from "insync/line-track";
-import { withMainTrack, withTrackSyllables, withTrackWords } from "insync/line-track-writes";
+import type { LineTrack, LyricLine } from "insync/line";
+import {
+  type WordTrack,
+  backgroundTrack,
+  isSpanTimed,
+  mainTrack,
+  timedSyllables,
+  trackRole,
+  untimedSyllablesOf,
+} from "insync/line-track";
+import { withBackgroundTrack, withEndedTrack, withMainTrack, withTrackSyllables } from "insync/line-track-writes";
 import { withNewId } from "insync/word-id";
 import { mergeWordsIntoTrack } from "insync/word-merge-track";
 import { boundsOverlap } from "insync/word-overlap";
@@ -60,10 +68,15 @@ function pasteOverlaps(
   return false;
 }
 
-// Pasting into a line-synced line writes the words over its whole track: its one drawn block stood for all of it.
-function convertedMainTrack(line: LyricLine, words: readonly WordTiming[]): MainTrack {
-  const main = mainTrack(line);
-  return isSpanTimed(main) ? withTrackSyllables(main, words) : withTrackWords(main, words);
+// Pasted words replace the untimed lyrics they were copied to time; a line-synced track's one block stood for all of it.
+function pastedTrack<T extends LineTrack>(track: T, words: readonly WordTiming[]): T {
+  return withTrackSyllables(track, withEndedTrack(words));
+}
+
+function withoutUntimedBackground(line: LyricLine): LyricLine {
+  const background = backgroundTrack(line);
+  if (!background || isSpanTimed(background)) return line;
+  return withBackgroundTrack(line, withTrackSyllables(background, timedSyllables(background)));
 }
 
 function applyPasteToLines({ lines, clipboard, targetLineIndex, timeDelta, rangeOf }: PasteInput): LineUpdate[] | null {
@@ -100,7 +113,7 @@ function applyPasteToLines({ lines, clipboard, targetLineIndex, timeDelta, range
         newWords,
         untimedSyllablesOf(line, "main"),
       );
-      lineUpdates = { tracks: withMainTrack(line, convertedMainTrack(line, merged)).tracks };
+      lineUpdates = { tracks: withMainTrack(line, pastedTrack(mainTrack(line), merged)).tracks };
     }
     if (newBgWords.length > 0) {
       const merged = mergeWordsIntoTrack(
@@ -108,7 +121,11 @@ function applyPasteToLines({ lines, clipboard, targetLineIndex, timeDelta, range
         newBgWords,
         untimedSyllablesOf(line, "bg"),
       );
-      lineUpdates = manualBackgroundWordEdit(line, merged, getSplitCharacter(), lineUpdates);
+      lineUpdates = manualBackgroundWordEdit(
+        withoutUntimedBackground({ ...line, ...lineUpdates }),
+        merged,
+        getSplitCharacter(),
+      );
     }
 
     const languages = withAddedPieces(withAddedPieces(line.languages, "main", mainPieces), "bg", bgPieces);

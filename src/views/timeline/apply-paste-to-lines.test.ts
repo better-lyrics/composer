@@ -498,7 +498,37 @@ describe("pasting onto a line of a group that shares timing", () => {
       });
       const pasted = updatedLine(updates?.[0].updates);
       if (!pasted) throw new Error("expected the paste to write the line");
-      expect(lineText(pasted, DEFAULT_SPLIT_CHARACTER)).toBe("Paper wings Lanterns drift away");
+      expect(lineText(pasted, DEFAULT_SPLIT_CHARACTER)).toBe("Paper wings");
+    });
+
+    it("regression: words pasted onto a row whose timing was cut replace its untimed lyrics", () => {
+      const cut = lineFromFields(
+        { id: "l1", agentId: "a", text: "Lanterns drift", backgroundText: "(drift away)" },
+        DEFAULT_SPLIT_CHARACTER,
+      ) as LyricLine;
+      const word = (id: string, text: string, begin: number, trackType: "word" | "bg") => ({
+        word: { id, text, sep: " ", begin, end: begin + 0.5, joinsNext: false },
+        lineOffset: 0,
+        trackType,
+      });
+      const updates = applyPasteToLines({
+        lines: [cut],
+        clipboard: {
+          entries: [
+            word("p1", "Lanterns", 1, "word"),
+            word("p2", "drift", 1.5, "word"),
+            word("p3", "(drift", 1, "bg"),
+            word("p4", "away)", 1.5, "bg"),
+          ],
+        },
+        targetLineIndex: 0,
+        timeDelta: 0,
+        rangeOf: wholeSong(10),
+      });
+      const pasted = updatedLine(updates?.[0].updates);
+      if (!pasted) throw new Error("expected the paste to write the line");
+      expect(lineText(pasted, DEFAULT_SPLIT_CHARACTER)).toBe("Lanterns drift");
+      expect(backgroundText(pasted, DEFAULT_SPLIT_CHARACTER)).toBe("(drift away)");
     });
 
     it("regression: a line of an old group still takes a pasted word up to the song end", () => {
