@@ -1,7 +1,20 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/router.tsx", "src/App.tsx", "scripts/build-seo-assets.ts", "workers/alignment-telemetry/src/index.ts"],
-  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "workers/**/*.ts"],
-  "ignoreDependencies": ["@vercel/og", "@dnd-kit/sortable", "@dnd-kit/utilities", "lit", "tailwindcss"],
-  "ignoreExportsUsedInFile": false
+  "ignoreExportsUsedInFile": false,
+  "workspaces": {
+    ".": {
+      "entry": [
+        "src/router.tsx",
+        "src/App.tsx",
+        "scripts/build-seo-assets.ts",
+        "workers/alignment-telemetry/src/index.ts"
+      ],
+      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "workers/**/*.ts"],
+      "ignoreDependencies": ["@vercel/og", "@dnd-kit/sortable", "@dnd-kit/utilities", "lit", "tailwindcss"]
+    },
+    "packages/insync": {
+      "project": ["src/**/*.ts"],
+      "includeEntryExports": true
+    }
+  }
 }

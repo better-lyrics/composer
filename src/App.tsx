@@ -16,6 +16,8 @@ import { usePersistence } from "@/hooks/usePersistence";
 import { usePitchTrack } from "@/hooks/usePitchTrack";
 import { useShortcutPresetIntro } from "@/hooks/useShortcutPresetIntro";
 import { useSpaceHabitHint } from "@/hooks/useSpaceHabitHint";
+import { usePlacementBlockedNotice } from "@/hooks/usePlacementBlockedNotice";
+import { useSplitInAllInstancesNotice } from "@/hooks/useSplitInAllInstancesNotice";
 import { useProjectChannel } from "@/hooks/useProjectChannel";
 import { useProjectShortcuts } from "@/hooks/useProjectShortcuts";
 import { useResolveYouTubeTunnel } from "@/hooks/useResolveYouTubeTunnel";
@@ -113,6 +115,8 @@ const AppShell: React.FC = () => {
   usePersistence();
   useStorageMaintenance();
   useLanguageAutoRefresh();
+  useSplitInAllInstancesNotice();
+  usePlacementBlockedNotice();
   useMcpBridge();
   useRangePlayback();
   useProjectChannel();

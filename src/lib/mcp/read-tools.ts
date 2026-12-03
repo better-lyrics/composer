@@ -1,4 +1,5 @@
-import { isWordSynced } from "@/domain/line/predicates";
+import { lineTranslations, lineTransliteration } from "insync/language-line-languages";
+import { isWordSynced } from "insync/line-predicates";
 import { lineIssues, lineView } from "@/domain/mcp/line-view";
 import {
   type ToolArgs,
@@ -21,17 +22,18 @@ const MAX_LINE_LIMIT = 200;
 function getProject(args: ToolArgs): unknown {
   const projectId = requireOpenProject(optionalString(args, "projectId"));
   const { metadata, lines } = useProjectStore.getState();
+  const splitChar = getSplitCharacter();
   const issueCounts: Record<string, number> = {};
   const translationLines: Record<string, number> = {};
   let linesWithIssues = 0;
   let transliteratedLines = 0;
   for (const line of lines) {
-    const issues = lineIssues(line);
+    const issues = lineIssues(line, splitChar);
     if (issues.length > 0) linesWithIssues++;
     for (const issue of issues) issueCounts[issue] = (issueCounts[issue] ?? 0) + 1;
-    if (line.transliteration?.text) transliteratedLines++;
-    for (const [language, track] of Object.entries(line.translations ?? {})) {
-      if (track.text) translationLines[language] = (translationLines[language] ?? 0) + 1;
+    if (lineTransliteration(line)?.main.text) transliteratedLines++;
+    for (const [language, track] of Object.entries(lineTranslations(line) ?? {})) {
+      if (track.main.text) translationLines[language] = (translationLines[language] ?? 0) + 1;
     }
   }
   return {
@@ -41,10 +43,10 @@ function getProject(args: ToolArgs): unknown {
     album: metadata.album,
     language: metadata.language || null,
     lineCount: lines.length,
-    splitCharacter: getSplitCharacter(),
+    splitCharacter: splitChar,
     wordSyncedLines: lines.filter(isWordSynced).length,
     transliteration: {
-      language: lines.find((line) => line.transliteration)?.transliteration?.language ?? null,
+      language: lines.map(lineTransliteration).find((track) => track)?.language ?? null,
       lines: transliteratedLines,
     },
     translations: translationLines,
@@ -61,7 +63,7 @@ function getLines(args: ToolArgs): unknown {
   const wanted = lineIds ? new Set(lineIds) : null;
   const withIssues = optionalBoolean(args, "withIssues");
   const matching = lines
-    .map(lineView)
+    .map((line, index) => lineView(line, index, getSplitCharacter()))
     .filter((view) => (!wanted || wanted.has(view.lineId)) && (!withIssues || view.issues.length > 0));
   const offset = optionalInteger(args, "offset", 0, 0, Number.MAX_SAFE_INTEGER);
   const limit = optionalInteger(args, "limit", DEFAULT_LINE_LIMIT, 1, MAX_LINE_LIMIT);

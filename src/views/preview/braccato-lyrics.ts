@@ -1,5 +1,6 @@
-import { alternateMatchesMainText } from "@/domain/language/alternate-visibility";
+import { alternateMatchesMainText } from "insync/language-alternate-visibility";
 import type { Lyric } from "@braccato/core";
+import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Functions -----------------------------------------------------------------
 
@@ -15,12 +16,12 @@ function withShownAlternates(lyric: Lyric): Lyric {
   if (lyric.isInstrumental) return lyric;
   const { romanization, timedRomanization, translations, translation, ...rest } = lyric;
   const next: Lyric = rest;
-  if (romanization && !alternateMatchesMainText(romanization, lyric.words)) {
+  if (romanization && !alternateMatchesMainText(romanization, lyric.words, getSplitCharacter())) {
     next.romanization = romanization;
     if (timedRomanization) next.timedRomanization = timedRomanization;
   }
   const shownTranslation = firstTranslation(lyric);
-  if (shownTranslation && !alternateMatchesMainText(shownTranslation.text, lyric.words)) {
+  if (shownTranslation && !alternateMatchesMainText(shownTranslation.text, lyric.words, getSplitCharacter())) {
     next.translation = shownTranslation;
   }
   return next;

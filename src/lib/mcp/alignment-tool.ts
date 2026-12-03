@@ -1,10 +1,14 @@
-import { reconcileLine } from "@/domain/line/model";
-import { alignLineToSlices } from "@/domain/language/slice-alignment";
+import { setLanguageLines } from "insync/commands/languages";
+import type { LineUpdate } from "insync/line";
+import { alignLineToSlices } from "insync/language-slice-alignment";
+import { trackPieces } from "insync/language-pieces";
+import { roleWords } from "insync/line-track";
 import { lineIssues } from "@/domain/mcp/line-view";
 import { type ToolArgs, alignmentLines, optionalBoolean, optionalString } from "@/domain/mcp/tool-args";
 import { mappedSyllables } from "@/lib/mcp/language-tools";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
+import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Tool ---------------------------------------------------------------------
 
@@ -13,32 +17,31 @@ function alignTransliteration(args: ToolArgs): unknown {
   const lines = requireEditableLines();
   const input = alignmentLines(args);
   const dryRun = optionalBoolean(args, "dryRun");
-  const byId = linesById(
+  const splitChar = getSplitCharacter();
+  const working = linesById(
     lines,
     input.map((line) => line.lineId),
   );
-  const store = useProjectStore.getState();
-  const { lines: baseline, isDirtySinceHistory: baselineWasDirty } = store;
-  const working = new Map(byId);
+  const updates = new Map<string, LineUpdate>();
   const results = input.map(({ lineId, part, slices }) => {
     const line = working.get(lineId);
     if (!line) return { lineId, part, error: "Unknown line." };
-    const aligned = alignLineToSlices(line, part, slices);
+    const aligned = alignLineToSlices(line, part, slices, splitChar);
     if ("error" in aligned) return { lineId, part, error: aligned.error };
-    const next = reconcileLine({ ...line, ...aligned.updates });
+    const next = { ...line, ...aligned.updates };
     working.set(lineId, next);
-    if (!dryRun) store.updateLine(lineId, aligned.updates, { deriveText: false });
+    updates.set(lineId, { id: lineId, updates: aligned.updates });
+    const side = part === "main" ? "main" : "bg";
     return {
       lineId,
       part,
-      syllables: mappedSyllables(part === "main" ? next.words : next.backgroundWords),
-      remainingIssues: lineIssues(next),
+      syllables: mappedSyllables(roleWords(next, side), trackPieces(next, side)),
+      remainingIssues: lineIssues(next, splitChar),
     };
   });
   const saved = results.filter((result) => !("error" in result)).length;
-  // Same write as the Align dialog's Save: a language-only edit that must not
-  // reach the shared timing copy history writes run, recorded as one step.
-  if (!dryRun && saved > 0) store.commitPendingLineEdit(baseline, baselineWasDirty);
+  // Same write as the Align dialog's Save: a language-only edit that never reaches the shared timing copy, as one step.
+  if (!dryRun && updates.size > 0) useProjectStore.getState().commit(setLanguageLines([...updates.values()]));
   return { dryRun, saved: dryRun ? 0 : saved, failed: results.length - saved, lines: results };
 }
 

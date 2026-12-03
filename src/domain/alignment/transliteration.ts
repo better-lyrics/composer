@@ -1,5 +1,9 @@
-import type { LyricLine } from "@/domain/line/model";
-import { type WordTrack, trackWords } from "@/domain/line/tracks";
+import { lineTransliteration } from "insync/language-line-languages";
+import { pieceOf } from "insync/language-pieces";
+import type { LyricLine } from "insync/line";
+import { backgroundText, lineText } from "insync/line-text";
+import { trackRole, trackWords, type WordTrack } from "insync/line-track";
+import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Functions ----------------------------------------------------------------
 
@@ -18,13 +22,16 @@ function comparable(text: string): string {
  * of edited lyrics.
  */
 function sungTransliteration(line: LyricLine, type: WordTrack = "word"): string | null {
-  const track = line.transliteration;
+  const track = lineTransliteration(line);
   if (!track || track.stale) return null;
-  const sung = type === "word" ? line.text : (line.backgroundText ?? "");
+  const splitChar = getSplitCharacter();
+  const role = trackRole(type);
+  const sung = role === "main" ? lineText(line, splitChar) : (backgroundText(line, splitChar) ?? "");
+  const side = track[role];
   const text =
-    (type === "word" ? track.text : track.backgroundText)?.trim() ||
-    trackWords(line, type)
-      ?.map((word) => word.transliteration ?? "")
+    side?.text?.trim() ||
+    (trackWords(line, type) ?? [])
+      .map((word) => pieceOf(side?.pieces, word)?.text ?? "")
       .join(" ")
       .trim();
   if (!text || comparable(text) === comparable(sung)) return null;

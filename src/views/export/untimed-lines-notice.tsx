@@ -1,16 +1,18 @@
-import { isLineTimed, isSyncableLine } from "@/domain/line/sync-progress";
+import { exportProgress } from "insync/line-export";
 import { useProjectStore } from "@/stores/project";
 import { Button } from "@/ui/button";
-import { pluralize } from "@/utils/pluralize";
+import { pluralize } from "insync/pluralize";
 import { IconClockExclamation, IconHandClick } from "@tabler/icons-react";
+import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Component ----------------------------------------------------------------
 
 // A blocking check, not a tip: lines with no timing never show for listeners, so it sits where you export.
 const UntimedLinesNotice: React.FC = () => {
-  const untimedCount = useProjectStore(
-    (state) => state.lines.filter((line) => isSyncableLine(line) && !isLineTimed(line)).length,
-  );
+  const untimedCount = useProjectStore((state) => {
+    const { done, total } = exportProgress(state.lines, getSplitCharacter());
+    return total - done;
+  });
   if (untimedCount === 0) return null;
   return (
     <div

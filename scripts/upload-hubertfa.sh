@@ -69,9 +69,9 @@ for file in "${KUROMOJI_DIR}"/dict/*.dat.gz "${KUROMOJI_DIR}/NOTICE.md"; do
 done
 
 # The checkpoint manifests change as models are added, so they must not be
-# cached the way the immutable model files are. hubertfa-models-2.json is the
+# cached the way the immutable model files are. hubertfa-models-3.json is the
 # one the app reads first; it lists checkpoints older builds can't run.
-for manifest in hubertfa-models.json hubertfa-models-2.json; do
+for manifest in hubertfa-models.json hubertfa-models-2.json hubertfa-models-3.json; do
   if [[ -f "${ASSETS_DIR}/${manifest}" ]]; then
     echo "==> uploading ${manifest}"
     aws s3 cp "${ASSETS_DIR}/${manifest}" "s3://${BUCKET}/${manifest}" \

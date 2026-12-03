@@ -45,6 +45,15 @@ const UNISON_CATALOG_ENTRIES = {
     settingKey: "unisonWantedShelf",
     visibleWhen: (state) => state.unisonEnabled,
   },
+  shareAlignmentTiming: {
+    section: "unison",
+    label: "Share timing data to improve auto-align",
+    description:
+      "After Unison accepts a submission, send the timing auto-align gave each line next to the timing you submitted, only to train and test auto-align. The same choice sits above the submit button.",
+    keywords: ["auto-align", "alignment", "training", "data", "telemetry", "privacy"],
+    settingKey: "shareAlignmentTiming",
+    visibleWhen: (state) => state.unisonEnabled,
+  },
 } as const satisfies Record<string, SettingEntry>;
 
 // -- Exports ------------------------------------------------------------------

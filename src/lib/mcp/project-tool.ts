@@ -1,5 +1,5 @@
 import { type ToolArgs, ToolInputError, optionalString } from "@/domain/mcp/tool-args";
-import { isValidLanguageTag, normalizeLanguageTag } from "@/domain/project/language";
+import { isValidLanguageTag, normalizeLanguageTag } from "insync/project-language";
 import { requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
 

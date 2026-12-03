@@ -1,10 +1,13 @@
 import { type AlignedTimings, type FingerprintSpans, fingerprintSpans } from "@/domain/alignment/fingerprint";
 import type { PlayedRange } from "@/domain/alignment/played-ranges";
 import { alignmentBreakdown } from "@/domain/alignment/review-state";
-import { effectiveTrackWords } from "@/domain/line/effective-words";
-import type { LyricLine } from "@/domain/line/model";
-import type { WordTiming } from "@/domain/word/timing";
-import { isExportedLine } from "@/utils/ttml-line-keys";
+import { drawnSyllables } from "insync/line-drawn-track";
+import { isExportedLine } from "insync/line-export";
+import type { LyricLine } from "insync/line";
+import { lineText } from "insync/line-text";
+import { spacedFromWords } from "insync/word-spaced-words";
+import type { WordTiming } from "insync/word-timing";
+import { getSplitCharacter } from "@/utils/split-character";
 
 // What "Share timing data" sends after a Unison submission: for every exported
 // line, the timing auto-align gave it next to the timing that was submitted.
@@ -42,8 +45,8 @@ interface TimingSharePayload {
 
 // -- Functions ----------------------------------------------------------------
 
-function sharedWords(words: readonly WordTiming[] | undefined): SharedWord[] {
-  return (words ?? []).map(({ text, begin, end }) => ({ text, begin, end }));
+function sharedWords(words: readonly WordTiming[]): SharedWord[] {
+  return spacedFromWords(words).map(({ text, begin, end }) => ({ text, begin, end }));
 }
 
 function hasAlignedLine(lines: readonly LyricLine[], alignedTimings: AlignedTimings): boolean {
@@ -55,16 +58,22 @@ function timingShareLines(
   alignedTimings: AlignedTimings,
   played: readonly PlayedRange[],
 ): SharedLine[] {
+  const splitChar = getSplitCharacter();
   const { lineStates } = alignmentBreakdown(lines, alignedTimings, played);
-  return lines.filter(isExportedLine).map((line, index) => {
-    const fingerprint = alignedTimings[line.id];
-    return {
-      state: lineStates[index],
-      text: line.text,
-      aligned: fingerprint === undefined ? null : fingerprintSpans(fingerprint),
-      final: { word: sharedWords(effectiveTrackWords(line, "word")), bg: sharedWords(effectiveTrackWords(line, "bg")) },
-    };
-  });
+  return lines
+    .filter((line) => isExportedLine(line, splitChar))
+    .map((line, index) => {
+      const fingerprint = alignedTimings[line.id];
+      return {
+        state: lineStates[index],
+        text: lineText(line, splitChar),
+        aligned: fingerprint === undefined ? null : fingerprintSpans(fingerprint),
+        final: {
+          word: sharedWords(drawnSyllables(line, "main", splitChar)),
+          bg: sharedWords(drawnSyllables(line, "bg", splitChar)),
+        },
+      };
+    });
 }
 
 // -- Exports ------------------------------------------------------------------

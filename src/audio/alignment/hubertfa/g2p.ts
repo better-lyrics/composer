@@ -9,8 +9,9 @@ import {
 } from "@/audio/alignment/hubertfa/readers/phone-table";
 import { type ReaderLanguage, type ReaderUnit, segmentWord } from "@/audio/alignment/hubertfa/readers/reader-units";
 import { applyLineTransliteration } from "@/audio/alignment/hubertfa/transliteration-readings";
-import { hasCjk, hasHan, hasLetterOrDigit } from "@/domain/alignment/cjk";
+import { hasCjk, hasHan } from "@/domain/alignment/cjk";
 import type { HanReading, LatinReader } from "@/domain/alignment/language";
+import { hasLetterOrDigit } from "insync/letter-or-digit";
 
 // -- Types --------------------------------------------------------------------
 

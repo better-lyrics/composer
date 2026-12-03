@@ -1,7 +1,7 @@
-import { instanceKey } from "@/domain/instance/key";
-import { isLinked } from "@/domain/instance/predicates";
-import type { LyricLine } from "@/domain/line/model";
-import type { WordSelection } from "@/domain/selection/model";
+import { instanceKey } from "insync/instance-key";
+import { isLinked } from "insync/instance-predicates";
+import type { LyricLine } from "insync/line";
+import type { SyllableAddress } from "insync/selection-model";
 import { followedLineAt } from "@/views/timeline/followed-line";
 import type { RowLayout } from "@/views/timeline/utils";
 
@@ -13,7 +13,7 @@ interface RowSpan {
 }
 
 interface FollowMemory {
-  selection: readonly WordSelection[] | null;
+  selection: readonly SyllableAddress[] | null;
   selectedLineIds: ReadonlySet<string> | null;
   layout: RowLayout | null;
   viewportHeight: number;
@@ -28,7 +28,7 @@ interface FollowInput {
   time: number;
   // Song seconds a line is followed before it starts.
   lead: number;
-  selection: readonly WordSelection[] | null;
+  selection: readonly SyllableAddress[] | null;
   layout: RowLayout;
   collapsedInstances: Record<string, boolean>;
   viewportHeight: number;

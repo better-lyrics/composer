@@ -1,6 +1,8 @@
 import { hasAlignedLine } from "@/domain/alignment/timing-share";
+import { submitsProjectTiming } from "@/lib/unison/timing-share";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
+import { settingEntry } from "@/stores/settings-catalog";
 import { Checkbox } from "@/ui/checkbox";
 import { IconButton } from "@/ui/icon-button";
 import { Popover } from "@/ui/popover";
@@ -39,9 +41,11 @@ const WhatsShared: React.FC = () => (
   </Popover>
 );
 
-/** Shown above the submit button when auto-align timed any line of the project. */
+/** Shown above the submit button when auto-align timed any line of the project and its timing is what is submitted. */
 const ShareTimingRow: React.FC = () => {
-  const aligned = useProjectStore((state) => hasAlignedLine(state.lines, state.alignedTimings));
+  const aligned = useProjectStore(
+    (state) => hasAlignedLine(state.lines, state.alignedTimings) && submitsProjectTiming(state),
+  );
   const enabled = useSettingsStore((state) => state.shareAlignmentTiming);
   if (!aligned) return null;
   return (
@@ -50,7 +54,7 @@ const ShareTimingRow: React.FC = () => {
         checked={enabled}
         onCheckedChange={(checked) => useSettingsStore.getState().set("shareAlignmentTiming", checked)}
       >
-        Share timing data to improve auto-align
+        {settingEntry("shareAlignmentTiming").label}
       </Checkbox>
       <WhatsShared />
     </div>

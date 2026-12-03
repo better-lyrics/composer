@@ -1,9 +1,12 @@
 import { hasCjk } from "@/domain/alignment/cjk";
 import { type LineReading, lineReadingFor } from "@/domain/alignment/language";
-import type { LineUpdate, LyricLine } from "@/domain/line/model";
-import { trackField } from "@/domain/line/tracks";
-import type { WordTiming } from "@/domain/word/timing";
-import type { PlannedLine } from "@/stores/alignment-plan";
+import type { LineUpdate, LyricLine } from "insync/line";
+import { backgroundText, lineText } from "insync/line-text";
+import { trackRole } from "insync/line-track";
+import { withRoleWords } from "insync/line-track-writes";
+import type { WordTiming } from "insync/word-timing";
+import { isUnchanged, type PlannedLine } from "@/stores/alignment-plan";
+import { getSplitCharacter } from "@/utils/split-character";
 
 // What a run's jobs need read before they start, and how their timing is written back.
 
@@ -26,20 +29,37 @@ function readingsFor(
   planned: readonly PlannedLine[],
 ): { reading: LineReading; japanese: boolean } {
   const reading = lineReadingFor(project.metadata.language, project.lines);
-  const text = (plan: PlannedLine) => (plan.track === "bg" ? (plan.line.backgroundText ?? "") : plan.line.text);
+  const splitChar = getSplitCharacter();
+  const text = (plan: PlannedLine) =>
+    plan.track === "bg" ? (backgroundText(plan.line, splitChar) ?? "") : lineText(plan.line, splitChar);
   return { reading, japanese: reading.hanReading === "ja" && planned.some((plan) => hasCjk(text(plan))) };
 }
 
-/** One update per line, so its lyrics and background vocals land together. */
-function lineUpdatesFrom(jobs: readonly AlignedJob[]): LineUpdate[] {
-  const byId = new Map<string, Partial<LyricLine>>();
+/** The lines the jobs timed, once each. */
+function alignedLineCount(jobs: readonly AlignedJob[]): number {
+  return new Set(jobs.map((job) => job.plan.line.id)).size;
+}
+
+/**
+ * Aligned words land on the line as it is now, and only from jobs whose line is
+ * unchanged since the plan and that the caller keeps. One update per line, so
+ * its lyrics and background vocals land together.
+ */
+function alignedUpdates(
+  jobs: readonly AlignedJob[],
+  currentById: ReadonlyMap<string, LyricLine>,
+  keeps: (planned: PlannedLine, words: readonly WordTiming[]) => boolean = () => true,
+): LineUpdate[] {
+  const byId = new Map<string, LyricLine>();
   for (const { plan, words } of jobs) {
-    byId.set(plan.line.id, { ...byId.get(plan.line.id), [trackField(plan.track)]: words });
+    const current = currentById.get(plan.line.id);
+    if (!current || !keeps(plan, words) || !isUnchanged(current, plan)) continue;
+    byId.set(plan.line.id, withRoleWords(byId.get(plan.line.id) ?? current, trackRole(plan.track), words));
   }
-  return [...byId].map(([id, updates]) => ({ id, updates }));
+  return [...byId].map(([id, line]) => ({ id, updates: { tracks: line.tracks } }));
 }
 
 // -- Exports ------------------------------------------------------------------
 
 export type { AlignedJob };
-export { lineUpdatesFrom, readingsFor };
+export { alignedLineCount, alignedUpdates, readingsFor };

@@ -1,4 +1,4 @@
-import type { Bounds } from "@/domain/word/bounds";
+import type { Bounds } from "insync/word-bounds";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { useOpenProjectId } from "@/hooks/useOpenProjectId";
 import { wake } from "@/lib/frame-loop";
@@ -68,12 +68,10 @@ function ensureRegistered(): Promise<boolean> {
 function markFocus(el: BraccatoLyricsElement, range: Bounds | null): void {
   const renderer = el.renderer;
   if (!renderer) return;
-  const lines: TimedLineElement[] = renderer
-    .lineElements()
-    .map(({ element }: { element: Element }, index: number) => ({
-      element,
-      startSeconds: renderer.timing(index)?.[0] ?? 0,
-    }));
+  const lines: TimedLineElement[] = renderer.lineElements().map(({ element }: { element: Element }, index: number) => ({
+    element,
+    startSeconds: renderer.timing(index)?.[0] ?? 0,
+  }));
   if (markLinesOutsideFocus(lines, range)) renderer.relayout(true);
 }
 

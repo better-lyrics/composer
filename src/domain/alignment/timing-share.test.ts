@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { timingFingerprint } from "@/domain/alignment/fingerprint";
+import { fingerprintSpans, timingFingerprint } from "@/domain/alignment/fingerprint";
 import { timingShareLines } from "@/domain/alignment/timing-share";
 import { createLine } from "@/test/factories";
 
@@ -45,5 +45,15 @@ describe("timingShareLines", () => {
       },
       { state: "h", text: "Tapped", aligned: null, final: { word: [{ text: "Tapped", begin: 20, end: 21 }], bg: [] } },
     ]);
+  });
+
+  it("regression: reads the aligned spans of an edited line kept from a project saved before format 4", () => {
+    expect(fingerprintSpans("12.410-12.770,12.770-13.020|14.005-14.500")).toEqual({
+      word: [
+        [12.41, 12.77],
+        [12.77, 13.02],
+      ],
+      bg: [[14.005, 14.5]],
+    });
   });
 });

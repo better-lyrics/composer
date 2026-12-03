@@ -35,7 +35,7 @@ import {
   spanishNumber,
 } from "@/audio/alignment/hubertfa/numbers/romance";
 import type { LatinReader } from "@/domain/alignment/language";
-import { isLetter } from "@/domain/language/script-detection";
+import { isLetter } from "insync/language-script-detection";
 
 // A written number ("17", "1,000", "24/7", "90s", "4ever") as the words sung
 // for it in one language. Which reading a singer chose can't be known (a year

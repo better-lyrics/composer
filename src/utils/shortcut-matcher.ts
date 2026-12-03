@@ -1,4 +1,4 @@
-import { hasLatinLetter, isLetter } from "@/domain/language/script-detection";
+import { hasLatinLetter, isLetter } from "insync/language-script-detection";
 import { isShortcutDisabled } from "@/lib/disabled-shortcuts";
 import { bindingsEqual } from "@/stores/shortcut-binding-compare";
 import { getEffectiveBinding } from "@/stores/shortcut-bindings";

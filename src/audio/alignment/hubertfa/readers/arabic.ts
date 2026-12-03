@@ -1,5 +1,5 @@
 import { type WordReading, finishSounds } from "@/audio/alignment/hubertfa/readers/spelling";
-import { isLetter } from "@/domain/language/script-detection";
+import { isLetter } from "insync/language-script-detection";
 
 // Arabic, best effort. Consonants one to one, the emphatics as their plain
 // versions; long vowels from ا و ي; short-vowel marks honoured when written and

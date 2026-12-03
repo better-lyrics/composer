@@ -5,7 +5,7 @@ import { type NumberLanguage, numberWords } from "@/audio/alignment/hubertfa/num
 import { readWord } from "@/audio/alignment/hubertfa/readers/reader-units";
 import { hasCjk } from "@/domain/alignment/cjk";
 import type { HanReading, LatinReader } from "@/domain/alignment/language";
-import { detectNonLatinLanguage, hasLatinLetter, isLetter } from "@/domain/language/script-detection";
+import { detectNonLatinLanguage, hasLatinLetter, isLetter } from "insync/language-script-detection";
 
 // A number is sung in the language of the words around it, which a song in
 // two languages changes from line to line: "17살" is Korean, "I'm 17" in the

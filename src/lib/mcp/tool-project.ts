@@ -1,5 +1,5 @@
 import { ToolInputError } from "@/domain/mcp/tool-args";
-import type { LyricLine } from "@/domain/line/model";
+import type { LyricLine } from "insync/line";
 import { openProjectIdSnapshot } from "@/lib/open-project-session";
 import { useProjectStore } from "@/stores/project";
 import { isTransientLines } from "@/stores/project/transient-lines";

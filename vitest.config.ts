@@ -52,7 +52,7 @@ export default defineConfig({
           name: "unit",
           environment: "jsdom",
           globals: true,
-          include: ["src/**/*.test.{ts,tsx}", "workers/**/*.test.ts"],
+          include: ["src/**/*.test.{ts,tsx}", "packages/*/src/**/*.test.ts", "workers/**/*.test.ts"],
           exclude: ["src/**/*.browser.test.{ts,tsx}"],
           setupFiles: ["./src/test/setup-unit.ts"],
           // The setup file imports every store, which costs about 5s per test file when each file

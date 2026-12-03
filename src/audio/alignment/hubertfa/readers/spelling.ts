@@ -1,5 +1,5 @@
 import { stripMarks } from "@/audio/alignment/hubertfa/romanization";
-import { isLetter } from "@/domain/language/script-detection";
+import { isLetter } from "insync/language-script-detection";
 
 // The machinery the Latin-script readers share: ordered spelling rules matched
 // at each letter, then the passes every reader applies to the sounds (glides

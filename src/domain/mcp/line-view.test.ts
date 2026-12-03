@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { languageSourceFingerprint } from "@/domain/language/fingerprint";
+import { languageSourceFingerprint } from "insync/language-fingerprint";
+import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 import { lineView } from "@/domain/mcp/line-view";
-import { createLine } from "@/test/factories";
+import { legacyLine } from "@/test/legacy-languages";
 
 function autoAlignedLine(
   text: string,
@@ -9,36 +10,43 @@ function autoAlignedLine(
   reading: string,
   alignmentStatus: "inferred" | "unresolved" = "inferred",
 ) {
-  const line = createLine({
+  return legacyLine({
+    id: "line-1",
+    agentId: "v1",
     text,
-    words: syllables.map((syllable, index) => ({ text: syllable, begin: index, end: index + 1 })),
-  });
-  return {
-    ...line,
+    words: syllables.map((syllable, index) => ({
+      id: `w${index}`,
+      text: syllable,
+      sep: "",
+      joinsNext: index < syllables.length - 1,
+      begin: index,
+      end: index + 1,
+    })),
     transliteration: {
       language: "ko-Latn",
       text: reading,
       segments: [{ original: text, transliteration: reading }],
-      origin: "import" as const,
-      sourceFingerprint: languageSourceFingerprint(line.text),
+      origin: "import",
+      sourceFingerprint: languageSourceFingerprint(DEFAULT_SPLIT_CHARACTER, text),
       alignmentStatus,
     },
-  };
+  });
 }
 
 describe("lineView", () => {
   it("regression: shows the split Composer estimates for syllables auto-align left without a saved reading", () => {
-    const exact = lineView(autoAlignedLine("바|람|이", ["바", "람", "이"], "ba ram i"), 0);
+    const view = (line: ReturnType<typeof autoAlignedLine>) => lineView(line, 0, DEFAULT_SPLIT_CHARACTER);
+    const exact = view(autoAlignedLine("바|람|이", ["바", "람", "이"], "ba ram i"));
     expect(exact.syllables?.map((syllable) => syllable.transliteration)).toEqual(["ba", "ram", "i"]);
     expect(exact.issues).toEqual([]);
     expect(exact.transliteration).toMatchObject({ split: "estimated", alignment: "inferred" });
 
-    const estimated = lineView(autoAlignedLine("바|람|이", ["바", "람", "이"], "barami"), 0);
+    const estimated = view(autoAlignedLine("바|람|이", ["바", "람", "이"], "barami"));
     expect(estimated.syllables?.every((syllable) => syllable.transliteration)).toBe(true);
     expect(estimated.issues).toEqual(["transliteration-alignment-needs-review"]);
     expect(estimated.transliteration).toMatchObject({ split: "estimated", alignment: "needs-review" });
 
-    const staleUnresolved = lineView(autoAlignedLine("바|람|이", ["바", "람", "이"], "ba ram i", "unresolved"), 0);
+    const staleUnresolved = view(autoAlignedLine("바|람|이", ["바", "람", "이"], "ba ram i", "unresolved"));
     expect(staleUnresolved.issues).toEqual([]);
   });
 });

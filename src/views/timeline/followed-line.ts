@@ -1,6 +1,6 @@
-import { effectiveBounds } from "@/domain/line/bounds";
-import type { LyricLine } from "@/domain/line/model";
-import { memoByIdentity } from "@/utils/memo-by-identity";
+import { effectiveBounds } from "insync/line-bounds";
+import type { LyricLine } from "insync/line";
+import { memoByIdentity } from "insync/memo-by-identity";
 
 // -- Types --------------------------------------------------------------------
 

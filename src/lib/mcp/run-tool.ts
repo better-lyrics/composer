@@ -1,6 +1,6 @@
 import { type ToolArgs, ToolInputError, toolArgs } from "@/domain/mcp/tool-args";
 import { alignTransliteration } from "@/lib/mcp/alignment-tool";
-import { editLines } from "@/lib/mcp/edit-tool";
+import { editLyricLines } from "@/lib/mcp/edit-tool";
 import { setProjectLanguage } from "@/lib/mcp/project-tool";
 import { setTranslations, setTransliterations } from "@/lib/mcp/language-tools";
 import { getLines, getProject } from "@/lib/mcp/read-tools";
@@ -20,7 +20,7 @@ const TOOL_HANDLERS: Record<string, (args: ToolArgs) => unknown> = {
   get_project: getProject,
   get_lines: getLines,
   set_project_language: setProjectLanguage,
-  edit_lines: editLines,
+  edit_lines: editLyricLines,
   set_transliterations: setTransliterations,
   set_translations: setTranslations,
   align_transliteration: alignTransliteration,

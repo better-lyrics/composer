@@ -2,16 +2,21 @@ import type { AlignmentSegment } from "@/audio/alignment/types";
 import type { LineReading } from "@/domain/alignment/language";
 import { sungTransliteration } from "@/domain/alignment/transliteration";
 import { alignmentWindow, sliceWindow } from "@/domain/alignment/window";
-import { groupAlignmentWords, groupTimedWords, type AlignmentWord, type WordInterval } from "@/domain/alignment/words";
-import type { LinkGroup } from "@/domain/group/template";
-import { sharedTimingFanOut } from "@/domain/group/shared-timing";
-import { applyLineUpdates } from "@/domain/line/apply-line-updates";
-import { bgBounds, mainBounds } from "@/domain/line/bounds";
-import type { LineUpdate, LyricLine } from "@/domain/line/model";
-import { isLineSynced, isWordSynced } from "@/domain/line/predicates";
-import type { WordTrack } from "@/domain/line/tracks";
-import type { WordTiming } from "@/domain/word/timing";
-import { splitIntoWordsWithMeta } from "@/utils/sync-helpers";
+import {
+  alignmentWordParts,
+  groupAlignmentWords,
+  groupTimedWords,
+  type AlignmentWord,
+  type WordInterval,
+} from "@/domain/alignment/words";
+import { bgBounds, mainBounds } from "insync/line-bounds";
+import type { LineTrack, LyricLine } from "insync/line";
+import { isLineSynced, isWordSynced } from "insync/line-predicates";
+import { backgroundText, lineText } from "insync/line-text";
+import { backgroundTrack, isSpanTimed, mainTrack, roleWords, timedSyllables, type WordTrack } from "insync/line-track";
+import type { WordTiming } from "insync/word-timing";
+import { splitIntoWordsWithMeta } from "insync/lyric-words";
+import { getSplitCharacter } from "@/utils/split-character";
 
 // Which lines a run aligns, and what each one is aligned against.
 
@@ -66,22 +71,24 @@ type TrackPlan = Pick<PlannedLine, "taps" | "words" | "existing" | "guide">;
 // A Line mode tap opens a line at end == begin and the next tap closes it there; the last line, and the
 // line before a jump, are never closed.
 function planLine(line: LyricLine, realign: boolean, nextBegin: number): TrackPlan | null {
-  if (isLineSynced(line)) {
-    const end = line.end === line.begin ? nextBegin : line.end;
-    if (end <= line.begin) return null;
-    const { parts, trailingSpace } = splitIntoWordsWithMeta(line.text);
+  const main = mainTrack(line);
+  if (isSpanTimed(main)) {
+    const end = main.end === main.begin ? nextBegin : main.end;
+    if (end <= main.begin) return null;
+    const { parts, trailingSpace } = splitIntoWordsWithMeta(lineText(line, getSplitCharacter()), getSplitCharacter());
     if (parts.length === 0) return null;
     return {
-      taps: { begin: line.begin, end: line.end },
+      taps: { begin: main.begin, end: main.end },
       words: groupAlignmentWords(parts, trailingSpace),
       existing: null,
-      guide: { begin: line.begin, end },
+      guide: { begin: main.begin, end },
     };
   }
   if (realign && isWordSynced(line)) {
     const taps = mainBounds(line);
     if (!taps || taps.end <= taps.begin) return null;
-    return { taps, words: groupTimedWords(line.words!), existing: line.words!, guide: taps };
+    const words = timedSyllables(mainTrack(line));
+    return { taps, words: groupTimedWords(words), existing: words, guide: taps };
   }
   return null;
 }
@@ -90,15 +97,17 @@ function planLine(line: LyricLine, realign: boolean, nextBegin: number): TrackPl
 // line seeds them with a guess; re-aligning also redoes timed ones whose line
 // isn't aligned. A Timeline pick aligns them whatever the line's timing.
 function planBackground(line: LyricLine, span: WordInterval | null): TrackPlan | null {
-  if (!line.backgroundText) return null;
-  const existing = line.backgroundWords?.length ? line.backgroundWords : null;
+  const splitChar = getSplitCharacter();
+  const text = backgroundText(line, splitChar);
+  if (!text) return null;
+  const existing = roleWords(line, "bg") ?? null;
   // The line's span joined with its words' (effectiveBounds), or theirs alone on a line with no timing.
   const own = bgBounds(line);
   const guide =
     span && own ? { begin: Math.min(span.begin, own.begin), end: Math.max(span.end, own.end) } : (span ?? own);
   if (!guide || guide.end < guide.begin) return null;
   if (existing) return { taps: guide, words: groupTimedWords(existing), existing, guide };
-  const { parts, trailingSpace } = splitIntoWordsWithMeta(line.backgroundText);
+  const { parts, trailingSpace } = splitIntoWordsWithMeta(text, splitChar);
   return parts.length > 0
     ? { taps: guide, words: groupAlignmentWords(parts, trailingSpace), existing: null, guide }
     : null;
@@ -119,8 +128,7 @@ function planLines(lines: readonly LyricLine[], targets: readonly AlignTarget[] 
   let previous: WordInterval | null = null;
   const wordsAt = (i: number): string[][] => {
     if (i < 0 || i >= lines.length) return [];
-    const { parts, trailingSpace } = splitIntoWordsWithMeta(lines[i].text);
-    return groupAlignmentWords(parts, trailingSpace).map((word) => word.parts);
+    return alignmentWordParts(lineText(lines[i], getSplitCharacter()), getSplitCharacter());
   };
   lines.forEach((line, i) => {
     const tracks = wanted?.get(line.id);
@@ -137,7 +145,9 @@ function planLines(lines: readonly LyricLine[], targets: readonly AlignTarget[] 
         endsAtNextTap: plan.guide.end === nextBegin[i],
       });
     }
-    const withLine = wanted ? !!tracks?.includes("bg") : plan !== null || (realign && !!line.backgroundWords?.length);
+    const withLine = wanted
+      ? !!tracks?.includes("bg")
+      : plan !== null || (realign && roleWords(line, "bg") !== undefined);
     // A line Line mode never ended runs on to the next tap, or to the song's end.
     const own = bounds[i];
     const span = own && { begin: own.begin, end: own.end === own.begin ? nextBegin[i] : own.end };
@@ -180,23 +190,27 @@ function countAlignableLines(lines: readonly LyricLine[], targets?: readonly Ali
   return { lineTimed, wordTimed: main.length - lineTimed, background: all.length - main.length, lines: count };
 }
 
+// A singer change rebuilds the track around the same syllables, so it is not a retime.
+function sameTiming(current: LineTrack | undefined, planned: LineTrack | undefined): boolean {
+  if (current === planned) return true;
+  if (!current || !planned) return false;
+  return current.syllables === planned.syllables && current.begin === planned.begin && current.end === planned.end;
+}
+
 // A line the user retimed or retyped mid-run keeps their edit. The store
 // replaces a line's object (and its words arrays) on every change.
 function isUnchanged(current: LyricLine | undefined, planned: PlannedLine): boolean {
-  if (!current || current.text !== planned.line.text) return false;
+  if (!current || lineText(current, getSplitCharacter()) !== lineText(planned.line, getSplitCharacter())) return false;
+  // The line's own timing set a background job's window too.
   if (planned.track === "bg") {
-    // The line's own timing set the window too.
-    const { line } = planned;
     return (
-      current.backgroundText === line.backgroundText &&
-      current.backgroundWords === line.backgroundWords &&
-      current.words === line.words &&
-      current.begin === line.begin &&
-      current.end === line.end
+      sameTiming(mainTrack(current), mainTrack(planned.line)) &&
+      sameTiming(backgroundTrack(current), backgroundTrack(planned.line))
     );
   }
-  if (planned.existing) return current.words === planned.existing;
-  return isLineSynced(current) && current.begin === planned.taps.begin && current.end === planned.taps.end;
+  if (planned.existing) return sameTiming(mainTrack(current), mainTrack(planned.line));
+  const span = mainBounds(current);
+  return isLineSynced(current) && span?.begin === planned.taps.begin && span.end === planned.taps.end;
 }
 
 /** The span a planned line's windows are built around, inside the song. */
@@ -245,26 +259,8 @@ function hasTappedEnd(plan: PlannedLine): boolean {
   return plan.guide.end === plan.taps.end;
 }
 
-/**
- * The updates with their timing copied to linked instances that share it, as
- * every timing write does: the first instance's timing wins, so an instance
- * aligned on its own (or one whose alignment fell back) can't drift from it.
- * Null when the copy is refused.
- */
-function withSharedTiming(
-  lines: readonly LyricLine[],
-  groups: readonly LinkGroup[],
-  updates: readonly LineUpdate[],
-): LineUpdate[] | null {
-  const after = applyLineUpdates(lines, updates);
-  const shared = sharedTimingFanOut(
-    lines,
-    after,
-    groups,
-    updates.map((u) => u.id),
-  );
-  if (shared.rejected) return null;
-  return shared.lines.flatMap((line, i) => (line === lines[i] ? [] : [{ id: line.id, updates: line }]));
+function movesExistingWords(planned: PlannedLine, words: readonly WordTiming[]): boolean {
+  return words.some((w, i) => w.begin !== planned.existing![i].begin || w.end !== planned.existing![i].end);
 }
 
 // -- Exports ------------------------------------------------------------------
@@ -276,10 +272,10 @@ export {
   guideTaps,
   hasTappedEnd,
   isUnchanged,
+  movesExistingWords,
   plainWindow,
   planLines,
   planLyrics,
   segmentFor,
   segmentIn,
-  withSharedTiming,
 };

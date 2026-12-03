@@ -6,6 +6,7 @@ import {
   type UnisonSendKind,
 } from "@/domain/alignment/timing-share";
 import { useProjectStore } from "@/stores/project";
+import type { ProjectState } from "@/stores/project/types";
 import { useSettingsStore } from "@/stores/settings";
 
 // Sends the timing data behind a Unison submission to Composer's own
@@ -38,9 +39,19 @@ async function sha256Hex(text: string): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-/** The open project's timing when sharing is on and auto-align timed any of it, else null. */
+// The submitted TTML holds the project's word timing unless Export was edited by hand or set to line timing.
+function submitsProjectTiming({ ttmlEditState, exportTiming }: Pick<ProjectState, "ttmlEditState" | "exportTiming">) {
+  return ttmlEditState === null && exportTiming === "word";
+}
+
+/** The open project's timing when sharing is on, auto-align timed any of it and it is what was submitted, else null. */
 function captureTimingShare(): CapturedTiming | null {
-  if (!import.meta.env.PROD || !useSettingsStore.getState().shareAlignmentTiming) return null;
+  if (
+    !import.meta.env.PROD ||
+    !useSettingsStore.getState().shareAlignmentTiming ||
+    !submitsProjectTiming(useProjectStore.getState())
+  )
+    return null;
   const { lines, alignedTimings, alignedWith } = useProjectStore.getState();
   const shared = timingShareLines(lines, alignedTimings, playedRanges());
   return shared.some((line) => line.aligned !== null) ? { aligners: alignedWith, lines: shared } : null;
@@ -71,4 +82,4 @@ function sendTimingShare(captured: CapturedTiming | null, accepted: AcceptedSubm
 
 // -- Exports ------------------------------------------------------------------
 
-export { captureTimingShare, sendTimingShare };
+export { captureTimingShare, sendTimingShare, submitsProjectTiming };

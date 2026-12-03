@@ -1,8 +1,14 @@
-import { alignTrackToLine } from "@/domain/language/align";
-import { languageSourceFingerprint } from "@/domain/language/fingerprint";
-import { wholeLineSegments } from "@/domain/language/manual-segments";
-import type { TranslationTrack, TransliterationTrack } from "@/domain/language/model";
-import { type LineUpdate, type LyricLine, reconcileLine } from "@/domain/line/model";
+import { setLanguageLines } from "insync/commands/languages";
+import type { LanguagePieces, LineLanguage } from "insync/language";
+import { alignTrackToLine } from "insync/language-align";
+import { languageSourceFingerprint } from "insync/language-fingerprint";
+import { lineTranslations, lineTransliteration, withLanguages } from "insync/language-line-languages";
+import { wholeLineSegments } from "insync/language-manual-segments";
+import { pieceOf, trackPieces } from "insync/language-pieces";
+import type { LineUpdate, LyricLine } from "insync/line";
+import { backgroundText, lineText } from "insync/line-text";
+import { roleWords } from "insync/line-track";
+import type { WordTiming } from "insync/word-timing";
 import {
   type LanguageLineArg,
   type ToolArgs,
@@ -10,9 +16,9 @@ import {
   optionalString,
   requiredString,
 } from "@/domain/mcp/tool-args";
-import type { WordTiming } from "@/domain/word/timing";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
+import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers ------------------------------------------------------------------
 
@@ -37,13 +43,14 @@ function lineFor(byId: Map<string, LyricLine>, id: string): LyricLine {
 
 function mappedSyllables(
   words: WordTiming[] | undefined,
+  pieces: LanguagePieces | undefined,
 ): Array<{ text: string; transliteration: string }> | undefined {
-  return words?.map((word) => ({ text: word.text, transliteration: word.transliteration ?? "" }));
+  return words?.map((word) => ({ text: word.text, transliteration: pieceOf(pieces, word)?.text ?? "" }));
 }
 
-// A language-only write: never let it reshape the lyrics or reach linked sibling lines.
+// A language-only write: never let it reshape the lyrics or reach the shared timing copy.
 function commit(updates: LineUpdate[]): void {
-  useProjectStore.getState().updateLinesWithHistory(updates, { deriveText: false, propagateToSiblings: false });
+  useProjectStore.getState().commit(setLanguageLines(updates));
 }
 
 // -- Tools --------------------------------------------------------------------
@@ -52,34 +59,39 @@ function setTransliterations(args: ToolArgs): unknown {
   const { input, byId } = prepare(args);
   const requestedLanguage = optionalString(args, "language")?.trim();
   const songLanguage = useProjectStore.getState().metadata.language;
+  const splitChar = getSplitCharacter();
   const updates: LineUpdate[] = [];
-  const results = input.map(({ lineId, text, backgroundText }) => {
+  const results = input.map(({ lineId, text, backgroundText: backgroundReading }) => {
     const line = lineFor(byId, lineId);
-    const existing = line.transliteration;
+    const existing = lineTransliteration(line);
+    const source = lineText(line, splitChar);
+    const sourceBackground = backgroundText(line, splitChar);
     const main = text.trim();
-    const background = (backgroundText ?? existing?.backgroundText ?? "").trim();
-    const track: TransliterationTrack = {
+    const background = (backgroundReading ?? existing?.bg?.text ?? "").trim();
+    const track: LineLanguage = {
       language: requestedLanguage || existing?.language || `${songLanguage || "und"}-Latn`,
-      text: main,
-      segments: wholeLineSegments(line.text, main),
+      main: { text: main, segments: wholeLineSegments(source, main) },
       ...(background
-        ? { backgroundText: background, backgroundSegments: wholeLineSegments(line.backgroundText ?? "", background) }
+        ? { bg: { text: background, segments: wholeLineSegments(sourceBackground ?? "", background) } }
         : {}),
       origin: "import",
-      sourceFingerprint: languageSourceFingerprint(line.text, line.backgroundText),
+      sourceFingerprint: languageSourceFingerprint(splitChar, source, sourceBackground),
     };
-    const aligned = alignTrackToLine(line, track);
-    const lineUpdates = main || background ? aligned : { ...aligned, transliteration: undefined };
+    const lineUpdates =
+      main || background
+        ? alignTrackToLine(line, track, splitChar)
+        : withLanguages(line, { transliteration: undefined });
     updates.push({ id: lineId, updates: lineUpdates });
-    const next = reconcileLine({ ...line, ...lineUpdates });
+    const next = { ...line, ...lineUpdates };
+    const written = lineTransliteration(next);
     return {
       lineId,
-      alignment: next.transliteration?.alignmentStatus ?? null,
-      syllables: mappedSyllables(next.words),
+      alignment: written?.main.alignmentStatus ?? null,
+      syllables: mappedSyllables(roleWords(next, "main"), trackPieces(next, "main")),
       ...(background
         ? {
-            backgroundAlignment: next.transliteration?.backgroundAlignmentStatus ?? null,
-            backgroundSyllables: mappedSyllables(next.backgroundWords),
+            backgroundAlignment: written?.bg?.alignmentStatus ?? null,
+            backgroundSyllables: mappedSyllables(roleWords(next, "bg"), trackPieces(next, "bg")),
           }
         : {}),
     };
@@ -91,20 +103,25 @@ function setTransliterations(args: ToolArgs): unknown {
 function setTranslations(args: ToolArgs): unknown {
   const { input, byId } = prepare(args);
   const language = requiredString(args, "language").trim();
-  const updates: LineUpdate[] = input.map(({ lineId, text, backgroundText }) => {
+  const splitChar = getSplitCharacter();
+  const updates: LineUpdate[] = input.map(({ lineId, text, backgroundText: backgroundTranslation }) => {
     const line = lineFor(byId, lineId);
-    const { [language]: existing, ...others } = line.translations ?? {};
+    const { [language]: existing, ...others } = lineTranslations(line) ?? {};
     const main = text.trim();
-    const background = (backgroundText ?? existing?.backgroundText ?? "").trim();
-    if (!main && !background) return { id: lineId, updates: { translations: others } };
-    const track: TranslationTrack = {
+    const background = (backgroundTranslation ?? existing?.bg?.text ?? "").trim();
+    if (!main && !background) return { id: lineId, updates: withLanguages(line, { translations: others }) };
+    const track: LineLanguage = {
       language,
-      text: main,
-      ...(background ? { backgroundText: background } : {}),
+      main: { text: main },
+      ...(background ? { bg: { text: background } } : {}),
       origin: "import",
-      sourceFingerprint: languageSourceFingerprint(line.text, line.backgroundText),
+      sourceFingerprint: languageSourceFingerprint(
+        splitChar,
+        lineText(line, splitChar),
+        backgroundText(line, splitChar),
+      ),
     };
-    return { id: lineId, updates: { translations: { ...others, [language]: track } } };
+    return { id: lineId, updates: withLanguages(line, { translations: { ...others, [language]: track } }) };
   });
   commit(updates);
   return { saved: updates.length, language };

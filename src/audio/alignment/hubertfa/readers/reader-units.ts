@@ -10,7 +10,7 @@ import type { WordReading } from "@/audio/alignment/hubertfa/readers/spelling";
 import { readTurkish } from "@/audio/alignment/hubertfa/readers/turkish";
 import { isHangulBlock } from "@/domain/alignment/cjk";
 import type { LatinReader } from "@/domain/alignment/language";
-import { detectNonLatinLanguage, hasLatinLetter } from "@/domain/language/script-detection";
+import { detectNonLatinLanguage, hasLatinLetter } from "insync/language-script-detection";
 
 // Which reader reads each word. The project language picks the reader for
 // Latin-script words; Hangul and Arabic script always go to their own readers,

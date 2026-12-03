@@ -1,10 +1,9 @@
 import type { AlignmentCounts } from "@/domain/alignment/build-tag";
 import { type AlignedTimings, timingFingerprint } from "@/domain/alignment/fingerprint";
 import { coversSpan, mergeRanges, type PlayedRange } from "@/domain/alignment/played-ranges";
-import { effectiveBounds } from "@/domain/line/bounds";
-import type { LyricLine } from "@/domain/line/model";
-import { isLineTimed } from "@/domain/line/sync-progress";
-import { isExportedLine } from "@/utils/ttml-line-keys";
+import type { LyricLine } from "insync/line";
+import { exportedBounds, isExportedLine } from "insync/line-export";
+import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
 
@@ -46,7 +45,7 @@ function alignmentReview(lines: readonly LyricLine[], alignedTimings: AlignedTim
   let untouchedCount = 0;
   let firstUntouchedLineId: string | null = null;
   for (const line of lines) {
-    if (!isLineTimed(line)) continue;
+    if (!isExportedLine(line, getSplitCharacter())) continue;
     timedCount++;
     if (!isUntouched(line, alignedTimings)) continue;
     untouchedCount++;
@@ -65,7 +64,8 @@ function alignmentBreakdown(
   const states: string[] = [];
   const playedRuns = mergeRanges(played);
   for (const line of lines) {
-    if (!isExportedLine(line)) continue;
+    const bounds = exportedBounds(line, getSplitCharacter());
+    if (!bounds) continue;
     if (alignedTimings[line.id] === undefined) {
       counts.handSynced++;
       states.push("h");
@@ -75,8 +75,7 @@ function alignmentBreakdown(
     } else {
       counts.untouched++;
       untouchedIds.add(line.id);
-      const bounds = effectiveBounds(line);
-      const wasPlayed = bounds !== null && coversSpan(playedRuns, bounds.begin, bounds.end);
+      const wasPlayed = coversSpan(playedRuns, bounds.begin, bounds.end);
       if (wasPlayed) counts.played++;
       states.push(wasPlayed ? "p" : "u");
     }
