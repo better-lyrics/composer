@@ -1,6 +1,6 @@
-import type { ProjectMetadata } from "insync/metadata";
-import { metadataForNewSource, sourceSwapPatch, undoSourceSwap } from "@/domain/project/source-metadata";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
 import { describe, expect, it } from "vitest";
+import { metadataForNewSource, sourceSwapPatch, undoSourceSwap } from "@/domain/project/source-metadata";
 
 // -- Fixtures -----------------------------------------------------------------
 

@@ -1,8 +1,8 @@
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { mainTrack } from "@braccato/insync/line-track";
 import { Toaster } from "sonner";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { backgroundText, lineText } from "insync/line-text";
-import { mainTrack } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { createLine } from "@/test/factories";
@@ -11,8 +11,8 @@ import { WANDERLUST_QRC } from "@/test/qrc-fixtures";
 import { render } from "@/test/render";
 import { ChoiceModalHost } from "@/ui/choice-modal";
 import { ConfirmModalHost } from "@/ui/confirm-modal";
-import { EditPanel } from "@/views/edit";
 import { getSplitCharacter } from "@/utils/split-character";
+import { EditPanel } from "@/views/edit";
 
 // -- Fixtures -----------------------------------------------------------------
 

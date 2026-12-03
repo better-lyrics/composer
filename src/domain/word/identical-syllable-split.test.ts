@@ -1,9 +1,9 @@
+import { backgroundText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { applySyllableSplitToLines } from "@braccato/insync/word-identical-syllable-split";
 import { describe, expect, it } from "vitest";
-import { backgroundText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { applySyllableSplitToLines } from "insync/word-identical-syllable-split";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("applySyllableSplitToLines", () => {
   it("splits the source word", () => {

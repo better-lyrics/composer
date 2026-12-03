@@ -1,11 +1,11 @@
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import { lineText } from "insync/line-text";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
-import { generateProjectTtml } from "insync/ttml/write";
 import { applyEditedTtml } from "@/views/export/apply-edited-ttml";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

@@ -1,22 +1,22 @@
+import type { LineTrack, LyricLine } from "@braccato/insync/line";
+import { shiftWords } from "@braccato/insync/line-shift";
+import { backgroundTrack, isSpanTimed, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { withBackgroundTrack, withMainTrack, withTrackSpan, withTrackWords } from "@braccato/insync/line-track-writes";
 import { decodePrimingCrop } from "@/audio/decoded-source-audio";
 import type { PrimingCrop } from "@/audio/lame-priming";
-import type { LineTrack, LyricLine } from "insync/line";
-import { shiftWords } from "insync/line-shift";
-import { backgroundTrack, isSpanTimed, mainTrack, timedSyllables } from "insync/line-track";
-import { withBackgroundTrack, withMainTrack, withTrackSpan, withTrackWords } from "insync/line-track-writes";
 import { type SnapPoint, shiftedSnapPoints } from "@/domain/snap-point/model";
+import type { SavedProjectStems } from "@/domain/stems/saved-stems";
 import type { BeatGrid } from "@/domain/tempo/beat-grid";
 import { shiftedGrid } from "@/domain/tempo/grid-edits";
 import { readBeatGrid } from "@/domain/tempo/read-beat-grid";
 import {
-  type SeparatedStemRepair,
   hasStemsToRepair,
   hasUncheckedSeparatedStems,
   loadProjectStems,
   repairOldProjectStems,
+  type SeparatedStemRepair,
 } from "@/lib/project-stems";
-import type { SavedProjectStems } from "@/domain/stems/saved-stems";
-import { type SavedProject, linesFromSaved, savedLines } from "@/lib/saved-project";
+import { linesFromSaved, type SavedProject, savedLines } from "@/lib/saved-project";
 
 // -- Constants ----------------------------------------------------------------
 
@@ -146,6 +146,6 @@ export {
   primingMigrationShift,
   repairProjectStems,
   shiftAllTimings,
-  shiftSavedTimings,
   shiftedSongTimings,
+  shiftSavedTimings,
 };

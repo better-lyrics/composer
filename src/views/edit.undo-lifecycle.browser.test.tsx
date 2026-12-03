@@ -1,10 +1,10 @@
+import { lineText } from "@braccato/insync/line-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import { lineText } from "insync/line-text";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
 import { render } from "@/test/render";
-import { EditPanel } from "@/views/edit";
 import { getSplitCharacter } from "@/utils/split-character";
+import { EditPanel } from "@/views/edit";
 
 // -- Helpers ------------------------------------------------------------------
 

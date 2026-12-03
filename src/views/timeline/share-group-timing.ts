@@ -1,11 +1,11 @@
-import { shareGroupTiming } from "insync/commands/group-edits";
-import { NOTHING_SHARED } from "insync/group-plans";
-import type { SharingOutcome } from "insync/group-shared-placement";
-import { sharedInstancesInLineOrder } from "insync/group-shared-timing";
+import { shareGroupTiming } from "@braccato/insync/commands/group-edits";
+import { NOTHING_SHARED } from "@braccato/insync/group-plans";
+import type { SharingOutcome } from "@braccato/insync/group-shared-placement";
+import { sharedInstancesInLineOrder } from "@braccato/insync/group-shared-timing";
+import { pluralize } from "@braccato/insync/pluralize";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { replacedOwnTimingNote, showGroupActionToast, showKeptOwnTimingToast } from "@/utils/group-toast";
-import { pluralize } from "insync/pluralize";
 
 // -- Functions ----------------------------------------------------------------
 

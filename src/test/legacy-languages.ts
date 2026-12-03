@@ -1,5 +1,5 @@
-import type { LanguagePieces, LineLanguage, LineLanguages } from "insync/language";
-import { keyedPieces } from "insync/language-pieces";
+import type { LanguagePieces, LineLanguage, LineLanguages } from "@braccato/insync/language";
+import { keyedPieces } from "@braccato/insync/language-pieces";
 import {
   languagesFromV3,
   lineLanguageFromV3,
@@ -11,13 +11,13 @@ import {
   v3PiecesOf,
   v3WordPieces,
   withoutV3Piece,
-} from "insync/language-v3-languages";
-import { fieldsOfLine, type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { roleWords } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
-import { isStructurallyEqual } from "insync/structural-equal";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+} from "@braccato/insync/language-v3-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
+import type { WordTiming } from "@braccato/insync/word-timing";
 
 // -- Types --------------------------------------------------------------------
 

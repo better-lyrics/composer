@@ -1,14 +1,14 @@
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { computeSyllableGroups } from "@braccato/insync/word-syllable-groups";
 import { beforeEach, describe, expect, it } from "vitest";
 import { renderHook } from "vitest-browser-react";
-import { lineFromFields } from "insync/line-from-fields";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import { computeSyllableGroups } from "insync/word-syllable-groups";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
+import { getSplitCharacter } from "@/utils/split-character";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useTimelineDnd } from "@/views/timeline/use-timeline-dnd";
 import { makeAltDuplicateEvent } from "@/views/timeline/use-timeline-dnd.test-helpers";
-import { getSplitCharacter } from "@/utils/split-character";
 
 describe("useTimelineDnd · alt-drag duplicate", () => {
   beforeEach(() => {

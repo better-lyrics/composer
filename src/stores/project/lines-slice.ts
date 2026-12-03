@@ -1,9 +1,9 @@
-import { docFromFlatLines } from "insync/group-doc-from-flat-lines";
+import { docFromFlatLines } from "@braccato/insync/group-doc-from-flat-lines";
+import type { StateCreator } from "zustand";
 import { writingLyrics } from "@/stores/project/lyric-change-listeners";
 import { markTransientLines } from "@/stores/project/transient-lines";
 import type { LineActions, LinesState, ProjectStore } from "@/stores/project/types";
 import { emptyBody, withBody } from "@/stores/project/with-body";
-import type { StateCreator } from "zustand";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Initial State ------------------------------------------------------------

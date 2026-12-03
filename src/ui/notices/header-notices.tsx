@@ -1,3 +1,6 @@
+import { pluralize } from "@braccato/insync/pluralize";
+import { IconBulbOff, IconCheck, IconChevronDown } from "@tabler/icons-react";
+import { useState } from "react";
 import { useEscapeLayer } from "@/hooks/useEscapeLayer";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
@@ -9,9 +12,6 @@ import { useFitsWidth } from "@/ui/notices/use-fits-width";
 import { useNoticeUndo } from "@/ui/notices/use-notice-undo";
 import { Popover } from "@/ui/popover";
 import { cn } from "@/utils/cn";
-import { pluralize } from "insync/pluralize";
-import { IconBulbOff, IconCheck, IconChevronDown } from "@tabler/icons-react";
-import { useState } from "react";
 
 // -- Types --------------------------------------------------------------------
 

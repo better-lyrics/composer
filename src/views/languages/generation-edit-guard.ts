@@ -1,6 +1,6 @@
-import { ALIGN_TRANSLITERATION } from "insync/commands/languages";
-import { lineTranslations } from "insync/language-line-languages";
-import type { LyricLine } from "insync/line";
+import { ALIGN_TRANSLITERATION } from "@braccato/insync/commands/languages";
+import { lineTranslations } from "@braccato/insync/language-line-languages";
+import type { LyricLine } from "@braccato/insync/line";
 import { useProjectStore } from "@/stores/project";
 import { sameTransliteration } from "@/views/languages/same-transliteration";
 
@@ -43,5 +43,5 @@ function watchGenerationEdits(
   return { edits, stop };
 }
 
-export { watchGenerationEdits };
 export type { GenerationEdits };
+export { watchGenerationEdits };

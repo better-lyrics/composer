@@ -1,14 +1,14 @@
+import type { Agent } from "@braccato/insync/agent";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { parseTtml } from "@braccato/insync/ttml/read";
+import { generateProjectTtml, generateTTML } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import type { Agent } from "insync/agent";
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import type { ProjectMetadata } from "insync/metadata";
 import { legacyLine } from "@/test/legacy-languages";
-import { parseTtml } from "insync/ttml/read";
-import { generateProjectTtml, generateTTML } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const metadata: ProjectMetadata = { title: "One Step Closer", artists: [], album: "", duration: 60 };
 const agents: Agent[] = [{ id: "v1", type: "person", name: "Frankie" }];

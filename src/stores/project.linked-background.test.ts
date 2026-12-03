@@ -1,24 +1,23 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { editBackgroundText } from "insync/commands/edit-text";
-import { addGroup } from "insync/commands/group-edits";
-import { pasteLines } from "insync/commands/instance-rows";
-import { mergeSyllableGroup } from "insync/commands/word-edits";
-import { splitWord } from "insync/commands/word-structure";
-import type { LinkGroup } from "insync/group";
-import { withBackground, withSeededBackground } from "insync/line-background";
-import { bgBounds } from "insync/line-bounds";
-import { manualBackgroundWordEdit } from "insync/line-lane-word-edits";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText } from "insync/line-text";
-
+import { editBackgroundText } from "@braccato/insync/commands/edit-text";
+import { addGroup } from "@braccato/insync/commands/group-edits";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { mergeSyllableGroup } from "@braccato/insync/commands/word-edits";
+import { splitWord } from "@braccato/insync/commands/word-structure";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { withBackground, withSeededBackground } from "@braccato/insync/line-background";
+import { bgBounds } from "@braccato/insync/line-bounds";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { manualBackgroundWordEdit } from "@braccato/insync/line-lane-word-edits";
+import { backgroundText } from "@braccato/insync/line-text";
 /**
  * @vitest-environment node
  */
-import { backgroundTrack, roleWords, timedSyllables } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
+import { backgroundTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 beforeEach(() => {
   useProjectStore.getState().reset();

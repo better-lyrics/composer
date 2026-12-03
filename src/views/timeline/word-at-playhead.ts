@@ -1,12 +1,12 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { sameAddress } from "insync/selection-identity";
-import type { SyllableAddress } from "insync/selection-model";
-import { type ResolvedAddress, resolvedAt } from "insync/selection-resolve";
-import type { BoundaryEdge } from "insync/word-boundary";
-import type { WordTiming } from "insync/word-timing";
-import { type GroupFocus, isInFocus } from "@/views/timeline/group-focus";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { sameAddress } from "@braccato/insync/selection-identity";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { type ResolvedAddress, resolvedAt } from "@braccato/insync/selection-resolve";
+import type { BoundaryEdge } from "@braccato/insync/word-boundary";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
+import { type GroupFocus, isInFocus } from "@/views/timeline/group-focus";
 
 // -- Functions -----------------------------------------------------------------
 

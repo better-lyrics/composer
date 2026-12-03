@@ -1,11 +1,11 @@
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import type { LyricLine } from "insync/line";
-import { roleWords } from "insync/line-track";
-import { newWordId } from "insync/word-id";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import type { LyricLine } from "@braccato/insync/line";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
 import { createLanguageAutoRefresh } from "@/lib/language-auto-refresh";
 import { useProjectStore } from "@/stores/project";
 import { legacyLine, legacyWords } from "@/test/legacy-languages";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers -----------------------------------------------------------------
 

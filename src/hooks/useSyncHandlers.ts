@@ -1,7 +1,5 @@
-import { useCallback, useMemo, useRef } from "react";
-import { toast } from "sonner";
-import { placeInstance } from "insync/commands/instance-edits";
-import { isRefused } from "insync/commands/outcome";
+import { placeInstance } from "@braccato/insync/commands/instance-edits";
+import { isRefused } from "@braccato/insync/commands/outcome";
 import {
   resetSync,
   retimeSyncWord,
@@ -9,23 +7,27 @@ import {
   splitSyncWord,
   syncClosingTap,
   syncGesture,
-} from "insync/commands/sync";
-import { effectiveBounds } from "insync/line-bounds";
-import type { PositionalPieces } from "insync/language-pieces";
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { hasAnyTiming } from "insync/line-predicates";
-import { isSyncableLine } from "insync/line-sync-progress";
-import { lineText } from "insync/line-text";
-import { mainTrack, timedSyllables, type WordTrack } from "insync/line-track";
-import { SYNC_START, syncAddressAt } from "insync/sync-address";
-import { anchorGesture, placingEntries } from "insync/sync-anchor-gesture";
-import type { GestureCommit, SyncGesture } from "insync/sync-commit-gesture";
-import { isCursorPastEnd, nextSyncableLineIndex, previousSlot } from "insync/sync-cursor";
-import { isSyncComplete } from "insync/sync-slot-close";
-import { type PlacementSkip, placementSkipTarget } from "insync/sync-placement-skip";
-import type { BoundaryEdge } from "insync/word-boundary";
-import type { WordTiming } from "insync/word-timing";
+} from "@braccato/insync/commands/sync";
+import type { PositionalPieces } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { hasAnyTiming } from "@braccato/insync/line-predicates";
+import { isSyncableLine } from "@braccato/insync/line-sync-progress";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables, type WordTrack } from "@braccato/insync/line-track";
+import { splitIntoWords } from "@braccato/insync/lyric-words";
+import { SYNC_START, syncAddressAt } from "@braccato/insync/sync-address";
+import { anchorGesture, placingEntries } from "@braccato/insync/sync-anchor-gesture";
+import type { GestureCommit, SyncGesture } from "@braccato/insync/sync-commit-gesture";
+import { isCursorPastEnd, nextSyncableLineIndex, previousSlot } from "@braccato/insync/sync-cursor";
+import { type PlacementSkip, placementSkipTarget } from "@braccato/insync/sync-placement-skip";
+import { isSyncComplete } from "@braccato/insync/sync-slot-close";
+import type { RetimeChange } from "@braccato/insync/timing-word-ops";
+import type { BoundaryEdge } from "@braccato/insync/word-boundary";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { useCallback, useMemo, useRef } from "react";
+import { toast } from "sonner";
 import { keptSyncReRecording, syncReRecordingAt, useSyncCursor } from "@/hooks/useSyncCursor";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { requestPlayback } from "@/lib/sync-count-in";
@@ -33,10 +35,8 @@ import { livePlaybackTime, useAudioStore } from "@/stores/audio";
 import { useConfirm } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { type SyncState, formatTimeMs } from "@/utils/sync-helpers";
-import { splitIntoWords } from "insync/lyric-words";
-import type { RetimeChange } from "insync/timing-word-ops";
 import { getSplitCharacter } from "@/utils/split-character";
+import { formatTimeMs, type SyncState } from "@/utils/sync-helpers";
 
 // -- Types --------------------------------------------------------------------
 

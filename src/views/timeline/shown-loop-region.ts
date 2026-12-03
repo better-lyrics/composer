@@ -1,5 +1,5 @@
-import type { Bounds } from "insync/word-bounds";
-import type { LoopRegion } from "insync/selection-loop-region";
+import type { LoopRegion } from "@braccato/insync/selection-loop-region";
+import type { Bounds } from "@braccato/insync/word-bounds";
 import type { LoopRegionDrag } from "@/views/timeline/timeline-store";
 
 // -- Functions -----------------------------------------------------------------

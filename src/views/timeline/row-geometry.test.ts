@@ -1,8 +1,8 @@
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { withSeededBackground } from "insync/line-background";
 import { createLine, createWord } from "@/test/factories";
 import { BG_DROP_ZONE_HEIGHT, bgTrackHeight, emptyBgRowHeight, lineRowHeight } from "@/views/timeline/row-geometry";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const withBg = () => createLine({ backgroundWords: [createWord({ text: "ooh", begin: 0, end: 1 })] });
 

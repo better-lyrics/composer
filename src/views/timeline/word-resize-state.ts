@@ -1,5 +1,5 @@
-import type { Bounds } from "insync/word-bounds";
-import type { WordTiming } from "insync/word-timing";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import type { WordTiming } from "@braccato/insync/word-timing";
 
 // -- Types --------------------------------------------------------------------
 

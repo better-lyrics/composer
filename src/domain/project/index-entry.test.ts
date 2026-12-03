@@ -1,8 +1,8 @@
-import { savedLines } from "@/lib/saved-project";
-import type { LyricLine } from "insync/line";
-import { type IndexEntryInput, buildIndexEntry, storedLyricLines } from "@/domain/project/index-entry";
-import { createLine } from "@/test/factories";
+import type { LyricLine } from "@braccato/insync/line";
 import { describe, expect, it } from "vitest";
+import { buildIndexEntry, type IndexEntryInput, storedLyricLines } from "@/domain/project/index-entry";
+import { savedLines } from "@/lib/saved-project";
+import { createLine } from "@/test/factories";
 
 // The project index reads saved records, so lines built in memory are written the way a save writes them.
 function storedRecord(line: unknown): unknown {

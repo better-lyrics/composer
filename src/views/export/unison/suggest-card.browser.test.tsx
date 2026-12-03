@@ -1,18 +1,18 @@
-import type { UnisonLyric } from "@/lib/unison/api-types";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
+import { Toaster } from "sonner";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { outgoingTtml } from "@/lib/outgoing-ttml";
+import type { UnisonLyric } from "@/lib/unison/api-types";
 import { UNISON_BASE_URL } from "@/lib/unison/client";
 import type { RevisionPreview, RevisionStatus, RevisionSummary } from "@/lib/unison/revision-types";
 import { type StoredUnisonSession, UNISON_SESSION_STORAGE_KEY } from "@/lib/unison/session";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { getSplitCharacter } from "@/utils/split-character";
 import { createLine } from "@/test/factories";
 import { render } from "@/test/render";
-import { generateProjectTtml } from "insync/ttml/write";
+import { getSplitCharacter } from "@/utils/split-character";
 import { ExportPanel } from "@/views/export";
-import { Toaster } from "sonner";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 // -- Constants ----------------------------------------------------------------
 

@@ -1,8 +1,8 @@
-import { hasLatinLetter, isLetter } from "insync/language-script-detection";
+import { hasLatinLetter, isLetter } from "@braccato/insync/language-script-detection";
 import { isShortcutDisabled } from "@/lib/disabled-shortcuts";
 import { bindingsEqual } from "@/stores/shortcut-binding-compare";
 import { getEffectiveBinding } from "@/stores/shortcut-bindings";
-import { type ShortcutBinding, type ShortcutScope, getShortcutsByScope } from "@/stores/shortcut-registry";
+import { getShortcutsByScope, type ShortcutBinding, type ShortcutScope } from "@/stores/shortcut-registry";
 import { isMac } from "@/utils/platform";
 import { US_PUNCTUATION_BY_CODE } from "@/utils/us-punctuation";
 

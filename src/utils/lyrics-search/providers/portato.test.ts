@@ -1,5 +1,5 @@
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import type { LyricsSearchResult } from "@/domain/lyrics-search/result";
 import { detectQrcSyncType } from "@/domain/lyrics-search/sync-type";
 import { WANDERLUST_QRC } from "@/test/qrc-fixtures";

@@ -1,10 +1,10 @@
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import type { ProjectMetadata } from "insync/metadata";
 import { parseLyricsFile } from "@/utils/lyrics-parsers";
-import { generateTTML } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("parseLyricsFile - TTML with undeclared namespaces (AMLL)", () => {
   it("parses an AMLL export that uses <amll:meta> without declaring xmlns:amll", () => {

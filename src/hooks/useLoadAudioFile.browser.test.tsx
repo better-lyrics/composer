@@ -1,14 +1,17 @@
-import { mainBounds } from "insync/line-bounds";
-import { savedLines } from "@/lib/saved-project";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { Toaster } from "sonner";
+import { describe, expect, it } from "vitest";
+import { type RenderResult, renderHook } from "vitest-browser-react";
 import { useLoadAudioFile } from "@/hooks/useLoadAudioFile";
 import { usePersistence } from "@/hooks/usePersistence";
 import { ensureOpenProjectId, openProjectIdSnapshot } from "@/lib/open-project-session";
-import { DB_NAME, DB_VERSION } from "@/lib/persistence-idb";
 import { saveOpenProjectNow } from "@/lib/persistence-debounce";
+import { DB_NAME, DB_VERSION } from "@/lib/persistence-idb";
 import { getPersistenceSettled } from "@/lib/persistence-settled";
 import { loadProjectAudio } from "@/lib/project-audio";
 import { loadProjectForRestore } from "@/lib/project-restore";
 import { loadProjectRecord } from "@/lib/project-storage";
+import { savedLines } from "@/lib/saved-project";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createAudioFile, createMp3File, createUnplayableAudioFile } from "@/test/audio-fixtures";
@@ -17,9 +20,6 @@ import { createLine } from "@/test/factories";
 import { deleteDatabase, openAndCloseAtVersion } from "@/test/idb";
 import { linesOfRecord, seedStoredProject, songTitled } from "@/test/projects";
 import { render } from "@/test/render";
-import { Toaster } from "sonner";
-import { describe, expect, it } from "vitest";
-import { type RenderResult, renderHook } from "vitest-browser-react";
 
 // -- Types --------------------------------------------------------------------
 

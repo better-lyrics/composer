@@ -1,11 +1,11 @@
-import type { LinkGroup } from "insync/group";
+import type { LinkGroup } from "@braccato/insync/group";
+import { Toaster } from "sonner";
+import { describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWord } from "@/test/factories";
 import { render } from "@/test/render";
 import { TimelineContextMenu } from "@/views/timeline/timeline-context-menu";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { Toaster } from "sonner";
-import { describe, expect, it } from "vitest";
 
 // -- Fixtures -----------------------------------------------------------------
 

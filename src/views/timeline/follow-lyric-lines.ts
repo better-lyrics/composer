@@ -1,14 +1,14 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import type { WordTrack } from "insync/line-track";
-import type { SyllableAddress } from "insync/selection-model";
-import { resolveLineIndex } from "insync/selection-resolve";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import type { WordTrack } from "@braccato/insync/line-track";
+import { memoByIdentity } from "@braccato/insync/memo-by-identity";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { resolveLineIndex } from "@braccato/insync/selection-resolve";
 import { isInQueueOrder, queueOrder } from "@/domain/step-timing/step-queue";
 import { onLyricsChanged } from "@/stores/project/lyric-change-listeners";
-import { memoByIdentity } from "insync/memo-by-identity";
+import { getSplitCharacter } from "@/utils/split-character";
 import { selectionPatch } from "@/views/timeline/step-timing/step-selection";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
 

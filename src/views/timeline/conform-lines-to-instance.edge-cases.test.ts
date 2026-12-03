@@ -1,17 +1,17 @@
-import { describe, expect, it } from "vitest";
-import type { LineTemplate } from "insync/group-template";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
+import type { LineTemplate } from "@braccato/insync/group-template";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
 /**
  * @vitest-environment node
  */
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { newWordId } from "insync/word-id";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
+import { describe, expect, it } from "vitest";
 import { withFields } from "@/test/field-updates";
 import { conformLinesToInstance } from "@/views/timeline/conform-lines-to-instance";
 import { fillEmptyLinesWithInstance } from "@/views/timeline/fill-empty-lines-with-instance";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Fixtures -----------------------------------------------------------------
 

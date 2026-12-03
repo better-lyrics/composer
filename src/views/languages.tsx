@@ -1,6 +1,10 @@
-import { applyGeneratedLanguages, removeTranslation } from "insync/commands/languages";
-import { lineTranslations, lineTransliteration } from "insync/language-line-languages";
-import { pastedRows } from "insync/language-paste-import";
+import { applyGeneratedLanguages, removeTranslation } from "@braccato/insync/commands/languages";
+import { lineTranslations, lineTransliteration } from "@braccato/insync/language-line-languages";
+import { pastedRows } from "@braccato/insync/language-paste-import";
+import { pluralize, pluralWord } from "@braccato/insync/pluralize";
+import { IconChevronDown } from "@tabler/icons-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useProjectStore } from "@/stores/project";
 import { Button } from "@/ui/button";
@@ -17,10 +21,6 @@ import { RegenerateLanguageControl } from "@/views/languages/regenerate-language
 import { requestLanguageGeneration } from "@/views/languages/request-language-generation";
 import { LanguageStatusSummaries } from "@/views/languages/status-summaries";
 import { useLanguageTargets } from "@/views/languages/use-language-targets";
-import { pluralWord, pluralize } from "insync/pluralize";
-import { IconChevronDown } from "@tabler/icons-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 
 // -- Interfaces ---------------------------------------------------------------
 

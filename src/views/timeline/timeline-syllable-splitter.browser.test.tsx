@@ -1,19 +1,19 @@
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import { getLanguageReviewTracks } from "@braccato/insync/language-review";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { computeSyllableGroups } from "@braccato/insync/word-syllable-groups";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { getLanguageReviewTracks } from "insync/language-review";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { computeSyllableGroups } from "insync/word-syllable-groups";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createLine, createWord, createWords } from "@/test/factories";
 import { legacyLine, legacyWords } from "@/test/legacy-languages";
 import { render } from "@/test/render";
 import { storedWordAddress } from "@/test/word-address";
+import { getSplitCharacter } from "@/utils/split-character";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { TimelineSyllableSplitter } from "@/views/timeline/timeline-syllable-splitter";
-import { getSplitCharacter } from "@/utils/split-character";
 
 describe("TimelineSyllableSplitter", () => {
   beforeEach(() => useAudioStore.getState().reset());

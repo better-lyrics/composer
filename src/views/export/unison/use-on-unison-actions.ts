@@ -1,14 +1,14 @@
+import { pluralize } from "@braccato/insync/pluralize";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { quotedTitle } from "@/domain/project/display-title";
 import { invalidateLyricWrite } from "@/hooks/unison/query-keys";
 import type { UnisonLyric } from "@/lib/unison/api-types";
 import { deleteLyrics, withdrawPendingRevision } from "@/lib/unison/endpoints";
+import { unlinkProjectsFromLyric } from "@/lib/unison/project-link";
 import { useConfirm } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
-import { unlinkProjectsFromLyric } from "@/lib/unison/project-link";
-import { pluralize } from "insync/pluralize";
 import { showEditWithdrawnToast, showRemovedFromUnisonToast, showUnisonFailureToast } from "@/utils/unison-toast";
-import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 
 // -- Types ---------------------------------------------------------------------
 

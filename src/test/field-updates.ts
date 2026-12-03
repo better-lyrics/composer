@@ -1,12 +1,12 @@
-import { fieldsOfLine, type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LineUpdate, LyricLine } from "insync/line";
-import { hasAnyTiming } from "insync/line-predicates";
-import { mainTrack } from "insync/line-track";
-import { withMainTrack, withRoleWords, withTrackText } from "insync/line-track-writes";
-import { withUntimedIdsOf } from "insync/line-untimed-ids";
+import type { LineUpdate, LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { hasAnyTiming } from "@braccato/insync/line-predicates";
+import { mainTrack } from "@braccato/insync/line-track";
+import { withMainTrack, withRoleWords, withTrackText } from "@braccato/insync/line-track-writes";
+import { withUntimedIdsOf } from "@braccato/insync/line-untimed-ids";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
 import { useProjectStore } from "@/stores/project";
-import { isStructurallyEqual } from "insync/structural-equal";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Types --------------------------------------------------------------------
 

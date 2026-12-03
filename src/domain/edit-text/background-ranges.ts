@@ -1,4 +1,3 @@
-import { diffChars } from "diff";
 import {
   type BackgroundRange,
   keepsBackgroundToken,
@@ -6,8 +5,9 @@ import {
   type ShownEditText,
   shiftedRange,
   shownRow,
-} from "insync/edit-text-shown-row";
-import type { LyricLine } from "insync/line";
+} from "@braccato/insync/edit-text-shown-row";
+import type { LyricLine } from "@braccato/insync/line";
+import { diffChars } from "diff";
 
 // -- Types --------------------------------------------------------------------
 

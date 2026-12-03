@@ -1,18 +1,19 @@
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+
 /**
  * @vitest-environment node
  */
 
+import { splitSyncWord } from "@braccato/insync/commands/sync";
+import { realignSharedInstance } from "@braccato/insync/group-shared-placement";
+import type { LineLanguages } from "@braccato/insync/language";
+import { trackPieces } from "@braccato/insync/language-pieces";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import { splitSyncWord } from "insync/commands/sync";
-import { realignSharedInstance } from "insync/group-shared-placement";
-import type { LineLanguages } from "insync/language";
-import { trackPieces } from "insync/language-pieces";
-import { roleWords } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWord } from "@/test/factories";
-import { generateTTML } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function chorusLine(id: string, instanceIdx: number, begin: number): LyricLine {
   const sky = createWord({ text: "하늘", begin, end: begin + 1 });

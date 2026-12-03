@@ -1,9 +1,9 @@
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { parseTtml } from "@braccato/insync/ttml/read";
+import { generateTTML } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import { lineFromFields } from "insync/line-from-fields";
-import type { ProjectMetadata } from "insync/metadata";
-import { parseTtml } from "insync/ttml/read";
-import { generateTTML } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const metadata: ProjectMetadata = {
   title: "Song & Dance",

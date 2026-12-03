@@ -2,23 +2,23 @@
  * @vitest-environment node
  */
 
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { addGroupWithLines, removeGroup } from "@braccato/insync/commands/group-edits";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { refreshGeneratedLanguages } from "@braccato/insync/commands/languages";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { removeSinger, replaceLyrics } from "@braccato/insync/commands/lyrics-replace";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { addGroupWithLines, removeGroup } from "insync/commands/group-edits";
-import { pasteLines } from "insync/commands/instance-rows";
-import { refreshGeneratedLanguages } from "insync/commands/languages";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { removeSinger, replaceLyrics } from "insync/commands/lyrics-replace";
-import { lineFromFields } from "insync/line-from-fields";
-import { lineText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { detectedGrid } from "@/domain/tempo/beat-grid";
 import { withOffset } from "@/domain/tempo/grid-edits";
 import { useProjectStore } from "@/stores/project";
 import type { ProjectState } from "@/stores/project/types";
 import { createGroup, createLine } from "@/test/factories";
 import { fieldUpdates } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // Pins the contract that history entries round-trip exactly and are never
 // changed by later edits. Entries share the store's immutable objects, so a

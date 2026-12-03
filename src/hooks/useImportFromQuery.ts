@@ -1,16 +1,16 @@
+import type { ProjectMetadata } from "@braccato/insync/metadata";
 import { useEffect, useState } from "react";
-import type { ProjectMetadata } from "insync/metadata";
 import {
-  getLinkProjectSettled,
   getLinkedFilesSettled,
+  getLinkProjectSettled,
   getPersistenceSettled,
   markQueryImportSettled,
 } from "@/lib/persistence-settled";
 import { isProjectNonEmpty } from "@/lib/project-non-empty";
 import { useConfirmStore } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
+import { hasBootUnisonLyric, hasLinkedFileParams, readTrimmed, SONG_QUERY_PARAM_NAMES } from "@/utils/incoming-link";
 import { normalizeIsrc } from "@/utils/isrc";
-import { SONG_QUERY_PARAM_NAMES, hasBootUnisonLyric, hasLinkedFileParams, readTrimmed } from "@/utils/incoming-link";
 import { stripQueryParams } from "@/utils/url-params";
 import { readYouTubeParam } from "@/utils/youtube-link-params";
 

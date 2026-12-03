@@ -1,10 +1,10 @@
-import { sameAddress } from "insync/selection-identity";
-import type { SyllableAddress } from "insync/selection-model";
-import { wordAt } from "insync/selection-resolve";
+import { sameAddress } from "@braccato/insync/selection-identity";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { wordAt } from "@braccato/insync/selection-resolve";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { getSplitCharacter } from "@/utils/split-character";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 
 // -- Types --------------------------------------------------------------------
 

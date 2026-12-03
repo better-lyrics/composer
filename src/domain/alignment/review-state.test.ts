@@ -1,14 +1,14 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
 import { describe, expect, it } from "vitest";
 import { fingerprintChanged, readAlignedTimings, timingFingerprint } from "@/domain/alignment/fingerprint";
 import { alignmentBreakdown, alignmentReview } from "@/domain/alignment/review-state";
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { newWordId } from "insync/word-id";
 import { createLine } from "@/test/factories";
 import { withFields } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Fixtures -----------------------------------------------------------------
 

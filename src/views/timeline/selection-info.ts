@@ -1,11 +1,11 @@
-import type { LinkGroup } from "insync/group";
-import { instanceCount, instanceOrdinal } from "insync/instance-enumerate";
-import type { LyricLine } from "insync/line";
-import { isLineSynced } from "insync/line-predicates";
-import type { SyllableAddress } from "insync/selection-model";
-import { wordAt } from "insync/selection-resolve";
-import type { WordTiming } from "insync/word-timing";
-import { pluralize } from "insync/pluralize";
+import type { LinkGroup } from "@braccato/insync/group";
+import { instanceCount, instanceOrdinal } from "@braccato/insync/instance-enumerate";
+import type { LyricLine } from "@braccato/insync/line";
+import { isLineSynced } from "@braccato/insync/line-predicates";
+import { pluralize } from "@braccato/insync/pluralize";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { wordAt } from "@braccato/insync/selection-resolve";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------

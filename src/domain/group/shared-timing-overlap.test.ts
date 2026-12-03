@@ -1,19 +1,19 @@
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { timeRangeResolver } from "@braccato/insync/group-shared-timing";
+import type { LineUpdate, LyricLine } from "@braccato/insync/line";
+import { shiftLineTiming } from "@braccato/insync/line-shift";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { nudgeSelectedWords } from "@braccato/insync/selection-nudge";
+import { stretchSelections } from "@braccato/insync/selection-stretch";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { commitGesture } from "@braccato/insync/sync-commit-gesture";
+import { clampBoundaryTime } from "@braccato/insync/word-boundary";
+import { boundsOverlap } from "@braccato/insync/word-overlap";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { timeRangeResolver } from "insync/group-shared-timing";
-import type { LineUpdate, LyricLine } from "insync/line";
-import { shiftLineTiming } from "insync/line-shift";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { nudgeSelectedWords } from "insync/selection-nudge";
-import { stretchSelections } from "insync/selection-stretch";
-import { commitGesture } from "insync/sync-commit-gesture";
-import { clampBoundaryTime } from "insync/word-boundary";
-import { boundsOverlap } from "insync/word-overlap";
-import type { WordTiming } from "insync/word-timing";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWord, createWords } from "@/test/factories";
 import { fieldUpdates } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Fixtures -----------------------------------------------------------------
 

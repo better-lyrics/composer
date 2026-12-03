@@ -1,5 +1,5 @@
+import { pluralWord } from "@braccato/insync/pluralize";
 import { useSettingsStore } from "@/stores/settings";
-import { pluralWord } from "insync/pluralize";
 
 // -- Components ---------------------------------------------------------------
 

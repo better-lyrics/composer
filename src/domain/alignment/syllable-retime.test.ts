@@ -1,8 +1,9 @@
 // @vitest-environment node
-import { newSyllableGroups, retimeInnerBoundaries } from "@/domain/alignment/syllable-retime";
-import { wordFromSpaced } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
+
+import { wordFromSpaced } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
+import { newSyllableGroups, retimeInnerBoundaries } from "@/domain/alignment/syllable-retime";
 
 const word = (text: string, begin: number, end: number, joinsNext = false): WordTiming =>
   wordFromSpaced({ text, begin, end, joinsNext });

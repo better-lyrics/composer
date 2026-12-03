@@ -1,10 +1,10 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { trackRole } from "insync/line-track";
-import { type ResolvedAddress, resolvedAt } from "insync/selection-resolve";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import { type ResolvedAddress, resolvedAt } from "@braccato/insync/selection-resolve";
+import { getSplitCharacter } from "@/utils/split-character";
 import type { LoupeTarget } from "@/views/timeline/loupe/loupe-target";
 import { findBoundaryTarget } from "@/views/timeline/word-at-playhead";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers ------------------------------------------------------------------
 

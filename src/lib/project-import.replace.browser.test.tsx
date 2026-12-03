@@ -1,6 +1,7 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import { mainBounds } from "insync/line-bounds";
-import { lineText } from "insync/line-text";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { lineText } from "@braccato/insync/line-text";
+import { describe, expect, it } from "vitest";
 import { restoreOpenProject } from "@/lib/open-project";
 import { debouncedSave, flushPendingSave } from "@/lib/persistence-debounce";
 import type { ProjectFile } from "@/lib/project-file";
@@ -16,7 +17,6 @@ import { createMp3File } from "@/test/audio-fixtures";
 import { createLine } from "@/test/factories";
 import { savedTime } from "@/test/priming-projects";
 import { linesOfRecord, saveInputTitled, seedStoredProject, songTitled } from "@/test/projects";
-import { describe, expect, it } from "vitest";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers ------------------------------------------------------------------

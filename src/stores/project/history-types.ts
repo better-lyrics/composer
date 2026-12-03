@@ -1,10 +1,10 @@
-import type { Part } from "insync/part";
-import type { DocPassthrough } from "insync/passthrough";
-import type { Agent } from "insync/agent";
-import type { HistoryNote, LyricCommand } from "insync/commands/command";
-import type { Outcome } from "insync/commands/outcome";
-import type { LinkGroup, LyricDoc } from "insync/group";
-import type { LyricLine } from "insync/line";
+import type { Agent } from "@braccato/insync/agent";
+import type { HistoryNote, LyricCommand } from "@braccato/insync/commands/command";
+import type { Outcome } from "@braccato/insync/commands/outcome";
+import type { LinkGroup, LyricDoc } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import type { Part } from "@braccato/insync/part";
+import type { DocPassthrough } from "@braccato/insync/passthrough";
 import type { SnapPoint } from "@/domain/snap-point/model";
 import type { BeatGrid } from "@/domain/tempo/beat-grid";
 

@@ -1,21 +1,21 @@
-import type { Part } from "insync/part";
-import { type DocPassthrough, isEmptyDocPassthrough } from "insync/passthrough";
-import type { SavedLine } from "insync/saved-line";
+import type { Agent } from "@braccato/insync/agent";
+import type { LinkGroup } from "@braccato/insync/group";
+import { migrateLegacyTransliterationLine } from "@braccato/insync/language-migrate";
+import type { LyricLine } from "@braccato/insync/line";
+import { withSeededBackground, withSeededBackgroundWords } from "@braccato/insync/line-background";
+import { lineFromSaved, savedLine } from "@braccato/insync/line-saved-line";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import type { Part } from "@braccato/insync/part";
+import { type DocPassthrough, isEmptyDocPassthrough } from "@braccato/insync/passthrough";
+import type { MetadataKey } from "@braccato/insync/project-imported-metadata";
+import type { TimingGranularity } from "@braccato/insync/project-timing-granularity";
+import type { SavedLine } from "@braccato/insync/saved-line";
 import type { Stem } from "@/audio/separation/types";
-import type { Agent } from "insync/agent";
 import { readAlignedTimings, timingFingerprint, v3TimingFingerprint } from "@/domain/alignment/fingerprint";
-import type { LinkGroup } from "insync/group";
-import { migrateLegacyTransliterationLine } from "insync/language-migrate";
-import { withSeededBackground, withSeededBackgroundWords } from "insync/line-background";
-import type { LyricLine } from "insync/line";
-import { lineFromSaved, savedLine } from "insync/line-saved-line";
 import type { SavedAudioSource } from "@/domain/project/audio-source";
-import type { MetadataKey } from "insync/project-imported-metadata";
-import type { ProjectMetadata } from "insync/metadata";
 import type { SyllableSplitDefaults } from "@/domain/project/syllable-split-defaults";
-import type { StoredData } from "@/domain/storage/stored-data";
-import type { TimingGranularity } from "insync/project-timing-granularity";
 import type { SnapPoint } from "@/domain/snap-point/model";
+import type { StoredData } from "@/domain/storage/stored-data";
 import { linesFromSavedV3, type SavedLineV3 } from "@/lib/saved-project-v3";
 import type { GranularityMode } from "@/stores/project";
 import type { TtmlEditState } from "@/stores/project/types";
@@ -160,11 +160,11 @@ function upgradeSavedProject(project: StoredProject): SavedProject {
 
 export type { SavedAudioFile, SavedLine, SavedProject, SavedProjectV3, StoredProject };
 export {
-  NewerProjectError,
-  SAVED_PROJECT_VERSION,
   isFromNewerComposer,
   linesFromLink,
   linesFromSaved,
+  NewerProjectError,
+  SAVED_PROJECT_VERSION,
   savedKeptRoot,
   savedLines,
   savedLinesForLink,

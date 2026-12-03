@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 
 const TEST_FILE_SUFFIXES = [".test.ts", ".test.tsx", ".browser.test.tsx"];
 const SRC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const INSYNC_ROOT = resolve(SRC_ROOT, "../packages/insync/src");
 
 // -- Helpers ------------------------------------------------------------------
 
@@ -22,10 +21,8 @@ function relativeTo(root: string, file: string): string {
   return relative(root, file).split("\\").join("/");
 }
 
-// The app and the insync package, held to the same rules; package paths read `insync/<file>`.
 function* walkScannedSources(): Generator<{ file: string; rel: string }> {
   for (const file of walkSourceFiles(SRC_ROOT)) yield { file, rel: relativeTo(SRC_ROOT, file) };
-  for (const file of walkSourceFiles(INSYNC_ROOT)) yield { file, rel: `insync/${relativeTo(INSYNC_ROOT, file)}` };
 }
 
 function* walkStylesheets(root: string): Generator<string> {

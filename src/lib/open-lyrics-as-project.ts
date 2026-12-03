@@ -1,10 +1,10 @@
+import { skippedLinesMessage } from "@braccato/insync/parse-result";
+import { toast } from "sonner";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { createProject } from "@/lib/open-project";
 import { useProjectStore } from "@/stores/project";
 import { detectFileType } from "@/utils/lyrics-parsers/detect";
-import { skippedLinesMessage } from "insync/parse-result";
 import { readLyricsFile, replaceWithParsedLyrics } from "@/views/lyrics-import-modal/import-lyrics";
-import { toast } from "sonner";
 
 // -- Constants ----------------------------------------------------------------
 

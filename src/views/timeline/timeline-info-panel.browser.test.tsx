@@ -1,15 +1,15 @@
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { describe, expect, it } from "vitest";
-import { lineFromFields } from "insync/line-from-fields";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { createGroup, createLine, createWord, createWords } from "@/test/factories";
 import { render } from "@/test/render";
 import { storedWordAddress } from "@/test/word-address";
+import { getSplitCharacter } from "@/utils/split-character";
 import { TimelineInfoPanel } from "@/views/timeline/timeline-info-panel";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers ------------------------------------------------------------------
 

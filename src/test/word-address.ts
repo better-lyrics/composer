@@ -1,10 +1,10 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { trackRole, type WordTrack } from "insync/line-track";
-import type { SyllableAddress } from "insync/selection-model";
-import { addressOf } from "insync/selection-resolve";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole, type WordTrack } from "@braccato/insync/line-track";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { addressOf } from "@braccato/insync/selection-resolve";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { useProjectStore } from "@/stores/project";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Functions ----------------------------------------------------------------
 

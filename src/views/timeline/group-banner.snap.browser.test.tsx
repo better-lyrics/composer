@@ -1,5 +1,5 @@
+import { roleWords } from "@braccato/insync/line-track";
 import { describe, expect, it } from "vitest";
-import { roleWords } from "insync/line-track";
 import { createSnapPoint } from "@/domain/snap-point/model";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";

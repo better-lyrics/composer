@@ -1,3 +1,4 @@
+import { pluralize } from "@braccato/insync/pluralize";
 import { IconFileImport } from "@tabler/icons-react";
 import { isOwnLyric } from "@/domain/unison/ownership";
 import type { UnisonSearchResult } from "@/lib/unison/api-types";
@@ -7,7 +8,6 @@ import { ScoreLabel } from "@/ui/unison/score-label";
 import { unisonSyncLabel } from "@/ui/unison/sync-type-label";
 import { UnisonSongArt } from "@/ui/unison/unison-song-art";
 import { cn } from "@/utils/cn";
-import { pluralize } from "insync/pluralize";
 import { MINE_GRID, ROW_AT_REST, ROW_REVEAL, UNISON_ROW } from "@/views/unison/mine-row";
 
 // -- Types ---------------------------------------------------------------------

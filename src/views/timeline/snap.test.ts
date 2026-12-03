@@ -1,21 +1,22 @@
 /**
  * @vitest-environment node
  */
-import { withSeededBackground } from "insync/line-background";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
+
+import type { LyricLine } from "@braccato/insync/line";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { describe, expect, it } from "vitest";
 import { detectedGrid } from "@/domain/tempo/beat-grid";
 import { gridPoints } from "@/domain/tempo/grid-points";
-import { describe, expect, it } from "vitest";
 import {
-  type SnapAnchor,
   activeSnapAnchors,
   beatAnchors,
   collectSnapAnchors,
   findSnapShift,
+  type SnapAnchor,
   selfKey,
 } from "@/views/timeline/snap";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const ALL_SOURCES = {
   timelineSnap: true,

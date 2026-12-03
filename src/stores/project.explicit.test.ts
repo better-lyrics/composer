@@ -1,17 +1,17 @@
-import { lineFromFields } from "insync/line-from-fields";
-import type { LineTemplate } from "insync/group-template";
-import type { LinkGroup } from "insync/group";
-import type { LyricLine } from "insync/line";
-import { backgroundText } from "insync/line-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
+import { addInstance } from "@braccato/insync/commands/instance-edits";
+import { markWordsExplicit, toggleWordExplicit } from "@braccato/insync/commands/word-edits";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LineTemplate } from "@braccato/insync/group-template";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { beforeEach, describe, expect, it } from "vitest";
 /**
  * @vitest-environment node
  */
 import { useProjectStore } from "@/stores/project";
-import { beforeEach, describe, expect, it } from "vitest";
-import { markWordsExplicit, toggleWordExplicit } from "insync/commands/word-edits";
-import { addInstance } from "insync/commands/instance-edits";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 beforeEach(() => {
   useProjectStore.getState().reset();

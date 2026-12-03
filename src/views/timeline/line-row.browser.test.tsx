@@ -1,15 +1,15 @@
+import { backgroundText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { backgroundText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { HIT_TESTING_UTILITIES_CSS, installStyleSheet, POSITION_UTILITIES_CSS } from "@/test/browser-css";
 import { createGroup, createLine, createWord, createWords } from "@/test/factories";
 import { render } from "@/test/render";
+import { getSplitCharacter } from "@/utils/split-character";
 import { LineRow } from "@/views/timeline/line-row";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { getSplitCharacter } from "@/utils/split-character";
 
 describe("LineRow", () => {
   it("renders one word block per word on a synced line", async () => {

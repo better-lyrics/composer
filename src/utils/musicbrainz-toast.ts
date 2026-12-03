@@ -1,8 +1,8 @@
-import type { ProjectMetadata } from "insync/metadata";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { pluralize } from "@braccato/insync/pluralize";
+import { toast } from "sonner";
 import { openProjectIdSnapshot } from "@/lib/open-project-session";
 import { useProjectStore } from "@/stores/project";
-import { pluralize } from "insync/pluralize";
-import { toast } from "sonner";
 
 // -- Functions ----------------------------------------------------------------
 

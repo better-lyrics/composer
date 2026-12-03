@@ -1,14 +1,14 @@
+import { formatTime } from "@braccato/insync/format-time";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createAudioFile } from "@/test/audio-fixtures";
 import { createLine, createWord } from "@/test/factories";
 import { render } from "@/test/render";
-import { formatTime } from "insync/format-time";
 import { rulerLabelTimes, rulerStep } from "@/views/timeline/ruler-labels";
 import { TimelinePanel } from "@/views/timeline/timeline-panel";
 import { GUTTER_WIDTH, useTimelineStore } from "@/views/timeline/timeline-store";
 import { scrollView } from "@/views/timeline/view-scroll";
-import { beforeEach, describe, expect, it } from "vitest";
 
 // -- Constants -----------------------------------------------------------------
 

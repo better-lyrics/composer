@@ -1,13 +1,13 @@
-import { alternateMatchesMainText } from "insync/language-alternate-visibility";
-import type { Bounds } from "insync/word-bounds";
+import { alternateMatchesMainText } from "@braccato/insync/language-alternate-visibility";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import type { AmLyrics as AmLyricsElement } from "@uimaxbai/am-lyrics";
+import { useEffect, useRef, useState } from "react";
 import { useRendererAudioSync } from "@/hooks/use-renderer-audio-sync";
 import { wake } from "@/lib/frame-loop";
 import { useAudioStore } from "@/stores/audio";
-import { type TimedLineElement, markLinesOutsideFocus, useFocusFade } from "@/views/preview/focus-fade";
-import { LYRICS_ELEMENT_CLASS, type LyricsLayout, OUTSIDE_FOCUS_ATTRIBUTE } from "@/views/preview/lyrics-layout";
-import type { AmLyrics as AmLyricsElement } from "@uimaxbai/am-lyrics";
-import { useEffect, useRef, useState } from "react";
 import { getSplitCharacter } from "@/utils/split-character";
+import { markLinesOutsideFocus, type TimedLineElement, useFocusFade } from "@/views/preview/focus-fade";
+import { LYRICS_ELEMENT_CLASS, type LyricsLayout, OUTSIDE_FOCUS_ATTRIBUTE } from "@/views/preview/lyrics-layout";
 
 // -- Interfaces ---------------------------------------------------------------
 

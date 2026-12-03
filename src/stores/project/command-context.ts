@@ -1,8 +1,8 @@
-import type { CommandContext } from "insync/commands/command";
+import type { CommandContext } from "@braccato/insync/commands/command";
+import { songEndOrUnbounded } from "@braccato/insync/song-end";
 import { useAudioStore } from "@/stores/audio";
 import { useSettingsStore } from "@/stores/settings";
 import { getSplitCharacter } from "@/utils/split-character";
-import { songEndOrUnbounded } from "insync/song-end";
 
 // -- Functions ----------------------------------------------------------------
 

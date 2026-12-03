@@ -1,15 +1,15 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
 import { Toaster } from "sonner";
 import { describe, expect, it } from "vitest";
-import { fieldsOfLine } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
 import { legacyLine } from "@/test/legacy-languages";
 import { render } from "@/test/render";
-import { ExportPanel } from "@/views/export";
 import { getSplitCharacter } from "@/utils/split-character";
+import { ExportPanel } from "@/views/export";
 
 // -- Fixtures -----------------------------------------------------------------
 

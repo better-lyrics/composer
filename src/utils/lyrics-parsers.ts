@@ -1,9 +1,9 @@
+import type { ParseResult, ParserFn } from "@braccato/insync/parse-result";
+import { parseTtml } from "@braccato/insync/ttml/read";
 import { detectFileType, type LyricsFileType } from "@/utils/lyrics-parsers/detect";
 import { parseLrc } from "@/utils/lyrics-parsers/lrc";
 import { parseQrc } from "@/utils/lyrics-parsers/qrc";
-import type { ParseResult, ParserFn } from "insync/parse-result";
 import { parseSrt } from "@/utils/lyrics-parsers/srt";
-import { parseTtml } from "insync/ttml/read";
 import { parseTxt } from "@/utils/lyrics-parsers/txt";
 import { getSplitCharacter } from "@/utils/split-character";
 
@@ -27,5 +27,5 @@ function parseLyricsFile(filename: string, content: string, fallbackDuration?: n
 
 // -- Exports ------------------------------------------------------------------
 
-export { parseLyricsFile, PARSERS };
 export type { ParseResult };
+export { PARSERS, parseLyricsFile };

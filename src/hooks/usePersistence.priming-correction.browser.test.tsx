@@ -1,19 +1,19 @@
-import { mainBounds } from "insync/line-bounds";
-import { lineFromFields } from "insync/line-from-fields";
-import { detectedGrid } from "@/domain/tempo/beat-grid";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { describe, expect, it, vi } from "vitest";
 import type { SavedProjectStems } from "@/domain/stems/saved-stems";
 import { storedDataBytes } from "@/domain/storage/stored-data";
+import { detectedGrid } from "@/domain/tempo/beat-grid";
 import { saveAudioFile } from "@/lib/persistence";
-import { linesFromSaved } from "@/lib/saved-project";
 import { PROJECT_STEMS_STORE_NAME } from "@/lib/persistence-idb";
 import { loadProjectStems, saveProjectStem } from "@/lib/project-stems";
 import { getOpenProjectId } from "@/lib/project-storage";
+import { linesFromSaved } from "@/lib/saved-project";
 import { createAudioFile, createMp3File } from "@/test/audio-fixtures";
 import { allowConsole } from "@/test/console-guard";
 import { croppedMp3StemWrite, saveStemFromOldBuild } from "@/test/legacy-stems";
 import { loadOpenProjectForRestore, restoredWords, savedTime, seedSavedProject } from "@/test/priming-projects";
-import { describe, expect, it, vi } from "vitest";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers ------------------------------------------------------------------

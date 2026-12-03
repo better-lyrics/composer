@@ -1,18 +1,18 @@
-import type { LyricLine } from "insync/line";
-import { languageSide, pieceOf } from "insync/language-pieces";
-import { drawnPieces, drawnSyllables } from "insync/line-drawn-track";
-import { trackRole } from "insync/line-track";
-import { resolveAddresses } from "insync/selection-resolve";
-import { copiedSyllable } from "insync/word-syllable-groups";
-import { pluralize } from "insync/pluralize";
+import { languageSide, pieceOf } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnPieces, drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import { pluralize } from "@braccato/insync/pluralize";
+import { resolveAddresses } from "@braccato/insync/selection-resolve";
+import { copiedSyllable } from "@braccato/insync/word-syllable-groups";
+import { useCallback } from "react";
+import { toast } from "sonner";
+import { getSplitCharacter } from "@/utils/split-character";
 import { buildCandidateLines } from "@/views/timeline/build-candidate-lines";
 import { deleteSelectedWords } from "@/views/timeline/delete-selected-words";
 import { selectedBannerInstance } from "@/views/timeline/selected-banner";
 import type { ClipboardData, ClipboardEntry } from "@/views/timeline/selection-types";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { useCallback } from "react";
-import { toast } from "sonner";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Hook ---------------------------------------------------------------------
 

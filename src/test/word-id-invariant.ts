@@ -1,5 +1,5 @@
-import type { LyricLine } from "insync/line";
-import { roleWords } from "insync/line-track";
+import type { LyricLine } from "@braccato/insync/line";
+import { roleWords } from "@braccato/insync/line-track";
 import { useProjectStore } from "@/stores/project";
 
 // -- Helpers ------------------------------------------------------------------

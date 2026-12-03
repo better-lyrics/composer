@@ -1,8 +1,8 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
 import { forgetPlayedSpans } from "@/audio/playback-ranges";
 import { type AlignerModel, alignerStamp } from "@/domain/alignment/build-tag";
 import { fingerprintChanged } from "@/domain/alignment/fingerprint";
-import { effectiveBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
 import { useProjectStore } from "@/stores/project";
 
 // -- Functions ----------------------------------------------------------------

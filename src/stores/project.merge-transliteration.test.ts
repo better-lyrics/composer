@@ -2,13 +2,13 @@
  * @vitest-environment node
  */
 
+import { addGroup } from "@braccato/insync/commands/group-edits";
+import { mergeSyllableGroup } from "@braccato/insync/commands/word-edits";
+import type { V3TransliterationTrack } from "@braccato/insync/language-v3-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { newWordId } from "@braccato/insync/word-id";
 import { beforeEach, describe, expect, it } from "vitest";
-import { addGroup } from "insync/commands/group-edits";
-import { mergeSyllableGroup } from "insync/commands/word-edits";
-import type { V3TransliterationTrack } from "insync/language-v3-languages";
-import type { LyricLine } from "insync/line";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { newWordId } from "insync/word-id";
 import { useProjectStore } from "@/stores/project";
 import { type LegacyLine, legacyLanguages, legacyLine, legacyWords } from "@/test/legacy-languages";
 

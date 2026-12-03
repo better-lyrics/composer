@@ -1,17 +1,17 @@
-import { mainTrack, roleWords } from "insync/line-track";
-import { lineFromFields } from "insync/line-from-fields";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack, roleWords } from "@braccato/insync/line-track";
+import { createRef } from "react";
+import { describe, expect, it } from "vitest";
+import { renderHook } from "vitest-browser-react";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { storedWordAddress } from "@/test/word-address";
+import { getSplitCharacter } from "@/utils/split-character";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useTimelineDnd } from "@/views/timeline/use-timeline-dnd";
 import { installScrollHost, makeAltDuplicateEvent } from "@/views/timeline/use-timeline-dnd.test-helpers";
 import { useTimelineKeyboard } from "@/views/timeline/use-timeline-keyboard";
-import { createRef } from "react";
-import { describe, expect, it } from "vitest";
-import { renderHook } from "vitest-browser-react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 const LINE_SYNCED = lineFromFields(
   { id: "ls", text: "Line synced only", agentId: "v1", begin: 17, end: 20 },

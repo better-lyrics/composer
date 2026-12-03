@@ -1,15 +1,15 @@
-import { lineFromFields } from "insync/line-from-fields";
-import { splitTrailingWhitespace } from "insync/from-words";
-import { mainTrack, timedSyllables } from "insync/line-track";
+import { splitTrailingWhitespace } from "@braccato/insync/from-words";
 /**
  * @vitest-environment node
  */
-import type { LineTemplate } from "insync/group-template";
-import type { LyricLine } from "insync/line";
-import { newWordId } from "insync/word-id";
+import type { LineTemplate } from "@braccato/insync/group-template";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
 import { describe, expect, it } from "vitest";
 import { decideAddInstancePlacement, templateDuration } from "./decide-add-instance-placement";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const wt = (text: string, relativeBegin: number, relativeEnd: number) => ({
   ...splitTrailingWhitespace(text),

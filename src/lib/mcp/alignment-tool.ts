@@ -1,10 +1,10 @@
-import { setLanguageLines } from "insync/commands/languages";
-import type { LineUpdate } from "insync/line";
-import { alignLineToSlices } from "insync/language-slice-alignment";
-import { trackPieces } from "insync/language-pieces";
-import { roleWords } from "insync/line-track";
+import { setLanguageLines } from "@braccato/insync/commands/languages";
+import { trackPieces } from "@braccato/insync/language-pieces";
+import { alignLineToSlices } from "@braccato/insync/language-slice-alignment";
+import type { LineUpdate } from "@braccato/insync/line";
+import { roleWords } from "@braccato/insync/line-track";
 import { lineIssues } from "@/domain/mcp/line-view";
-import { type ToolArgs, alignmentLines, optionalBoolean, optionalString } from "@/domain/mcp/tool-args";
+import { alignmentLines, optionalBoolean, optionalString, type ToolArgs } from "@/domain/mcp/tool-args";
 import { mappedSyllables } from "@/lib/mcp/language-tools";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";

@@ -1,7 +1,7 @@
-import { lineTransliteration } from "insync/language-line-languages";
-import { withoutPieces } from "insync/language-side-pieces";
-import type { LyricLine } from "insync/line";
-import { isStructurallyEqual } from "insync/structural-equal";
+import { lineTransliteration } from "@braccato/insync/language-line-languages";
+import { withoutPieces } from "@braccato/insync/language-side-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
 
 // -- Functions ----------------------------------------------------------------
 

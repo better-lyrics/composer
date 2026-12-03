@@ -1,12 +1,12 @@
-import { mainTrack, roleWords } from "insync/line-track";
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainTrack, roleWords } from "@braccato/insync/line-track";
+import { expect } from "vitest";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createAudioFile } from "@/test/audio-fixtures";
-import { type FactoryLineOptions, createGroup, createLine } from "@/test/factories";
+import { createGroup, createLine, type FactoryLineOptions } from "@/test/factories";
 import type { render } from "@/test/render";
 import { setCurrentTime, setIsPlaying } from "@/test/sync-gesture-helpers";
-import { expect } from "vitest";
 
 // -- Fixtures -----------------------------------------------------------------
 

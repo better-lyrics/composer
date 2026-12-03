@@ -1,6 +1,6 @@
-import { instanceBounds } from "insync/instance-bounds";
-import type { LineTemplate } from "insync/group-template";
-import type { LyricLine } from "insync/line";
+import type { LineTemplate } from "@braccato/insync/group-template";
+import { instanceBounds } from "@braccato/insync/instance-bounds";
+import type { LyricLine } from "@braccato/insync/line";
 import { fillEmptyLinesWithInstance } from "@/views/timeline/fill-empty-lines-with-instance";
 
 // -- Types --------------------------------------------------------------------

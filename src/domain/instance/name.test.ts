@@ -1,6 +1,6 @@
-import { instanceName } from "insync/instance-name";
-import { createGroup, createLine } from "@/test/factories";
+import { instanceName } from "@braccato/insync/instance-name";
 import { describe, expect, it } from "vitest";
+import { createGroup, createLine } from "@/test/factories";
 
 const group = createGroup({ id: "g1", label: "Chorus" });
 const member = (instanceIdx: number) => createLine({ text: "go", groupId: "g1", instanceIdx, templateLineIdx: 0 });

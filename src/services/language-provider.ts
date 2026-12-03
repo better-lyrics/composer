@@ -1,4 +1,4 @@
-import type { TransliterationSegment } from "insync/language";
+import type { TransliterationSegment } from "@braccato/insync/language";
 
 interface LanguageLineInput {
   id: string;

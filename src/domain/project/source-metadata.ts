@@ -1,6 +1,6 @@
-import { type MetadataKey, isEmptyMetadataValue } from "insync/project-imported-metadata";
-import type { ProjectMetadata } from "insync/metadata";
-import { isStructurallyEqual } from "insync/structural-equal";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { isEmptyMetadataValue, type MetadataKey } from "@braccato/insync/project-imported-metadata";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
 
 // -- Types --------------------------------------------------------------------
 
@@ -79,5 +79,5 @@ function undoSourceSwap(
 
 // -- Exports ------------------------------------------------------------------
 
-export { metadataForNewSource, sourceSwapPatch, undoSourceSwap };
 export type { SourceMetadata };
+export { metadataForNewSource, sourceSwapPatch, undoSourceSwap };

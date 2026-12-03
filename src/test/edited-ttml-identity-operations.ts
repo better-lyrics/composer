@@ -1,9 +1,10 @@
+import { lineTranslations } from "@braccato/insync/language-line-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { isLineTimed } from "@braccato/insync/line-sync-progress";
+import { lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { expect } from "vitest";
-import { lineTranslations } from "insync/language-line-languages";
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { isLineTimed } from "insync/line-sync-progress";
-import { lineText } from "insync/line-text";
 import {
   type EditOperation,
   editLineText,
@@ -17,7 +18,6 @@ import {
 import type { EditedTtmlProject } from "@/test/edited-ttml-projects";
 import { createLine } from "@/test/factories";
 import { stripSplitCharacter } from "@/utils/split-character";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

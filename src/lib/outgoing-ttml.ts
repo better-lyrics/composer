@@ -1,10 +1,10 @@
+import type { TimingGranularity } from "@braccato/insync/project-timing-granularity";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
 import { playedRanges } from "@/audio/playback-ranges";
 import { withBuildTag } from "@/domain/alignment/build-tag";
 import { withExportTiming } from "@/domain/alignment/export-timing";
 import { alignmentBreakdown } from "@/domain/alignment/review-state";
-import type { TimingGranularity } from "insync/project-timing-granularity";
 import { useProjectStore } from "@/stores/project";
-import { generateProjectTtml } from "insync/ttml/write";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------

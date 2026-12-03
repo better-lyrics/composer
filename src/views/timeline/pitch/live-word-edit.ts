@@ -1,6 +1,6 @@
-import type { Bounds } from "insync/word-bounds";
-import type { PitchLaneKind } from "@/views/timeline/pitch/draw-pitch-lane";
+import type { Bounds } from "@braccato/insync/word-bounds";
 import { useSyncExternalStore } from "react";
+import type { PitchLaneKind } from "@/views/timeline/pitch/draw-pitch-lane";
 
 // -- Types ---------------------------------------------------------------------
 
@@ -37,5 +37,5 @@ function useLiveWordEdit(lineId: string, kind: PitchLaneKind): LiveWordEdit | nu
 
 // -- Exports -------------------------------------------------------------------
 
-export { setLiveWordEdit, useLiveWordEdit };
 export type { LiveWordEdit };
+export { setLiveWordEdit, useLiveWordEdit };

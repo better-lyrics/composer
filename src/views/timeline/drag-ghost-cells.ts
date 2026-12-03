@@ -1,9 +1,14 @@
-import type { LyricLine } from "insync/line";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { trackRole } from "insync/line-track";
-import { sameAddress } from "insync/selection-identity";
-import { addressAt, resolveAddresses } from "insync/selection-resolve";
-import { type SyllablePosition, expandSelectionToGroupmates, getSyllablePositions } from "insync/word-syllable-groups";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import { sameAddress } from "@braccato/insync/selection-identity";
+import { addressAt, resolveAddresses } from "@braccato/insync/selection-resolve";
+import {
+  expandSelectionToGroupmates,
+  getSyllablePositions,
+  type SyllablePosition,
+} from "@braccato/insync/word-syllable-groups";
+import { getSplitCharacter } from "@/utils/split-character";
 import type { DragGhostCell } from "@/views/timeline/drag-ghost";
 import { type DragData, type DragWord, draggedWord } from "@/views/timeline/drag-handlers";
 import { GROUP_HEADER_HEIGHT } from "@/views/timeline/group-header-row";
@@ -11,7 +16,6 @@ import { currentOverviewBandHeight } from "@/views/timeline/overview-band-height
 import { bgTrackHeight, wordBlockWidth, wordInsetPx } from "@/views/timeline/row-geometry";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { computeRowLayout } from "@/views/timeline/utils";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

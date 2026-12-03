@@ -1,6 +1,6 @@
+import { formatTime } from "@braccato/insync/format-time";
 import { HEADING, PROSE } from "@/ui/typography";
 import { cn } from "@/utils/cn";
-import { formatTime } from "insync/format-time";
 
 // -- Interfaces ----------------------------------------------------------------
 

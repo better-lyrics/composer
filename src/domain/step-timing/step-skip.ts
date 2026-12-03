@@ -1,7 +1,7 @@
-import type { LinkGroup } from "insync/group";
-import { belongsToInstance, isLinked } from "insync/instance-predicates";
-import type { LyricLine } from "insync/line";
-import { skippedSharedInstances } from "insync/sync-skipped-instances";
+import type { LinkGroup } from "@braccato/insync/group";
+import { belongsToInstance, isLinked } from "@braccato/insync/instance-predicates";
+import type { LyricLine } from "@braccato/insync/line";
+import { skippedSharedInstances } from "@braccato/insync/sync-skipped-instances";
 
 // -- Types --------------------------------------------------------------------
 

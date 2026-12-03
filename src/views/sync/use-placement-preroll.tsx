@@ -1,6 +1,6 @@
-import type { PlacementSkip } from "insync/sync-placement-skip";
-import { PrerollStatus } from "@/views/sync/preroll-status";
+import type { PlacementSkip } from "@braccato/insync/sync-placement-skip";
 import { useCallback, useState } from "react";
+import { PrerollStatus } from "@/views/sync/preroll-status";
 
 // -- Interfaces ---------------------------------------------------------------
 

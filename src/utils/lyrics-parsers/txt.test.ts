@@ -1,9 +1,9 @@
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { fieldsOfLine } from "insync/line-from-fields";
-import { lineText } from "insync/line-text";
 import { GENIUS_PAGE_COPY } from "@/test/genius-fixtures";
 import { parseTxt } from "@/utils/lyrics-parsers/txt";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const texts = (content: string) => parseTxt(content).lines.map((line) => lineText(line, DEFAULT_SPLIT_CHARACTER));
 

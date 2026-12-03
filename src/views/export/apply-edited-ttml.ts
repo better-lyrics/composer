@@ -1,16 +1,21 @@
-import { mergedEditedKept } from "insync/line-edited-ttml-kept";
-import { holdsEveryLine, mergedLineIdsByKey, mergeEditedTtmlLines } from "insync/line-edited-ttml-lines";
-import type { LyricLine } from "insync/line";
-import { isProjectFullySynced } from "insync/line-sync-progress";
-import { changedParts, type EditedLyrics, editedLyricsWrite, type ProjectPart } from "insync/project-edited-lyrics";
+import type { LyricLine } from "@braccato/insync/line";
+import { mergedEditedKept } from "@braccato/insync/line-edited-ttml-kept";
+import { holdsEveryLine, mergedLineIdsByKey, mergeEditedTtmlLines } from "@braccato/insync/line-edited-ttml-lines";
+import { isProjectFullySynced } from "@braccato/insync/line-sync-progress";
+import { type ParseResult, skippedLineCount } from "@braccato/insync/parse-result";
+import {
+  changedParts,
+  type EditedLyrics,
+  editedLyricsWrite,
+  type ProjectPart,
+} from "@braccato/insync/project-edited-lyrics";
+import { canonicalLineKeys, lineKeyIds, renumberLineKeys } from "@braccato/insync/ttml/line-keys";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
 import { useProjectStore } from "@/stores/project";
 import type { ProjectStore } from "@/stores/project/types";
-import { type ParseResult, skippedLineCount } from "insync/parse-result";
-import { generateProjectTtml } from "insync/ttml/write";
-import { canonicalLineKeys, lineKeyIds, renumberLineKeys } from "insync/ttml/line-keys";
+import { getSplitCharacter } from "@/utils/split-character";
 import { crossedProjectChange } from "@/views/export/ttml-edit-state";
 import { readTtmlLyrics } from "@/views/lyrics-import-modal/import-lyrics";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
 

@@ -2,19 +2,19 @@
  * @vitest-environment node
  */
 
+import { addGroup } from "@braccato/insync/commands/group-edits";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { retimeSyncWord, shiftSyncLine } from "@braccato/insync/commands/sync";
+import type { LinkGroup } from "@braccato/insync/group";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { commitGesture } from "@braccato/insync/sync-commit-gesture";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { addGroup } from "insync/commands/group-edits";
-import { pasteLines } from "insync/commands/instance-rows";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { retimeSyncWord, shiftSyncLine } from "insync/commands/sync";
-import type { LinkGroup } from "insync/group";
-import { lineFromFields } from "insync/line-from-fields";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import { commitGesture } from "insync/sync-commit-gesture";
-import type { WordTiming } from "insync/word-timing";
 import { useProjectStore } from "@/stores/project";
 import { fieldUpdates } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // Regression coverage for issue #96: resyncing one instance of a group must not retime the other instances. Timing
 // edits never change a group line's content, so they never reach other instances through the template.

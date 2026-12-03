@@ -1,3 +1,6 @@
+import { formatTime } from "@braccato/insync/format-time";
+import { pluralize } from "@braccato/insync/pluralize";
+import { IconBrandYoutube } from "@tabler/icons-react";
 import { displayArtists } from "@/domain/project/display-title";
 import { submitDurationSeconds } from "@/domain/unison/submit-checks";
 import { linkedVideoCount, VIDEO_LENGTH_TOLERANCE_SECONDS, VIDEO_LINK_LIMIT } from "@/domain/unison/video-links";
@@ -8,11 +11,8 @@ import { Button } from "@/ui/button";
 import { PopBody, PopHead, PopText } from "@/ui/pop-layout";
 import { Popover } from "@/ui/popover";
 import { VideoPicker } from "@/ui/unison/video-picker";
-import { formatTime } from "insync/format-time";
-import { pluralize } from "insync/pluralize";
 import { useManageVideos } from "@/views/export/unison/use-manage-videos";
 import { InlineError, SkeletonBar } from "@/views/unison/view-states";
-import { IconBrandYoutube } from "@tabler/icons-react";
 
 // -- Interfaces ----------------------------------------------------------------
 

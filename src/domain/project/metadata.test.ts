@@ -1,4 +1,4 @@
-import type { ProjectMetadata } from "insync/metadata";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
 import { describe, expect, it } from "vitest";
 
 describe("ProjectMetadata", () => {

@@ -1,10 +1,10 @@
-import { agentWithoutKeptData } from "insync/agent-kept-data";
-import { mergeEditedTtmlLines } from "insync/line-edited-ttml-lines";
-import { withoutKeptData } from "insync/line-passthrough";
-import { changedParts, editedLyricsWrite, type ProjectLyrics } from "insync/project-edited-lyrics";
-import { changedMetadata, importableMetadata } from "insync/project-imported-metadata";
+import { agentWithoutKeptData } from "@braccato/insync/agent-kept-data";
+import { mergeEditedTtmlLines } from "@braccato/insync/line-edited-ttml-lines";
+import { withoutKeptData } from "@braccato/insync/line-passthrough";
+import { changedParts, editedLyricsWrite, type ProjectLyrics } from "@braccato/insync/project-edited-lyrics";
+import { changedMetadata, importableMetadata } from "@braccato/insync/project-imported-metadata";
+import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
 import type { ProjectIndexEntry } from "@/domain/project/index-entry";
-import { normalizeLoadedMetadata } from "insync/project-normalize-metadata";
 import type { LinkSuggestion, UnsureLink } from "@/domain/unison/link-suggestions";
 import { loadProjectRecord } from "@/lib/project-storage";
 import { isFromNewerComposer, linesFromSaved, type StoredProject, upgradeSavedProject } from "@/lib/saved-project";

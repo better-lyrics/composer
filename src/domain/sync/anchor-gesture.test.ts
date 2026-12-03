@@ -1,11 +1,16 @@
-import type { LyricLine } from "insync/line";
-import { type SyncAddress, syncAddressAt } from "insync/sync-address";
-import { type AnchorUndo, anchorGesture, placingEntries, storedSyncPosition } from "insync/sync-anchor-gesture";
-import { type SyncGesture, commitGesture } from "insync/sync-commit-gesture";
-import type { SyncCursor } from "insync/sync-cursor";
-import { createGroup, createLine } from "@/test/factories";
+import type { LyricLine } from "@braccato/insync/line";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { type SyncAddress, syncAddressAt } from "@braccato/insync/sync-address";
+import {
+  type AnchorUndo,
+  anchorGesture,
+  placingEntries,
+  storedSyncPosition,
+} from "@braccato/insync/sync-anchor-gesture";
+import { commitGesture, type SyncGesture } from "@braccato/insync/sync-commit-gesture";
+import type { SyncCursor } from "@braccato/insync/sync-cursor";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createGroup, createLine } from "@/test/factories";
 
 const chorus = (instanceIdx: number, templateLineIdx: number, begin?: number) =>
   createLine({

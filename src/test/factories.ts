@@ -1,12 +1,12 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { wordsFromSpaced } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { DEFAULT_SYLLABLE_SPLIT_DEFAULTS } from "@/domain/project/syllable-split-defaults";
 import { type SnapPoint, toSnapPoints } from "@/domain/snap-point/model";
-import { wordsFromSpaced } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
 import type { ProjectSaveInput } from "@/lib/persistence";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 interface FactoryLineOptions {
   id?: string;

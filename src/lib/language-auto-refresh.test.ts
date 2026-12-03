@@ -1,9 +1,10 @@
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { fieldsOfLine } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
 import { useProjectStore } from "@/stores/project";
 import { fieldUpdates } from "@/test/field-updates";
 import {
@@ -16,7 +17,6 @@ import {
 } from "@/test/generated-language-lines";
 import { stubGoogleLanguageFetch } from "@/test/google-language-fetch";
 import { legacyLanguages, legacyLine } from "@/test/legacy-languages";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Setup --------------------------------------------------------------------
 

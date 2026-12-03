@@ -1,6 +1,7 @@
-import { instanceIndicesOf } from "insync/instance-enumerate";
-import type { LyricLine } from "insync/line";
-import type { Bounds } from "insync/word-bounds";
+import { instanceIndicesOf } from "@braccato/insync/instance-enumerate";
+import type { LyricLine } from "@braccato/insync/line";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { useMemo } from "react";
 import { useIsActiveTab } from "@/hooks/use-is-active-tab";
 import { useProjectStore } from "@/stores/project";
 import { useEffectiveFocus, useEffectiveFocusGroup } from "@/views/timeline/effective-focus";
@@ -8,7 +9,6 @@ import { instanceSpan } from "@/views/timeline/group-focus";
 import { shownLoopRegion } from "@/views/timeline/shown-loop-region";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useSelectionPlaybackRange } from "@/views/timeline/use-selection-playback-range";
-import { useMemo } from "react";
 
 // -- Interfaces ----------------------------------------------------------------
 

@@ -1,8 +1,7 @@
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import { bgBounds, effectiveBounds, mainBounds } from "insync/line-bounds";
-
+import { bgBounds, effectiveBounds, mainBounds } from "@braccato/insync/line-bounds";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

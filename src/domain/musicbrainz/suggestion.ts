@@ -1,5 +1,5 @@
+import type { ProjectMetadata } from "@braccato/insync/metadata";
 import type { SongDetails } from "@/domain/musicbrainz/song-details";
-import type { ProjectMetadata } from "insync/metadata";
 import { normalizeIsrc } from "@/utils/isrc";
 
 // -- Types --------------------------------------------------------------------
@@ -72,5 +72,5 @@ const suggestionCount = (suggestions: MetadataSuggestions): number => Object.key
 
 // -- Exports ------------------------------------------------------------------
 
-export { fillPatch, metadataSuggestions, suggestionCount };
 export type { MetadataSuggestions, Suggestion };
+export { fillPatch, metadataSuggestions, suggestionCount };

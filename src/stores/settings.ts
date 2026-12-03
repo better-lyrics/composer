@@ -1,3 +1,8 @@
+import type { BackgroundSeparator } from "@braccato/insync/background-vocal-brackets";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { DEFAULT_MIN_WORD_DURATION } from "@braccato/insync/word-spaces";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import type { MusicBrainzLookup } from "@/domain/musicbrainz/lookup-mode";
 import { DEFAULT_PITCH_LINE_MODE, type PitchLineMode } from "@/domain/pitch/pitch-line-mode";
 import type { LibrarySort } from "@/domain/project/library-order";
@@ -7,17 +12,12 @@ import type { KeepYouTubeAudio } from "@/domain/storage/audio-retention";
 import type { StorageLimit } from "@/domain/storage/storage-limit";
 import { ALIGNMENT_SETTING_DEFAULTS, type AlignmentSettings } from "@/stores/settings-alignment";
 import type { CobaltInstance, CobaltInstanceStatus } from "@/stores/settings-cobalt";
-import { RUNS_LOCALLY, mergeLocalBridge } from "@/stores/settings-local-bridge";
-import { SETTINGS_PERSIST_VERSION, migrateSettings } from "@/stores/settings-migration";
+import { mergeLocalBridge, RUNS_LOCALLY } from "@/stores/settings-local-bridge";
+import { migrateSettings, SETTINGS_PERSIST_VERSION } from "@/stores/settings-migration";
 import { SNAP_DEFAULTS, type SnapSettings } from "@/stores/settings-snap";
 import { UNISON_SETTING_DEFAULTS, type UnisonSettings } from "@/stores/settings-unison";
 import { DEFAULT_BRIDGE_URL } from "@/utils/composer-bridge-url";
 import { PREVIEW_SIDEBAR_WIDTH } from "@/utils/preview-sidebar-width";
-import type { BackgroundSeparator } from "insync/background-vocal-brackets";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
-import { DEFAULT_MIN_WORD_DURATION } from "insync/word-spaces";
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
 
 // -- Types --------------------------------------------------------------------
 

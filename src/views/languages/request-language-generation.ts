@@ -1,4 +1,4 @@
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
 import { googleLanguageProvider } from "@/services/google-language-provider";
 import type { TranslationGeneration, TransliterationGeneration } from "@/views/languages/generated-language-updates";
 import { languageGenerationInputs } from "@/views/languages/generation-inputs";
@@ -66,5 +66,5 @@ async function requestLanguageGeneration(
 
 // -- Exports ------------------------------------------------------------------
 
-export { requestLanguageGeneration };
 export type { LanguageGenerationResult };
+export { requestLanguageGeneration };

@@ -1,4 +1,4 @@
-import { roleWords } from "insync/line-track";
+import { roleWords } from "@braccato/insync/line-track";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
@@ -12,9 +12,9 @@ import {
   releasePointer,
   trackRect,
 } from "@/test/timeline-dnd-rows";
+import { wordInsetPx } from "@/views/timeline/row-geometry";
 import { TimelinePanel } from "@/views/timeline/timeline-panel";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { wordInsetPx } from "@/views/timeline/row-geometry";
 
 // -- Helpers -------------------------------------------------------------------
 

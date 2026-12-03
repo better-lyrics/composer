@@ -1,13 +1,13 @@
+import type { LinkGroup } from "@braccato/insync/group";
 import {
   attachedLinesOfInstance,
   firstFullyTimedInstance,
   instanceOffset,
   sharedInstancesInLineOrder,
-} from "insync/group-shared-timing";
-import type { LinkGroup } from "insync/group";
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine, TrackRole } from "insync/line";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+} from "@braccato/insync/group-shared-timing";
+import type { LyricLine, TrackRole } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 
 // -- Types --------------------------------------------------------------------
 

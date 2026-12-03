@@ -1,9 +1,9 @@
+import type { LyricFormat } from "@braccato/highlight";
+import { generateTTML } from "@braccato/insync/ttml/write";
 import { writeLrc } from "@/utils/lyrics-writers/lrc";
 import { writeQrc } from "@/utils/lyrics-writers/qrc";
 import type { LyricsWriterInput } from "@/utils/lyrics-writers/shared";
 import { writeSrt } from "@/utils/lyrics-writers/srt";
-import { generateTTML } from "insync/ttml/write";
-import type { LyricFormat } from "@braccato/highlight";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
@@ -29,5 +29,5 @@ const QRC_OUTPUT: OutputFormat = { label: "QRC", extension: "qrc", mimeType: "te
 
 // -- Exports ------------------------------------------------------------------
 
-export { LRC_OUTPUT, QRC_OUTPUT, SRT_OUTPUT, TTML_OUTPUT };
 export type { OutputFormat };
+export { LRC_OUTPUT, QRC_OUTPUT, SRT_OUTPUT, TTML_OUTPUT };

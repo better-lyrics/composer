@@ -1,22 +1,6 @@
-import { VOCAL_MODEL_APPROX_BYTES } from "@/audio/separation/model-registry";
-import { coverageSummary, coversLanguage } from "@/domain/alignment/language";
-import { hasMainLyrics, isLineSynced, isWordSynced } from "insync/line-predicates";
-import { languageName } from "insync/project-language";
-import { useSelectedAlignmentModel } from "@/hooks/useAlignmentModels";
-import { useSongLanguage } from "@/hooks/useSongLanguage";
-import { noteGuideSignal } from "@/lib/guide-signals";
-import { useAlignmentStore } from "@/stores/alignment";
-import { countAlignableLines } from "@/stores/alignment-plan";
-import { useProjectStore } from "@/stores/project";
-import { useSeparationStore } from "@/stores/separation";
-import { useSettingsStore } from "@/stores/settings";
-import { ModelTermsInfo } from "@/ui/model-terms-info";
-import { useUIStore } from "@/stores/ui";
-import { PopActions, PopButton, PopGroup, PopHead, PopRow, PopText } from "@/ui/pop-layout";
-import { StatusChip } from "@/ui/status-chip";
-import { formatWholeMegabytes } from "@/utils/format-file-size";
-import { percent } from "@/utils/percent";
-import { pluralize } from "insync/pluralize";
+import { hasMainLyrics, isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
+import { pluralize } from "@braccato/insync/pluralize";
+import { languageName } from "@braccato/insync/project-language";
 import {
   IconCheck,
   IconLanguage,
@@ -26,6 +10,22 @@ import {
   IconWand,
 } from "@tabler/icons-react";
 import { useMemo } from "react";
+import { VOCAL_MODEL_APPROX_BYTES } from "@/audio/separation/model-registry";
+import { coverageSummary, coversLanguage } from "@/domain/alignment/language";
+import { useSelectedAlignmentModel } from "@/hooks/useAlignmentModels";
+import { useSongLanguage } from "@/hooks/useSongLanguage";
+import { noteGuideSignal } from "@/lib/guide-signals";
+import { useAlignmentStore } from "@/stores/alignment";
+import { countAlignableLines } from "@/stores/alignment-plan";
+import { useProjectStore } from "@/stores/project";
+import { useSeparationStore } from "@/stores/separation";
+import { useSettingsStore } from "@/stores/settings";
+import { useUIStore } from "@/stores/ui";
+import { ModelTermsInfo } from "@/ui/model-terms-info";
+import { PopActions, PopButton, PopGroup, PopHead, PopRow, PopText } from "@/ui/pop-layout";
+import { StatusChip } from "@/ui/status-chip";
+import { formatWholeMegabytes } from "@/utils/format-file-size";
+import { percent } from "@/utils/percent";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ----------------------------------------------------------------

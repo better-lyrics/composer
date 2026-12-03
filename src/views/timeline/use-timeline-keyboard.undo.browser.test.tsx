@@ -1,14 +1,14 @@
-import { fieldUpdates } from "@/test/field-updates";
-import { mainTrack } from "insync/line-track";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { mainTrack } from "@braccato/insync/line-track";
 import { createRef } from "react";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { renderHook } from "vitest-browser-react";
 import { useProjectStore } from "@/stores/project";
 import { useShortcutBindingsStore } from "@/stores/shortcut-bindings";
 import { createLine } from "@/test/factories";
+import { fieldUpdates } from "@/test/field-updates";
 import { isMac } from "@/utils/platform";
 import { useTimelineKeyboard } from "@/views/timeline/use-timeline-keyboard";
-import { pasteLines } from "insync/commands/instance-rows";
 
 // -- Constants ----------------------------------------------------------------
 

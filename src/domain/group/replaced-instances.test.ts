@@ -1,11 +1,11 @@
-import { fieldsOfLine } from "insync/line-from-fields";
-import { mainTrack } from "insync/line-track";
-import { replacedInstances } from "insync/group-replaced-instances";
-import type { LyricLine } from "insync/line";
-import { newBackgroundTrack, withBackgroundTrack, withTrackSpan } from "insync/line-track-writes";
-import { createLine } from "@/test/factories";
+import { replacedInstances } from "@braccato/insync/group-replaced-instances";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { mainTrack } from "@braccato/insync/line-track";
+import { newBackgroundTrack, withBackgroundTrack, withTrackSpan } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createLine } from "@/test/factories";
 
 // -- Fixtures -----------------------------------------------------------------
 

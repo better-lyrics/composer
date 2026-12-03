@@ -1,23 +1,23 @@
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import { type DragEndEvent, type DragStartEvent, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { swallowTrailingClick } from "@/lib/swallow-trailing-click";
 import { useAudioStore } from "@/stores/audio";
 import { handleAltDuplicate } from "@/views/timeline/alt-duplicate";
 import { hitTestTrack, resolveDropTarget } from "@/views/timeline/drag-end-resolution";
 import {
-  DRAG_X_MIN_THRESHOLD,
-  type DragData,
   applyCrossLineMove,
   applySameLineReorder,
+  DRAG_X_MIN_THRESHOLD,
+  type DragData,
   draggedWord,
   expandSelectionsAcrossLines,
   resolveWordsToOperate,
 } from "@/views/timeline/drag-handlers";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { noteWordDragShift } from "@/views/timeline/tiny-drag-signal";
 import { noteLoneWordMove } from "@/views/timeline/word-by-word-signal";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { type DragEndEvent, type DragStartEvent, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { useCallback, useEffect, useRef, useState } from "react";
 
 // -- Hook ----------------------------------------------------------------------
 

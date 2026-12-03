@@ -1,13 +1,13 @@
-import type { LyricLine } from "insync/line";
-import type { WordTrack } from "insync/line-track";
-import type { SyllableAddress } from "insync/selection-model";
+import type { LyricLine } from "@braccato/insync/line";
+import type { WordTrack } from "@braccato/insync/line-track";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { toast } from "sonner";
 import { getEffectiveKeysArray } from "@/stores/shortcut-bindings";
 import { MenuItem } from "@/ui/menu";
 import { commitPasteAt } from "@/views/timeline/commit-paste";
 import { selectWordUnlessSelected } from "@/views/timeline/selection-playback";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useTimelineClipboard } from "@/views/timeline/use-timeline-clipboard";
-import { toast } from "sonner";
 
 // -- Interfaces ----------------------------------------------------------------
 

@@ -1,11 +1,12 @@
 /**
  * @vitest-environment node
  */
-import { deleteLine } from "insync/commands/instance-rows";
-import { pasteLyrics } from "insync/commands/edit-text";
+
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { deleteLine } from "@braccato/insync/commands/instance-rows";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
-import { beforeEach, describe, expect, it } from "vitest";
 
 beforeEach(() => {
   useProjectStore.getState().reset();

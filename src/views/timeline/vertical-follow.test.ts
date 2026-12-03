@@ -1,7 +1,7 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
 import { describe, expect, it } from "vitest";
-import { effectiveBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
-import type { SyllableAddress } from "insync/selection-model";
 import { createLine } from "@/test/factories";
 import { wordAddress } from "@/test/word-address";
 import { FOLLOW_LEAD_SECONDS } from "@/views/timeline/follow-ease";

@@ -1,12 +1,12 @@
+import { initialGroupSharing } from "@braccato/insync/group-initial-sharing";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { skippedSharedInstances } from "@braccato/insync/sync-skipped-instances";
 import { describe, expect, it } from "vitest";
-import { initialGroupSharing } from "insync/group-initial-sharing";
-import { fieldsOfLine } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { skippedSharedInstances } from "insync/sync-skipped-instances";
 import { createGroup, createLine } from "@/test/factories";
 import { withFields } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const chorus = (instanceIdx: number, templateLineIdx: number, begin?: number) =>
   createLine({

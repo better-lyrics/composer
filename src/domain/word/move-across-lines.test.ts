@@ -2,21 +2,21 @@
  * @vitest-environment node
  */
 
+import type { BackgroundSeparator } from "@braccato/insync/background-vocal-brackets";
+import { shownEditText } from "@braccato/insync/edit-text-shown-row";
+import type { TimeRange } from "@braccato/insync/group-shared-timing";
+import type { LineUpdate, LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { newBackgroundTrack, withBackgroundTrack } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML } from "@braccato/insync/ttml/write";
+import { newWordId } from "@braccato/insync/word-id";
+import { applyWordMoveAcrossLines, type WordMove } from "@braccato/insync/word-move-across-lines";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
-import type { TimeRange } from "insync/group-shared-timing";
-import type { LineUpdate, LyricLine } from "insync/line";
-import { shownEditText } from "insync/edit-text-shown-row";
-import { lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { newWordId } from "insync/word-id";
-import type { WordTiming } from "insync/word-timing";
 import { createLine, type FactoryLineOptions } from "@/test/factories";
 import { updatedLine } from "@/test/field-updates";
-import { applyWordMoveAcrossLines, type WordMove } from "insync/word-move-across-lines";
-import type { BackgroundSeparator } from "insync/background-vocal-brackets";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
-import { generateTTML } from "insync/ttml/write";
-import { newBackgroundTrack, withBackgroundTrack } from "insync/line-track-writes";
 
 // -- Helpers ------------------------------------------------------------------
 

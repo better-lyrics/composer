@@ -1,10 +1,10 @@
-import type { KeptOwnTiming, RealignRefusal } from "insync/group-shared-placement";
-import type { LinkGroup } from "insync/group";
-import { instanceName } from "insync/instance-name";
-import { lineText } from "insync/line-text";
-import { useProjectStore } from "@/stores/project";
-import { pluralWord, pluralize } from "insync/pluralize";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { KeptOwnTiming, RealignRefusal } from "@braccato/insync/group-shared-placement";
+import { instanceName } from "@braccato/insync/instance-name";
+import { lineText } from "@braccato/insync/line-text";
+import { pluralize, pluralWord } from "@braccato/insync/pluralize";
 import { toast } from "sonner";
+import { useProjectStore } from "@/stores/project";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Constants -----------------------------------------------------------------

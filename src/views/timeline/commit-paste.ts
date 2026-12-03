@@ -1,18 +1,19 @@
-import { addInstance } from "insync/commands/instance-edits";
+import { addInstance } from "@braccato/insync/commands/instance-edits";
+import { fillInstanceRows, pasteLines } from "@braccato/insync/commands/instance-rows";
+import { timeRangeResolver } from "@braccato/insync/group-shared-timing";
+import type { LineTemplate } from "@braccato/insync/group-template";
+import { templateSourceInstance } from "@braccato/insync/group-template-source";
+import { instanceCount } from "@braccato/insync/instance-enumerate";
+import type { LyricLine } from "@braccato/insync/line";
+import type { WordTrack } from "@braccato/insync/line-track";
+import { pluralize } from "@braccato/insync/pluralize";
 import { toast } from "sonner";
-import { fillInstanceRows, pasteLines } from "insync/commands/instance-rows";
-import { timeRangeResolver } from "insync/group-shared-timing";
-import type { LineTemplate } from "insync/group-template";
-import { templateSourceInstance } from "insync/group-template-source";
-import { instanceCount } from "insync/instance-enumerate";
-import type { LyricLine } from "insync/line";
-import type { WordTrack } from "insync/line-track";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useAudioStore } from "@/stores/audio";
-import { FINISH_OPEN_PROMPT_FIRST, askChoice } from "@/stores/choice-store";
+import { askChoice, FINISH_OPEN_PROMPT_FIRST } from "@/stores/choice-store";
 import { useConfirmStore } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
-import { pluralize } from "insync/pluralize";
+import { getSplitCharacter } from "@/utils/split-character";
 import { applyPasteToLines, clipboardInLane, pasteOverlaps } from "@/views/timeline/apply-paste-to-lines";
 import { decidePasteInstanceAction } from "@/views/timeline/decide-paste-instance-action";
 import { instanceToTemplate } from "@/views/timeline/group-ops";
@@ -20,7 +21,6 @@ import { instancePasteTemplate } from "@/views/timeline/instance-paste-template"
 import type { ClipboardData } from "@/views/timeline/selection-types";
 import { findMatchingTemplate } from "@/views/timeline/structural-match";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

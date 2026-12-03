@@ -1,7 +1,7 @@
-import { pickedTemplateSource, templateSourceInstance } from "insync/group-template-source";
-import { createGroup, createLine } from "@/test/factories";
+import { pickedTemplateSource, templateSourceInstance } from "@braccato/insync/group-template-source";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createGroup, createLine } from "@/test/factories";
 
 const chorus = (instanceIdx: number, begin?: number) =>
   createLine({

@@ -1,16 +1,16 @@
-import type { SavedSpan, SavedSyllable, SavedTrack } from "insync/saved-line";
-import type { LanguageTextVariant } from "insync/language-display";
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineFromSaved } from "insync/line-saved-line";
-import { hasAnyTiming, hasMainLyrics, isWordSynced } from "insync/line-predicates";
+import type { LanguageTextVariant } from "@braccato/insync/language-display";
+import type { LyricLine } from "@braccato/insync/line";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { hasAnyTiming, hasMainLyrics, isWordSynced } from "@braccato/insync/line-predicates";
+import { lineFromSaved } from "@braccato/insync/line-saved-line";
+import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
+import type { SavedSpan, SavedSyllable, SavedTrack } from "@braccato/insync/saved-line";
+import { type SpacedWord, wordsFromSpaced } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import type { SavedAudioSource } from "@/domain/project/audio-source";
-import { normalizeLoadedMetadata } from "insync/project-normalize-metadata";
 import type { ResumePosition } from "@/domain/project/resume-position";
 import type { ProjectTab } from "@/domain/project/tab";
 import { readUnisonLyricId } from "@/domain/unison/lyric-id";
-import { type SpacedWord, wordsFromSpaced } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
@@ -148,5 +148,5 @@ function buildIndexEntry(input: IndexEntryInput): ProjectIndexEntry {
 
 // -- Exports ------------------------------------------------------------------
 
-export { buildIndexEntry, storedLyricLines };
 export type { IndexEntryInput, ProjectIndexEntry };
+export { buildIndexEntry, storedLyricLines };

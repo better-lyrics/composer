@@ -1,10 +1,10 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { backgroundTrack } from "insync/line-track";
 import { mergeEditedExport } from "@/test/edited-ttml";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Fixtures -----------------------------------------------------------------
 

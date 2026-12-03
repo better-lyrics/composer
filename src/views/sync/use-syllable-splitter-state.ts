@@ -1,19 +1,19 @@
-import { splitIdenticalSyllables } from "insync/commands/word-edits";
-import type { LanguagePiece } from "insync/language";
-import type { PositionalPieces } from "insync/language-pieces";
-import type { WordTiming } from "insync/word-timing";
+import { splitIdenticalSyllables } from "@braccato/insync/commands/word-edits";
+import type { LanguagePiece } from "@braccato/insync/language";
+import type { PositionalPieces } from "@braccato/insync/language-pieces";
+import { splitSyllablePieces, splitWordIntoSyllables } from "@braccato/insync/single-word-syllable-split";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { useCallback, useState } from "react";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useAlignmentStore } from "@/stores/alignment";
 import { useConfirm } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
 import { buildApplyToAllConfirmOptions } from "@/utils/apply-to-all-confirm-options";
-import { splitSyllablePieces, splitWordIntoSyllables } from "insync/single-word-syllable-split";
 import {
   type PairedSplitPoints,
   togglePrimarySplitPoint,
   toggleTransliterationSplitPoint,
 } from "@/views/sync/paired-split-points";
-import { useCallback, useState } from "react";
 
 // -- Types --------------------------------------------------------------------
 

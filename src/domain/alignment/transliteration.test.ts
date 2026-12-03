@@ -1,7 +1,7 @@
-import { sungTransliteration } from "@/domain/alignment/transliteration";
-import type { LyricLine } from "insync/line";
-import { type LegacyLine, legacyLine } from "@/test/legacy-languages";
+import type { LyricLine } from "@braccato/insync/line";
 import { describe, expect, it } from "vitest";
+import { sungTransliteration } from "@/domain/alignment/transliteration";
+import { type LegacyLine, legacyLine } from "@/test/legacy-languages";
 
 function line(text: string, transliteration?: string, extra: Partial<LegacyLine> = {}): LyricLine {
   return legacyLine({

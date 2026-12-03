@@ -1,19 +1,19 @@
-import { addGroupWithLines, updateGroup } from "insync/commands/group-edits";
-import { conformToInstance } from "insync/commands/instance-rows";
-import { instanceCount } from "insync/instance-enumerate";
+import { addGroupWithLines, updateGroup } from "@braccato/insync/commands/group-edits";
+import { conformToInstance } from "@braccato/insync/commands/instance-rows";
+import { instanceCount } from "@braccato/insync/instance-enumerate";
+import { pluralize } from "@braccato/insync/pluralize";
+import { useCallback } from "react";
+import { toast } from "sonner";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { livePlaybackTime } from "@/stores/audio";
 import { useConfirm } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
 import { showGroupActionToast, showGroupedToast } from "@/utils/group-toast";
-import { pluralize } from "insync/pluralize";
 import { type ConformFailure, conformLinesToInstance } from "@/views/timeline/conform-lines-to-instance";
 import { deleteGroupWithConfirm } from "@/views/timeline/delete-group-with-confirm";
 import { scrollToInstanceHeader } from "@/views/timeline/scroll-helpers";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import type { ContextMenuTargets } from "@/views/timeline/use-context-menu-targets";
-import { useCallback } from "react";
-import { toast } from "sonner";
 
 // -- Constants ----------------------------------------------------------------
 

@@ -1,17 +1,17 @@
-import { alignTrackToLine } from "insync/language-align";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
+import type { LineLanguage, LineTranslations, TransliterationSegment } from "@braccato/insync/language";
+import { alignTrackToLine } from "@braccato/insync/language-align";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
 import {
   lineTranslations,
   lineTransliteration,
   withLanguages,
   withoutTransliteration,
-} from "insync/language-line-languages";
-import type { LineLanguage, LineTranslations, TransliterationSegment } from "insync/language";
-import { withoutPieces } from "insync/language-side-pieces";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
+} from "@braccato/insync/language-line-languages";
+import { withoutPieces } from "@braccato/insync/language-side-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
 import type { TranslationLineResult, TransliterationLineResult } from "@/services/language-provider";
-import { isStructurallyEqual } from "insync/structural-equal";
 import { getSplitCharacter } from "@/utils/split-character";
 
 interface TransliterationGeneration {
@@ -145,5 +145,5 @@ function generatedLanguageUpdates(line: LyricLine, options: GeneratedLanguageOpt
   return isStructurallyEqual(languages, line.languages) ? {} : { languages };
 }
 
-export { generatedLanguageUpdates };
 export type { TranslationGeneration, TransliterationGeneration };
+export { generatedLanguageUpdates };

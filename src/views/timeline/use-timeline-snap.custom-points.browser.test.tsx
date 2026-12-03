@@ -1,15 +1,15 @@
-import { lineFromFields } from "insync/line-from-fields";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import type { Modifier } from "@dnd-kit/core";
+import { beforeEach, describe, expect, it } from "vitest";
+import { renderHook } from "vitest-browser-react";
 import { detectedGrid } from "@/domain/tempo/beat-grid";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { createLine, createWord, snapPoints } from "@/test/factories";
+import { getSplitCharacter } from "@/utils/split-character";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useTimelineSnap } from "@/views/timeline/use-timeline-snap";
-import type { Modifier } from "@dnd-kit/core";
-import { beforeEach, describe, expect, it } from "vitest";
-import { renderHook } from "vitest-browser-react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers ------------------------------------------------------------------
 

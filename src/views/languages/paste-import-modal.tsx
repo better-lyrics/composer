@@ -1,16 +1,17 @@
+import { pasteLanguageLines } from "@braccato/insync/commands/languages";
+import type { LineLanguage } from "@braccato/insync/language";
+import { alignTrackToLine, validateTransliterationAlignment } from "@braccato/insync/language-align";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import { lineTranslations, lineTransliteration, withLanguages } from "@braccato/insync/language-line-languages";
+import { wholeLineSegments } from "@braccato/insync/language-manual-segments";
+import { alignPastedLanguageLines } from "@braccato/insync/language-paste-import";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { pluralize } from "@braccato/insync/pluralize";
 import { IconAlertTriangle, IconArrowRight, IconCheck, IconFileImport } from "@tabler/icons-react";
 import { useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { pasteLanguageLines } from "insync/commands/languages";
-import { alignTrackToLine, validateTransliterationAlignment } from "insync/language-align";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { lineTranslations, lineTransliteration, withLanguages } from "insync/language-line-languages";
-import { wholeLineSegments } from "insync/language-manual-segments";
-import type { LineLanguage } from "insync/language";
-import { alignPastedLanguageLines } from "insync/language-paste-import";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useProjectStore } from "@/stores/project";
 import { Button } from "@/ui/button";
@@ -20,7 +21,6 @@ import { SegmentedControl } from "@/ui/segmented-control";
 import { Select } from "@/ui/select";
 import { StatusChip } from "@/ui/status-chip";
 import { cn } from "@/utils/cn";
-import { pluralize } from "insync/pluralize";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ---------------------------------------------------------------

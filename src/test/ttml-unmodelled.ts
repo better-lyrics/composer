@@ -1,10 +1,7 @@
-import { writeXmlChild, writeXmlElement } from "insync/xml-node";
-import { importableMetadata } from "insync/project-imported-metadata";
-import { normalizeLoadedMetadata } from "insync/project-normalize-metadata";
-import { parseTtml } from "insync/ttml/read";
-import { parseTtmlDocument } from "insync/ttml/read-helpers";
-import { MAIN_BEGIN_ATTRIBUTE, MAIN_END_ATTRIBUTE } from "insync/ttml/main-span";
-import { parseTtmlTimestamp } from "insync/ttml/timestamp";
+import { importableMetadata } from "@braccato/insync/project-imported-metadata";
+import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { MAIN_BEGIN_ATTRIBUTE, MAIN_END_ATTRIBUTE } from "@braccato/insync/ttml/main-span";
 import {
   elementRole,
   isModelledAttribute,
@@ -12,10 +9,14 @@ import {
   LYRIC_ROLES,
   modelledChildTest,
   type TtmlNode,
-} from "insync/ttml/modelled";
-import { storedChildren, storedElement, type XmlReadDocument, type XmlReadElement } from "insync/ttml/xml-read-tree";
-import { generateTTML } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+} from "@braccato/insync/ttml/modelled";
+import { parseTtml } from "@braccato/insync/ttml/read";
+import { parseTtmlDocument } from "@braccato/insync/ttml/read-helpers";
+import { parseTtmlTimestamp } from "@braccato/insync/ttml/timestamp";
+import { generateTTML } from "@braccato/insync/ttml/write";
+import type { XmlReadDocument, XmlReadElement } from "@braccato/insync/ttml/xml-read-tree";
+import { storedChildren, storedElement } from "@braccato/insync/ttml/xml-read-tree";
+import { writeXmlChild, writeXmlElement } from "@braccato/insync/xml-node";
 
 // -- Types --------------------------------------------------------------------
 

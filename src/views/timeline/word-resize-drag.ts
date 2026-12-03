@@ -1,7 +1,8 @@
-import { type BoundaryEdge, boundaryTarget, shouldRollNeighbour } from "insync/word-boundary";
-import { boundsOverlap } from "insync/word-overlap";
-import type { SyllablePosition } from "insync/word-syllable-groups";
-import type { WordTiming } from "insync/word-timing";
+import { type BoundaryEdge, boundaryTarget, shouldRollNeighbour } from "@braccato/insync/word-boundary";
+import { boundsOverlap } from "@braccato/insync/word-overlap";
+import type { SyllablePosition } from "@braccato/insync/word-syllable-groups";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { swallowTrailingClick } from "@/lib/swallow-trailing-click";
 import { useSettingsStore } from "@/stores/settings";
@@ -24,7 +25,6 @@ import {
   liveWordBounds,
   resizeChangedTiming,
 } from "@/views/timeline/word-resize-state";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // -- Types ---------------------------------------------------------------------
 

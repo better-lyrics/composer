@@ -1,11 +1,11 @@
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
 import {
+  resolveStretchTargets,
   STRETCH_EPS,
   type StretchSelectionRef,
-  resolveStretchTargets,
   selectedFiniteWords,
   selectionExtremes,
-} from "insync/selection-stretch-targets";
+} from "@braccato/insync/selection-stretch-targets";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------

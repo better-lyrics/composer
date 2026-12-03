@@ -1,4 +1,7 @@
-import { lineFromFields } from "insync/line-from-fields";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { Toaster } from "sonner";
+import { describe, expect, it } from "vitest";
+import { renderHook } from "vitest-browser-react";
 import { useLoadYouTubeSource } from "@/hooks/useLoadYouTubeSource";
 import { usePersistence } from "@/hooks/usePersistence";
 import { deleteProject, restoreOpenProject } from "@/lib/open-project";
@@ -9,17 +12,14 @@ import { loadProjectRecord } from "@/lib/project-storage";
 import { isProjectDeleted } from "@/lib/project-tombstones";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
-import { allowConsole } from "@/test/console-guard";
 import { createAudioFile } from "@/test/audio-fixtures";
+import { allowConsole } from "@/test/console-guard";
 import { createLine } from "@/test/factories";
 import { deleteDatabase, openAndCloseAtVersion } from "@/test/idb";
-import { render } from "@/test/render";
 import { seedStoredProject, songTitled } from "@/test/projects";
-import { Toaster } from "sonner";
-import { describe, expect, it } from "vitest";
-import { renderHook } from "vitest-browser-react";
-import { isYouTubeSourceFor } from "@/utils/youtube-source";
+import { render } from "@/test/render";
 import { getSplitCharacter } from "@/utils/split-character";
+import { isYouTubeSourceFor } from "@/utils/youtube-source";
 
 // -- Constants ----------------------------------------------------------------
 

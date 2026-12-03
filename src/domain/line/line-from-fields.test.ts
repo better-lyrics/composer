@@ -1,9 +1,9 @@
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText, trackText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { lineFromFields } from "insync/line-from-fields";
-import { lineText, trackText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { createLine, createWords } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("tracksFromFields", () => {
   it("timed syllables are today's words and the text reads back", () => {

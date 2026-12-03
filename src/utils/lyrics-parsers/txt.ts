@@ -1,8 +1,8 @@
-import { lineFromFields } from "insync/line-from-fields";
-import { readGeniusLyrics, readsAsGeniusLyrics } from "insync/lyrics-file-genius-text";
-import { type ParseResult, generateLineId } from "insync/parse-result";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { readGeniusLyrics, readsAsGeniusLyrics } from "@braccato/insync/lyrics-file-genius-text";
+import { generateLineId, type ParseResult } from "@braccato/insync/parse-result";
+import { cleanSplitCharacters } from "@braccato/insync/split-character-text";
 import { getSplitCharacter } from "@/utils/split-character";
-import { cleanSplitCharacters } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

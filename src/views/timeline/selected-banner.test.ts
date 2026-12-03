@@ -1,9 +1,9 @@
-import type { SyllableAddress } from "insync/selection-model";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { describe, expect, it } from "vitest";
 import { createLine, createWord, createWords } from "@/test/factories";
 import { wordAddress } from "@/test/word-address";
 import { selectedBannerInstance } from "@/views/timeline/selected-banner";
 import { getWordsInInstance } from "@/views/timeline/utils";
-import { describe, expect, it } from "vitest";
 
 // -- Fixtures -----------------------------------------------------------------
 

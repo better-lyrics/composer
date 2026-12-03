@@ -1,13 +1,13 @@
+import { lineTranslations, lineTransliteration } from "@braccato/insync/language-line-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { isWordSynced } from "@braccato/insync/line-predicates";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { keyedExportLines } from "@braccato/insync/ttml/line-keys";
 import { expect } from "vitest";
-import { lineTranslations, lineTransliteration } from "insync/language-line-languages";
-import type { LyricLine } from "insync/line";
-import { isWordSynced } from "insync/line-predicates";
-import { lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
 import type { EditedTtmlProject } from "@/test/edited-ttml-projects";
 import { stripSplitCharacter } from "@/utils/split-character";
-import { keyedExportLines } from "insync/ttml/line-keys";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Types --------------------------------------------------------------------
 
@@ -122,6 +122,7 @@ function editLineText(
 
 // -- Exports ------------------------------------------------------------------
 
+export type { EditCase, EditOperation };
 export {
   editLineText,
   editParagraph,
@@ -133,4 +134,3 @@ export {
   swapParagraphs,
   timedAt,
 };
-export type { EditCase, EditOperation };

@@ -1,17 +1,17 @@
-import { fieldUpdates } from "@/test/field-updates";
-import { roleWords } from "insync/line-track";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { roleWords } from "@braccato/insync/line-track";
+import { applyWordPatch } from "@braccato/insync/word-patch";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { beforeEach, describe, expect, it } from "vitest";
 import { manualGrid } from "@/domain/tempo/grid-edits";
-import type { WordTiming } from "insync/word-timing";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { createLine, createWord } from "@/test/factories";
+import { fieldUpdates } from "@/test/field-updates";
 import { render } from "@/test/render";
-import { applyWordPatch } from "insync/word-patch";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { WordTrack } from "@/views/timeline/word-track";
-import { beforeEach, describe, expect, it } from "vitest";
-import { lineEditCommand } from "insync/commands/line-edits";
 
 // -- Constants -----------------------------------------------------------------
 

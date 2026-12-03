@@ -1,11 +1,11 @@
-import { patchOf, updatedLine } from "@/test/field-updates";
-import { roleWords } from "insync/line-track";
+import type { LineUpdate } from "@braccato/insync/line";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { wordBoundaryEdit, wordRetimeEdit } from "@braccato/insync/timing-main-word-ops";
 import { describe, expect, it } from "vitest";
 import { createLine } from "@/test/factories";
-import { bgOps, retimeInto, makeLine, wordsOps } from "@/test/word-timing-harness";
-import type { LineUpdate } from "insync/line";
-import { wordBoundaryEdit, wordRetimeEdit } from "insync/timing-main-word-ops";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { patchOf, updatedLine } from "@/test/field-updates";
+import { bgOps, makeLine, retimeInto, wordsOps } from "@/test/word-timing-harness";
 
 describe("createWordTimingOps: early returns", () => {
   it("nudgeBegin no-ops when line missing", () => {

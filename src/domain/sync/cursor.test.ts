@@ -1,15 +1,15 @@
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import {
   advanceCursor,
   isCursorPastEnd,
   nextSyncableLineIndex,
-  prevSyncableLineIndex,
   previousSlot,
+  prevSyncableLineIndex,
   resolveSyncCursor,
   slotBounds,
-} from "insync/sync-cursor";
-import { createLine } from "@/test/factories";
+} from "@braccato/insync/sync-cursor";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createLine } from "@/test/factories";
 
 const word = (text: string, begin: number, end: number) => ({ text, begin, end });
 const blank = () => createLine({ text: "" });

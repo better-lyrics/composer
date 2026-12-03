@@ -1,19 +1,19 @@
-import { describe, expect, it } from "vitest";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import type { LineLanguage } from "insync/language";
+import type { LineLanguage } from "@braccato/insync/language";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
 import {
   alignmentNeedsReview,
   confirmTransliterationAlignment,
   getLanguageReviewItems,
   getLanguageReviewTracks,
   isTransliterationSourceStale,
-} from "insync/language-review";
-import type { V3TransliterationTrack } from "insync/language-v3-languages";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
+} from "@braccato/insync/language-review";
+import type { V3TransliterationTrack } from "@braccato/insync/language-v3-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { describe, expect, it } from "vitest";
 import { withFields } from "@/test/field-updates";
 import { legacyLine, legacyTrack } from "@/test/legacy-languages";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("getLanguageReviewItems", () => {
   it("reports stale alternate-language tracks by line", () => {

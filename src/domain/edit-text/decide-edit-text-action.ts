@@ -1,11 +1,11 @@
+import { editTextWithRewrittenRows } from "@braccato/insync/edit-text";
+import { diffEditTextChange, withMovedTextDetached } from "@braccato/insync/edit-text-diff-edit-text";
+import { type BackgroundRange, NO_RANGES, type ShownEditText } from "@braccato/insync/edit-text-shown-row";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { InstanceAnchors } from "@braccato/insync/group-template-copy";
+import { type CarriedSplit, carryTemplateEdits } from "@braccato/insync/group-template-edit";
+import type { LyricLine } from "@braccato/insync/line";
 import { editRows, shownWithRewrittenRows } from "@/domain/edit-text/background-ranges";
-import { diffEditTextChange, withMovedTextDetached } from "insync/edit-text-diff-edit-text";
-import { editTextWithRewrittenRows } from "insync/edit-text";
-import { type BackgroundRange, NO_RANGES, type ShownEditText } from "insync/edit-text-shown-row";
-import type { LinkGroup } from "insync/group";
-import type { InstanceAnchors } from "insync/group-template-copy";
-import { type CarriedSplit, carryTemplateEdits } from "insync/group-template-edit";
-import type { LyricLine } from "insync/line";
 import { textToLyricLines } from "@/utils/lyrics-text";
 
 // -- Types --------------------------------------------------------------------

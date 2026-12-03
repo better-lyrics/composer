@@ -1,12 +1,12 @@
+import type { Agent } from "@braccato/insync/agent";
+import { lineText } from "@braccato/insync/line-text";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML } from "@braccato/insync/ttml/write";
+import { newWordId } from "@braccato/insync/word-id";
 import { describe, expect, it } from "vitest";
-import type { Agent } from "insync/agent";
-import { lineText } from "insync/line-text";
-import type { ProjectMetadata } from "insync/metadata";
-import { newWordId } from "insync/word-id";
 import { type LegacyLine, legacyLine, legacyView } from "@/test/legacy-languages";
 import { parseLyricsFile } from "@/utils/lyrics-parsers";
-import { generateTTML } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const metadata: ProjectMetadata = { title: "Languages", artists: [], album: "", duration: 10, language: "ja" };
 const agents: Agent[] = [{ id: "v1", type: "person", name: "Lead" }];

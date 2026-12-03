@@ -1,7 +1,7 @@
-import type { PositionalPieces } from "insync/language-pieces";
-import type { WordTiming } from "insync/word-timing";
-import type { useSyncHandlers } from "@/hooks/useSyncHandlers";
+import type { PositionalPieces } from "@braccato/insync/language-pieces";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { useSyncHandlers } from "@/hooks/useSyncHandlers";
 
 // -- Interfaces ---------------------------------------------------------------
 
@@ -86,5 +86,5 @@ function useRowCallbacks(handlers: SyncLineListHandlers): (index: number) => Row
 
 // -- Exports ------------------------------------------------------------------
 
-export { useRowCallbacks };
 export type { SyncLineListHandlers };
+export { useRowCallbacks };

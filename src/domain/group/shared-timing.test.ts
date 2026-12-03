@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import {
   firstFullyTimedInstance,
   instancesInLineOrder,
@@ -8,10 +7,11 @@ import {
   sharesTiming,
   timeRangeResolver,
   wholeSongRange,
-} from "insync/group-shared-timing";
+} from "@braccato/insync/group-shared-timing";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { describe, expect, it } from "vitest";
 import { chorus } from "@/test/chorus-lines";
 import { createGroup, createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("keepsOwnTiming", () => {
   it("is true only for an own-timing instance of a sharing group", () => {

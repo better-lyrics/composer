@@ -1,7 +1,7 @@
-import { instanceKey } from "insync/instance-key";
-import { isLinked } from "insync/instance-predicates";
-import type { LyricLine } from "insync/line";
-import type { SyllableAddress } from "insync/selection-model";
+import { instanceKey } from "@braccato/insync/instance-key";
+import { isLinked } from "@braccato/insync/instance-predicates";
+import type { LyricLine } from "@braccato/insync/line";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
 import { followedLineAt } from "@/views/timeline/followed-line";
 import type { RowLayout } from "@/views/timeline/utils";
 

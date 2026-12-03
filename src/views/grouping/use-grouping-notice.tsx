@@ -1,22 +1,22 @@
-import { groupRepeatingSections } from "insync/commands/group-edits";
-import { NOTHING_SHARED } from "insync/group-plans";
-import type { SharingOutcome } from "insync/group-shared-placement";
+import { groupRepeatingSections } from "@braccato/insync/commands/group-edits";
+import { NOTHING_SHARED } from "@braccato/insync/group-plans";
+import type { SharingOutcome } from "@braccato/insync/group-shared-placement";
+import { pluralize } from "@braccato/insync/pluralize";
+import { IconBulb, IconLink } from "@tabler/icons-react";
+import { useMemo } from "react";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { type NoticeKind, hiddenByDismissal } from "@/ui/notices/notice-model";
+import { hiddenByDismissal, type NoticeKind } from "@/ui/notices/notice-model";
 import {
   replacedOwnTimingNote,
   showGroupActionToast,
   showKeptOwnTimingToast,
   showReplacedOwnTimingToast,
 } from "@/utils/group-toast";
-import { pluralize } from "insync/pluralize";
 import { groupingSuggestions } from "@/views/grouping/grouping-suggestions";
 import type { RepeatingSection } from "@/views/grouping/repeating-sections";
-import { IconBulb, IconLink } from "@tabler/icons-react";
-import { useMemo } from "react";
 
 const MODAL_LINE_MAX = 80;
 const MODAL_LINE_LIMIT = 6;

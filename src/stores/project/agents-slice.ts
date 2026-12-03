@@ -1,6 +1,6 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import type { AgentActions, AgentsState, ProjectStore } from "@/stores/project/types";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
 import type { StateCreator } from "zustand";
+import type { AgentActions, AgentsState, ProjectStore } from "@/stores/project/types";
 
 // -- Initial State ------------------------------------------------------------
 
@@ -32,4 +32,4 @@ const createAgentsSlice: StateCreator<ProjectStore, [], [], AgentsState & AgentA
 
 // -- Exports ------------------------------------------------------------------
 
-export { createAgentsSlice, createAgentsInitialState };
+export { createAgentsInitialState, createAgentsSlice };

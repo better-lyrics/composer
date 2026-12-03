@@ -1,18 +1,18 @@
-import { mainTrack, roleWords } from "insync/line-track";
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack, roleWords } from "@braccato/insync/line-track";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { renderHook } from "vitest-browser-react";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
-import { useTimelineDnd } from "@/views/timeline/use-timeline-dnd";
+import { getSplitCharacter } from "@/utils/split-character";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
+import { useTimelineDnd } from "@/views/timeline/use-timeline-dnd";
 import {
-  POINTER_Y_MAIN,
   installScrollHost,
   makeCursorTargetingEvent,
   makeCursorTargetingStartEvent,
+  POINTER_Y_MAIN,
 } from "@/views/timeline/use-timeline-dnd.test-helpers";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { renderHook } from "vitest-browser-react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 type Opts = Parameters<typeof makeCursorTargetingEvent>[0];
 

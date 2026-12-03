@@ -1,7 +1,7 @@
-import { type Ms, msFromSeconds, secondsFromMs } from "insync/time";
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import type { WordTiming } from "insync/word-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { type Ms, msFromSeconds, secondsFromMs } from "@braccato/insync/time";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
@@ -81,6 +81,7 @@ function readAlignedWith(value: unknown): string[] {
 
 // -- Exports ------------------------------------------------------------------
 
+export type { AlignedTimings, FingerprintSpans };
 export {
   fingerprintChanged,
   fingerprintSpans,
@@ -89,4 +90,3 @@ export {
   timingFingerprint,
   v3TimingFingerprint,
 };
-export type { AlignedTimings, FingerprintSpans };

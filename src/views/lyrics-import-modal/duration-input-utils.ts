@@ -1,4 +1,4 @@
-import { formatTime } from "insync/format-time";
+import { formatTime } from "@braccato/insync/format-time";
 
 // -- Helpers ------------------------------------------------------------------
 

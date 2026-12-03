@@ -1,8 +1,8 @@
-import { lineTransliteration } from "insync/language-line-languages";
-import { pieceOf } from "insync/language-pieces";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { trackRole, trackWords, type WordTrack } from "insync/line-track";
+import { lineTransliteration } from "@braccato/insync/language-line-languages";
+import { pieceOf } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { trackRole, trackWords, type WordTrack } from "@braccato/insync/line-track";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Functions ----------------------------------------------------------------

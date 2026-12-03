@@ -1,17 +1,17 @@
-import { shareGroupTiming } from "insync/commands/group-edits";
-import { NOTHING_SHARED } from "insync/group-plans";
-import type { SharingOutcome } from "insync/group-shared-placement";
-import { type SharedTimingSuggestion, sharedTimingSuggestions } from "insync/group-shared-timing-suggestions";
-import { useAudioStore } from "@/stores/audio";
-import { useProjectStore } from "@/stores/project";
-import { type NoticeKind, hiddenByDismissal } from "@/ui/notices/notice-model";
-import { showKeptOwnTimingToast, showReplacedOwnTimingToast } from "@/utils/group-toast";
-import { pluralWord, pluralize } from "insync/pluralize";
-import { songEndOrUnbounded } from "insync/song-end";
-import { shareGroupTimingWithUndo } from "@/views/timeline/share-group-timing";
+import { shareGroupTiming } from "@braccato/insync/commands/group-edits";
+import { NOTHING_SHARED } from "@braccato/insync/group-plans";
+import type { SharingOutcome } from "@braccato/insync/group-shared-placement";
+import { type SharedTimingSuggestion, sharedTimingSuggestions } from "@braccato/insync/group-shared-timing-suggestions";
+import { pluralize, pluralWord } from "@braccato/insync/pluralize";
+import { songEndOrUnbounded } from "@braccato/insync/song-end";
 import { IconClock } from "@tabler/icons-react";
 import { useMemo } from "react";
+import { useAudioStore } from "@/stores/audio";
+import { useProjectStore } from "@/stores/project";
+import { hiddenByDismissal, type NoticeKind } from "@/ui/notices/notice-model";
+import { showKeptOwnTimingToast, showReplacedOwnTimingToast } from "@/utils/group-toast";
 import { getSplitCharacter } from "@/utils/split-character";
+import { shareGroupTimingWithUndo } from "@/views/timeline/share-group-timing";
 
 // -- Functions ----------------------------------------------------------------
 

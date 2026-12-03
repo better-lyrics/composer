@@ -1,7 +1,7 @@
-import { isLinked } from "insync/instance-predicates";
-import type { LyricLine } from "insync/line";
-import { isAddressed } from "insync/selection-identity";
-import type { SyllableAddress } from "insync/selection-model";
+import { isLinked } from "@braccato/insync/instance-predicates";
+import type { LyricLine } from "@braccato/insync/line";
+import { isAddressed } from "@braccato/insync/selection-identity";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
 import { getWordsInInstance } from "@/views/timeline/utils";
 
 // -- Types --------------------------------------------------------------------

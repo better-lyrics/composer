@@ -1,10 +1,10 @@
-import { lineStarts, startedLineIndex } from "insync/line-at-time";
+import { formatTime } from "@braccato/insync/format-time";
+import { lineStarts, startedLineIndex } from "@braccato/insync/line-at-time";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
-import { formatTime } from "insync/format-time";
 import { playheadTime } from "@/views/timeline/playhead-time";
-import { useLayoutEffect, useMemo, useRef } from "react";
 
 // -- Helpers ------------------------------------------------------------------
 

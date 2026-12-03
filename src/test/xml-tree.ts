@@ -1,4 +1,4 @@
-import type { XmlReadElement, XmlReadNode } from "insync/ttml/xml-read-tree";
+import type { XmlReadElement, XmlReadNode } from "@braccato/insync/ttml/xml-read-tree";
 
 // -- Types --------------------------------------------------------------------
 

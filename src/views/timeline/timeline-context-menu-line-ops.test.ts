@@ -2,12 +2,12 @@
  * @vitest-environment node
  */
 
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack, roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { lineFromFields } from "insync/line-from-fields";
-import { mainTrack, roleWords } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // These pin the Task 1.4 contract: gutter add/delete operations on a project
 // containing line-synced rows must NOT flip those rows to word-synced.

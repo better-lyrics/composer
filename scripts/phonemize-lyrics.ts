@@ -17,6 +17,9 @@
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { pinyin } from "pinyin-pro";
 import { type G2pContext, lineToPhoneUnits } from "@/audio/alignment/hubertfa/g2p";
 import { createJapaneseReader } from "@/audio/alignment/hubertfa/japanese-tokenizer";
 import { parseDictionary } from "@/audio/alignment/hubertfa/lexicon";
@@ -24,9 +27,6 @@ import { parsePhoneTable } from "@/audio/alignment/hubertfa/readers/phone-table"
 import { hasHan } from "@/domain/alignment/cjk";
 import { lineReadingFor } from "@/domain/alignment/language";
 import { alignmentWordParts } from "@/domain/alignment/words";
-import { lineFromFields } from "insync/line-from-fields";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
-import { pinyin } from "pinyin-pro";
 
 interface InputLine {
   id: unknown;

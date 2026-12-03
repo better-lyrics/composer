@@ -1,19 +1,18 @@
-import { fieldsOfLine } from "insync/line-from-fields";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 import { renderHook } from "vitest-browser-react";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { assignBinding } from "@/stores/shortcut-bindings";
-import { snapPoints } from "@/test/factories";
-import { createLine } from "@/test/factories";
+import { createLine, snapPoints } from "@/test/factories";
 import { legacyLine } from "@/test/legacy-languages";
 import { storedWordAddress } from "@/test/word-address";
+import { getSplitCharacter } from "@/utils/split-character";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useTimelineKeyboard } from "@/views/timeline/use-timeline-keyboard";
-import { getSplitCharacter } from "@/utils/split-character";
 
 describe("useTimelineKeyboard", () => {
   it("toggles snap when the snap shortcut is pressed in the timeline scope", async () => {

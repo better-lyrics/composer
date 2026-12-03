@@ -1,12 +1,16 @@
-import { instanceKey, lineInstanceKey } from "insync/instance-key";
-import { retimeWord } from "insync/commands/word-timing";
-import type { WordTrack } from "insync/line-track";
-import { addressAt } from "insync/selection-resolve";
-import type { WordTiming } from "insync/word-timing";
+import { retimeWord } from "@braccato/insync/commands/word-timing";
+import { instanceKey, lineInstanceKey } from "@braccato/insync/instance-key";
+import type { WordTrack } from "@braccato/insync/line-track";
+import { addressAt } from "@braccato/insync/selection-resolve";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { type RefObject, useCallback, useMemo } from "react";
+import { Virtuoso } from "react-virtuoso";
 import { useOpenProjectId } from "@/hooks/useOpenProjectId";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
+import { getSplitCharacter } from "@/utils/split-character";
+import { type DrawnRow, getDrawnRows } from "@/views/timeline/drawn-rows";
 import { GROUP_HEADER_HEIGHT, GroupHeaderRow } from "@/views/timeline/group-header-row";
 import { LineRow, type LineWordUpdate } from "@/views/timeline/line-row";
 import { useOverviewBandHeight } from "@/views/timeline/overview-band-height";
@@ -14,10 +18,6 @@ import { PitchRowsScope } from "@/views/timeline/pitch/pitch-rows";
 import { emptyBgRowHeight, lineRowHeight } from "@/views/timeline/row-geometry";
 import { ScrollEndPadding } from "@/views/timeline/scroll-end-padding";
 import { GUTTER_WIDTH, useTimelineStore } from "@/views/timeline/timeline-store";
-import { type DrawnRow, getDrawnRows } from "@/views/timeline/drawn-rows";
-import { type RefObject, useCallback, useMemo } from "react";
-import { Virtuoso } from "react-virtuoso";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

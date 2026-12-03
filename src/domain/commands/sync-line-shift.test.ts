@@ -1,12 +1,12 @@
+import { retimeSyncWord, shiftSyncLine } from "@braccato/insync/commands/sync";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { retimeSyncWord, shiftSyncLine } from "insync/commands/sync";
-import { withSeededBackground } from "insync/line-background";
-import { fieldsOfLine } from "insync/line-from-fields";
-import { lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function seedLine(begin: number, end: number): void {
   useProjectStore.setState({

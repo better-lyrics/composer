@@ -1,15 +1,16 @@
 /**
  * @vitest-environment node
  */
+
+import type { LinkGroup } from "@braccato/insync/group";
+import { carryTemplateEdits } from "@braccato/insync/group-template-edit";
+import type { LyricLine } from "@braccato/insync/line";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import type { LinkGroup } from "insync/group";
-import { carryTemplateEdits } from "insync/group-template-edit";
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
 import { withFields } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const ownTiming: LinkGroup = { id: "g1", label: "Chorus", color: "#f472b6", templateVersion: 1 };
 const shared: LinkGroup = { ...ownTiming, sharesTiming: true };

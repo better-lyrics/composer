@@ -1,12 +1,12 @@
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { skippedLineCount } from "@braccato/insync/parse-result";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { effectiveBounds } from "insync/line-bounds";
-import { lineText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { SINGER_TAGGED_LRC } from "@/test/lrc-fixtures";
 import { parseLyricsFile } from "@/utils/lyrics-parsers";
 import { parseLrcClock } from "@/utils/lyrics-parsers/lrc";
-import { skippedLineCount } from "insync/parse-result";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const RUMORS_LRC = `[ti:Rumors]
 [ar:Test Artist]

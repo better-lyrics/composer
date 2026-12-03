@@ -1,14 +1,14 @@
-import { useMemo } from "react";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { useSettingsStore } from "@/stores/settings";
 import {
   type ExtractOptions,
   extractBackgroundVocals,
   extractionSlot,
   refusesExtraction,
-} from "insync/background-vocal-extraction";
-import { backgroundNeedsOnePair } from "insync/background-vocal-one-pair";
+} from "@braccato/insync/background-vocal-extraction";
+import { backgroundNeedsOnePair } from "@braccato/insync/background-vocal-one-pair";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
+import { useMemo } from "react";
+import { useSettingsStore } from "@/stores/settings";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------

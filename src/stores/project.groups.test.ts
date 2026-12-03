@@ -1,23 +1,22 @@
-import { fieldsOfLine } from "insync/line-from-fields";
-import { fieldUpdates } from "@/test/field-updates";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LineTemplate } from "insync/group-template";
-import type { LinkGroup } from "insync/group";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { addGroup, addGroupWithLines, removeGroup, updateGroup } from "@braccato/insync/commands/group-edits";
+import { addInstance, detachLine, removeInstance, shiftInstance } from "@braccato/insync/commands/instance-edits";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { splitWord } from "@braccato/insync/commands/word-structure";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LineTemplate } from "@braccato/insync/group-template";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 /**
  * @vitest-environment node
  */
-import { newWordId } from "insync/word-id";
-import { useProjectStore } from "@/stores/project";
+import { newWordId } from "@braccato/insync/word-id";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { addGroup, addGroupWithLines, removeGroup, updateGroup } from "insync/commands/group-edits";
-import { addInstance, detachLine, removeInstance, shiftInstance } from "insync/commands/instance-edits";
-import { pasteLines } from "insync/commands/instance-rows";
-import { splitWord } from "insync/commands/word-structure";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { useProjectStore } from "@/stores/project";
+import { fieldUpdates } from "@/test/field-updates";
 
 const SONG_LENGTH = 300;
 

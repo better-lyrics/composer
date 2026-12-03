@@ -1,5 +1,5 @@
-import type { LyricLine } from "insync/line";
-import { lineStarts, startedLineIndex } from "insync/line-at-time";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineStarts, startedLineIndex } from "@braccato/insync/line-at-time";
 
 // -- Types ---------------------------------------------------------------------
 
@@ -100,4 +100,4 @@ function paintTimelineLights(
 
 // -- Exports -------------------------------------------------------------------
 
-export { LIGHT_ATTRIBUTES, createTimelineLights, paintTimelineLights };
+export { createTimelineLights, LIGHT_ATTRIBUTES, paintTimelineLights };

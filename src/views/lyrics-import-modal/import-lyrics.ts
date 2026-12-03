@@ -1,15 +1,26 @@
-import { partsAfterLineChange } from "insync/part-membership";
-import type { LyricLine } from "insync/line";
+import { type ExtractOptions, extractBackgroundVocals } from "@braccato/insync/background-vocal-extraction";
+import { detectNonLatinLanguage } from "@braccato/insync/language-script-detection";
+import type { LyricLine } from "@braccato/insync/line";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { hasAnyTiming } from "@braccato/insync/line-predicates";
+import { lineText } from "@braccato/insync/line-text";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import {
+  hasUnsupportedTags,
+  type ParseIssue,
+  type ParseResult,
+  skippedLineCount,
+  skippedLinesMessage,
+  UNSUPPORTED_LRC_TAGS_MESSAGE,
+} from "@braccato/insync/parse-result";
+import { partsAfterLineChange } from "@braccato/insync/part-membership";
+import { pluralize } from "@braccato/insync/pluralize";
+import { importableMetadata } from "@braccato/insync/project-imported-metadata";
+import { songEndOrUnbounded } from "@braccato/insync/song-end";
 import { useMemo } from "react";
 import { toast } from "sonner";
-import { detectNonLatinLanguage } from "insync/language-script-detection";
-import { withSeededBackground } from "insync/line-background";
-import { hasAnyTiming } from "insync/line-predicates";
-import { lineText } from "insync/line-text";
 import type { LyricsSearchResult } from "@/domain/lyrics-search/result";
-import { importableMetadata } from "insync/project-imported-metadata";
 import { hasLyricLines } from "@/domain/project/lyrics-presence";
-import type { ProjectMetadata } from "insync/metadata";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import type { ProjectFile } from "@/lib/project-file";
 import { linesFromSaved } from "@/lib/saved-project";
@@ -19,20 +30,9 @@ import { useImportModalStore } from "@/stores/import-modal-store";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { settingsExtractOptions, useExtractOptions } from "@/stores/settings-extract-options";
-import { type ExtractOptions, extractBackgroundVocals } from "insync/background-vocal-extraction";
 import { PARSERS, parseLyricsFile } from "@/utils/lyrics-parsers";
-import {
-  type ParseIssue,
-  type ParseResult,
-  UNSUPPORTED_LRC_TAGS_MESSAGE,
-  hasUnsupportedTags,
-  skippedLineCount,
-  skippedLinesMessage,
-} from "insync/parse-result";
-import { pluralize } from "insync/pluralize";
-import { songEndOrUnbounded } from "insync/song-end";
-import { distributeLinesTiming } from "@/views/timeline/utils";
 import { getSplitCharacter } from "@/utils/split-character";
+import { distributeLinesTiming } from "@/views/timeline/utils";
 
 // -- Types --------------------------------------------------------------------
 
@@ -237,6 +237,7 @@ function useImportContext(sourceLabel: string): ImportContext {
 
 // -- Exports ------------------------------------------------------------------
 
+export type { ImportContext, ImportSourceInfo, LyricsRead };
 export {
   currentImportContext,
   importLyrics,
@@ -246,4 +247,3 @@ export {
   replaceWithParsedLyrics,
   useImportContext,
 };
-export type { ImportContext, ImportSourceInfo, LyricsRead };

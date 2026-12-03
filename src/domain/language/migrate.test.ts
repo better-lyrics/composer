@@ -1,9 +1,9 @@
+import { migrateLegacyTransliterationLine } from "@braccato/insync/language-migrate";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { migrateLegacyTransliterationLine } from "insync/language-migrate";
-import type { LyricLine } from "insync/line";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { type LegacyLine, legacyLine, legacyWords } from "@/test/legacy-languages";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function oldLine(overrides: Partial<LegacyLine> = {}): LyricLine {
   return legacyLine({

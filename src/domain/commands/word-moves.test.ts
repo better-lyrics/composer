@@ -2,19 +2,19 @@
  * @vitest-environment node
  */
 
-import { pasteLyrics } from "insync/commands/edit-text";
-import { duplicateWords, moveWords, moveWordsAcrossLines } from "insync/commands/word-moves";
-import type { LinkGroup } from "insync/group";
-import { pieceOf, trackPieces } from "insync/language-pieces";
-import type { LineLanguages } from "insync/language";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, type WordTrack } from "insync/line-track";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
-import { addressOf } from "insync/selection-resolve";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { duplicateWords, moveWords, moveWordsAcrossLines } from "@braccato/insync/commands/word-moves";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LineLanguages } from "@braccato/insync/language";
+import { pieceOf, trackPieces } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, type WordTrack } from "@braccato/insync/line-track";
+import { addressOf } from "@braccato/insync/selection-resolve";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createLine, createWord } from "@/test/factories";
-import { beforeEach, describe, expect, it } from "vitest";
 
 const drift = createWord({ text: "drift", begin: 2, end: 2.5 });
 

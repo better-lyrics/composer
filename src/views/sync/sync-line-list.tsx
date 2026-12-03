@@ -1,22 +1,22 @@
+import type { LinkGroup } from "@braccato/insync/group";
+import { instancePositionsByLineId } from "@braccato/insync/instance-enumerate";
+import { isLinked } from "@braccato/insync/instance-predicates";
+import type { LanguageDisplayLine } from "@braccato/insync/language-display";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { drawnSyllables, drawnUntimedSyllables } from "@braccato/insync/line-drawn-track";
+import { isLineSynced } from "@braccato/insync/line-predicates";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import type { SkippedInstance } from "@braccato/insync/sync-skipped-instances";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ListItem, Virtuoso, type VirtuosoHandle } from "react-virtuoso";
-import type { LinkGroup } from "insync/group";
-import { instancePositionsByLineId } from "insync/instance-enumerate";
-import { isLinked } from "insync/instance-predicates";
-import type { LanguageDisplayLine } from "insync/language-display";
-import { effectiveBounds } from "insync/line-bounds";
-import { drawnSyllables, drawnUntimedSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { isLineSynced } from "insync/line-predicates";
-import { backgroundText, lineText } from "insync/line-text";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import type { SkippedInstance } from "insync/sync-skipped-instances";
 import { useScrollParent } from "@/hooks/use-scroll-parent";
 import { cancelNextFrame, nextFrame } from "@/lib/frame-loop";
+import { getSplitCharacter } from "@/utils/split-character";
 import { ScrollableLine, type ScrollableLineLinkInfo } from "@/views/sync/scrollable-line";
 import { SkippedInstanceBand } from "@/views/sync/skipped-instance-band";
 import { type SyncLineListHandlers, useRowCallbacks } from "@/views/sync/use-row-callbacks";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ---------------------------------------------------------------
 

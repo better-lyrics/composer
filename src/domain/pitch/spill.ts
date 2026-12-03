@@ -1,8 +1,8 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { trackRole } from "insync/line-track";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import type { Bounds } from "@braccato/insync/word-bounds";
 import type { PitchPoint } from "@/domain/pitch/track";
-import type { Bounds } from "insync/word-bounds";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Constants ----------------------------------------------------------------

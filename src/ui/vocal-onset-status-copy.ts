@@ -1,4 +1,4 @@
-import { pluralize } from "insync/pluralize";
+import { pluralize } from "@braccato/insync/pluralize";
 
 const DETECTING_VOCAL_ONSETS = "Detecting vocal onsets";
 

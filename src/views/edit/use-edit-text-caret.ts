@@ -1,12 +1,12 @@
+import { caretThroughRedraw, shiftCaretPastRewrittenRows } from "@braccato/insync/edit-text";
+import { type ShownEditText, shownEditText } from "@braccato/insync/edit-text-shown-row";
+import type { LyricLine } from "@braccato/insync/line";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { caretThroughRedraw, shiftCaretPastRewrittenRows } from "insync/edit-text";
-import { type ShownEditText, shownEditText } from "insync/edit-text-shown-row";
-import type { LyricLine } from "insync/line";
 import { changedRegion } from "@/domain/edit-text/background-ranges";
 import { cancelNextFrame, nextFrame } from "@/lib/frame-loop";
 import { useProjectStore } from "@/stores/project";
-import { scrollCaretIntoView } from "@/views/edit/textarea-caret-view";
 import { getSplitCharacter } from "@/utils/split-character";
+import { scrollCaretIntoView } from "@/views/edit/textarea-caret-view";
 
 interface PendingCaret {
   typedText: string;

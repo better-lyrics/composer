@@ -1,8 +1,9 @@
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { skippedLinesMessage } from "@braccato/insync/parse-result";
+import { normalizeLanguageTag } from "@braccato/insync/project-language";
 import { toast } from "sonner";
 import { artistCredit } from "@/domain/project/display-title";
 import type { ProjectIndexEntry } from "@/domain/project/index-entry";
-import { normalizeLanguageTag } from "insync/project-language";
-import type { ProjectMetadata } from "insync/metadata";
 import { projectsByLyricId } from "@/domain/unison/linked-projects";
 import { isOwnLyric, lyricOwnerName } from "@/domain/unison/ownership";
 import { openProject } from "@/lib/open-project";
@@ -11,17 +12,16 @@ import { getQueryImportSettled } from "@/lib/persistence-settled";
 import type { UnisonLyric, UnisonLyricsFormat } from "@/lib/unison/api-types";
 import { readUnisonSession } from "@/lib/unison/session";
 import {
-  type VideoProjectStart,
   announceVideoProject,
   createVideoProject,
   loadVideoProject,
   startVideoProject,
+  type VideoProjectStart,
 } from "@/lib/unison/video-project";
 import { useProjectStore } from "@/stores/project";
 import { EDITOR_PATH } from "@/utils/app-routes";
 import { normalizeIsrc } from "@/utils/isrc";
 import type { ParseResult } from "@/utils/lyrics-parsers";
-import { skippedLinesMessage } from "insync/parse-result";
 import { ownerLyric } from "@/utils/unison-suggest-copy";
 import { showLinkedProjectReopenedToast, showSuggestOpenedToast } from "@/utils/unison-toast";
 import { type LyricsRead, readLyricsFile, replaceWithParsedLyrics } from "@/views/lyrics-import-modal/import-lyrics";

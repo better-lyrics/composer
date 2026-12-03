@@ -1,13 +1,13 @@
-import { docFromFlatLines } from "insync/group-doc-from-flat-lines";
-import { flattenBody } from "insync/group-flatten";
-import { isInstanceSpan, type LyricDoc } from "insync/group";
-import { sameToTheMs } from "insync/group-read-instance";
-import type { LyricLine } from "insync/line";
+import { isInstanceSpan, type LyricDoc } from "@braccato/insync/group";
+import { docFromFlatLines } from "@braccato/insync/group-doc-from-flat-lines";
+import { flattenBody } from "@braccato/insync/group-flatten";
+import { sameToTheMs } from "@braccato/insync/group-read-instance";
+import type { LyricLine } from "@braccato/insync/line";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
 import { linesFromSaved, type StoredProject, upgradeSavedProject } from "@/lib/saved-project";
 import { compareExports, type ExportDifference } from "@/test/export-equality";
 import { type InstanceDrift, sharedInstanceDrift } from "@/test/shared-instance-drift";
-import { isStructurallyEqual } from "insync/structural-equal";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Types --------------------------------------------------------------------
 

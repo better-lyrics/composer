@@ -1,11 +1,12 @@
 /**
  * @vitest-environment node
  */
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
+
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
 import { findMatchingTemplate, linesStructurallyEqual, structurallyEqualLineSequences } from "./structural-match";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const baseLine: LyricLine = lineFromFields({ id: "x", text: "I love you", agentId: "v1" }, DEFAULT_SPLIT_CHARACTER);
 

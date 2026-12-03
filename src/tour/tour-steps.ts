@@ -1,13 +1,13 @@
-import { isLineTimed } from "insync/line-sync-progress";
+import { isLineTimed } from "@braccato/insync/line-sync-progress";
+import { escapeXmlText } from "@braccato/insync/xml-node";
+import type { DriveStep } from "driver.js";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
-import { importLyricsButtonStep, importLyricsDialogStep } from "@/tour/import-lyrics-steps";
-import { TAB_PANEL_RENDER_WAIT_MS, elementOnTab } from "@/tour/tab-panel-step";
 import { getEffectiveKeysArray } from "@/stores/shortcut-bindings";
+import { importLyricsButtonStep, importLyricsDialogStep } from "@/tour/import-lyrics-steps";
+import { elementOnTab, TAB_PANEL_RENDER_WAIT_MS } from "@/tour/tab-panel-step";
 import { formatShortcut } from "@/utils/format-key";
 import { MOD_KEY } from "@/utils/platform";
-import { escapeXmlText } from "insync/xml-node";
-import type { DriveStep } from "driver.js";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
@@ -230,5 +230,5 @@ const TOUR_GATED_STEPS: GatedStep[] = TOUR_GATES.map((gate) => ({
 
 // -- Exports ------------------------------------------------------------------
 
-export { BEST_PRACTICES_STEP_TITLE, createTourSteps, TOUR_GATED_STEPS, TOUR_STEP_IDS };
 export type { GatedStep };
+export { BEST_PRACTICES_STEP_TITLE, createTourSteps, TOUR_GATED_STEPS, TOUR_STEP_IDS };

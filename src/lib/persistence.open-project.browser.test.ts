@@ -1,5 +1,6 @@
-import { lineFromFields } from "insync/line-from-fields";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { describe, expect, it } from "vitest";
 import { findOpenProjectId, forgetOpenProjectId } from "@/lib/open-project-session";
 import { clearAudioFile, saveAudioFile, saveCurrentProject } from "@/lib/persistence";
 import { DB_NAME, DB_VERSION } from "@/lib/persistence-idb";
@@ -10,7 +11,6 @@ import { SAVED_PROJECT_VERSION } from "@/lib/saved-project";
 import { createProjectSaveInput } from "@/test/factories";
 import { deleteDatabase, openAndCloseAtVersion, seedAudioFile, seedProject } from "@/test/idb";
 import { loadOpenProjectAudio, loadOpenProjectRecord } from "@/test/projects";
-import { describe, expect, it } from "vitest";
 import { getSplitCharacter } from "@/utils/split-character";
 
 function save(title: string): Promise<void> {

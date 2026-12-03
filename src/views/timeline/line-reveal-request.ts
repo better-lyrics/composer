@@ -1,16 +1,16 @@
-import type { LyricLine } from "insync/line";
-import { lineInstanceKey } from "insync/instance-key";
-import { effectiveBounds } from "insync/line-bounds";
-import { lineWordSelections } from "insync/selection-line-selections";
+import { lineInstanceKey } from "@braccato/insync/instance-key";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { lineWordSelections } from "@braccato/insync/selection-line-selections";
+import { type RefObject, useEffect, useSyncExternalStore } from "react";
 import { useIsActiveTab } from "@/hooks/use-is-active-tab";
 import { cancelNextFrame, nextFrame } from "@/lib/frame-loop";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
+import { getSplitCharacter } from "@/utils/split-character";
 import { centreLineRow } from "@/views/timeline/centre-line-row";
 import { type GroupFocus, isInFocus } from "@/views/timeline/group-focus";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { type RefObject, useEffect, useSyncExternalStore } from "react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

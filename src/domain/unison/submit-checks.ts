@@ -1,10 +1,10 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { fullySyncedLineCount, isSyncableLine, type SyncGap, syncGaps } from "@braccato/insync/line-sync-progress";
+import { type ZeroLengthWordIssue, zeroLengthWordIssues } from "@braccato/insync/line-zero-length-words";
+import { normalizeLanguageTag } from "@braccato/insync/project-language";
 import type { AlignmentReview } from "@/domain/alignment/review-state";
-import type { LyricLine } from "insync/line";
-import { fullySyncedLineCount, isSyncableLine, type SyncGap, syncGaps } from "insync/line-sync-progress";
-import { type ZeroLengthWordIssue, zeroLengthWordIssues } from "insync/line-zero-length-words";
 import { namedArtists } from "@/domain/project/display-title";
-import { normalizeLanguageTag } from "insync/project-language";
-import { type UnisonTtmlProblem, precheckUnisonTtml } from "@/domain/unison/ttml-precheck";
+import { precheckUnisonTtml, type UnisonTtmlProblem } from "@/domain/unison/ttml-precheck";
 import { isValidIsrc } from "@/utils/isrc";
 import { validateTtml } from "@/utils/lyrics-parsers/validate-ttml";
 import { getSplitCharacter } from "@/utils/split-character";

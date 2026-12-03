@@ -1,14 +1,14 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import type { Agent } from "insync/agent";
-import { hasAnyTiming } from "insync/line-predicates";
-import type { ProjectMetadata } from "insync/metadata";
-import { normalizeLoadedMetadata } from "insync/project-normalize-metadata";
-import { timingGranularityOf } from "insync/project-timing-granularity";
+import type { Agent } from "@braccato/insync/agent";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { hasAnyTiming } from "@braccato/insync/line-predicates";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { hasUnsupportedTags, skippedLineCount, UNSUPPORTED_LRC_TAGS_MESSAGE } from "@braccato/insync/parse-result";
+import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
+import { timingGranularityOf } from "@braccato/insync/project-timing-granularity";
 import { SAVED_PROJECT_VERSION, savedKeptRoot, savedLinesForLink } from "@/lib/saved-project";
 import type { ConvertArgs } from "@/pages/converters/converter-view";
 import { parseLyricsFile } from "@/utils/lyrics-parsers";
 import type { LyricsFileType } from "@/utils/lyrics-parsers/detect";
-import { UNSUPPORTED_LRC_TAGS_MESSAGE, hasUnsupportedTags, skippedLineCount } from "insync/parse-result";
 
 // -- Types --------------------------------------------------------------------
 
@@ -57,5 +57,5 @@ function convertViaParser(conversion: ParserConversion, { input, filename, forma
 
 // -- Exports ------------------------------------------------------------------
 
-export { convertViaParser };
 export type { ConversionResult, ParserConversion };
+export { convertViaParser };

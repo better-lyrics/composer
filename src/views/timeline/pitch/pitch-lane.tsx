@@ -1,35 +1,35 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import { trackRole } from "insync/line-track";
-import { effectiveBounds } from "insync/line-bounds";
-import { isLineTimed } from "insync/line-sync-progress";
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { isLineTimed } from "@braccato/insync/line-sync-progress";
+import { trackRole } from "@braccato/insync/line-track";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { useCallback, useEffect, useRef } from "react";
 import { pitchRangeBetween } from "@/domain/pitch/line-range";
 import { songWordCoverage, spillRuns, wordCoverage } from "@/domain/pitch/spill";
 import type { PitchPoint } from "@/domain/pitch/track";
-import type { Bounds } from "insync/word-bounds";
 import type { Rgb } from "@/domain/spectrum/palettes";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { livePlaybackTime } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { pitchLineMotion } from "@/utils/animationVariants";
+import { getSplitCharacter } from "@/utils/split-character";
 import { cssVariable, rgbOf } from "@/utils/theme/css-colour";
 import {
-  type LaneWord,
-  type PitchLaneKind,
   drawPitchLane,
   drawSungLane,
   fadeOutSnapshot,
+  type LaneWord,
   laneRuns,
   laneWindow,
+  type PitchLaneKind,
 } from "@/views/timeline/pitch/draw-pitch-lane";
 import { useLiveWordEdit } from "@/views/timeline/pitch/live-word-edit";
 import { type PitchRows, usePitchRows } from "@/views/timeline/pitch/pitch-rows";
 import { wordBlockWidth } from "@/views/timeline/row-geometry";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { wordFit } from "@/views/timeline/word-fit";
-import { useCallback, useEffect, useRef } from "react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

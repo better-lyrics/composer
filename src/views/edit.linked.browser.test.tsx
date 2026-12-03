@@ -1,6 +1,6 @@
-import type { LyricLine } from "insync/line";
-import { lineFromFields } from "insync/line-from-fields";
-import { lineText } from "insync/line-text";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { useProjectStore } from "@/stores/project";

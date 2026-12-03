@@ -1,5 +1,5 @@
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
 import { hasLyricLines } from "@/domain/project/lyrics-presence";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useSettingsStore } from "@/stores/settings";

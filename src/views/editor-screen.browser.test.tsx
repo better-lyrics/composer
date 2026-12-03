@@ -1,15 +1,15 @@
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { lineText } from "@braccato/insync/line-text";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { pasteLines } from "insync/commands/instance-rows";
-import { lineText } from "insync/line-text";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
 import { fieldUpdates } from "@/test/field-updates";
 import { render } from "@/test/render";
 import { TabBar } from "@/ui/tab-bar";
 import { isMac } from "@/utils/platform";
-import { EditorScreen } from "@/views/editor-screen";
 import { getSplitCharacter } from "@/utils/split-character";
+import { EditorScreen } from "@/views/editor-screen";
 
 // -- Helpers ------------------------------------------------------------------
 

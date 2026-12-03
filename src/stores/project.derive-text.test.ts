@@ -1,22 +1,21 @@
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { mergeSyllableGroup, snapSyllablesFlush, toggleWordExplicit } from "@braccato/insync/commands/word-edits";
+import { splitWord } from "@braccato/insync/commands/word-structure";
+import type { LyricLine } from "@braccato/insync/line";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
+import { wordFromSpaced } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { pasteLines } from "insync/commands/instance-rows";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { mergeSyllableGroup, snapSyllablesFlush, toggleWordExplicit } from "insync/commands/word-edits";
-import { splitWord } from "insync/commands/word-structure";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { newWordId } from "insync/word-id";
-import { wordFromSpaced } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
-
 /**
  * @vitest-environment node
  */
 import { useProjectStore } from "@/stores/project";
 import { fieldUpdates } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // text/words single source of truth. Whenever a store mutation writes
 // a words/backgroundWords array, the paired text/backgroundText is re-derived

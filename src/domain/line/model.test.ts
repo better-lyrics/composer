@@ -1,7 +1,7 @@
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import { mainTrack } from "insync/line-track";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const base = { id: "line", text: "hold me close", agentId: "v1" };
 const word = { id: "w1", text: "hold", sep: " ", begin: 1, end: 1.4, joinsNext: false };

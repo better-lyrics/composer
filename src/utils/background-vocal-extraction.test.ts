@@ -1,15 +1,3 @@
-import { describe, expect, it } from "vitest";
-import { withBackgroundSeededFrom, withSeededBackground } from "insync/line-background";
-import { bgBounds } from "insync/line-bounds";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, isSpanTimed, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { withMainTrack, withTrackText } from "insync/line-track-writes";
-import { reconcileMatchedTiming } from "insync/line-reconcile-text";
-import { createLine } from "@/test/factories";
-import { backgroundBracketRefusals } from "insync/background-vocal-refusals";
-import { extractBackgroundVocalsOnLines } from "insync/background-vocal-typed-extraction";
 import {
   classifyLine,
   type ExtractOptions,
@@ -18,12 +6,24 @@ import {
   keepsTypedBackgroundGroups,
   lineHasInlineParens,
   scanParenGroups,
-} from "insync/background-vocal-extraction";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
-import { bgWordRetimeEdit } from "insync/timing-bg-word-ops";
-import { shownEditText } from "insync/edit-text-shown-row";
+} from "@braccato/insync/background-vocal-extraction";
+import { backgroundBracketRefusals } from "@braccato/insync/background-vocal-refusals";
+import { extractBackgroundVocalsOnLines } from "@braccato/insync/background-vocal-typed-extraction";
+import { shownEditText } from "@braccato/insync/edit-text-shown-row";
+import type { LyricLine } from "@braccato/insync/line";
+import { withBackgroundSeededFrom, withSeededBackground } from "@braccato/insync/line-background";
+import { bgBounds } from "@braccato/insync/line-bounds";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { reconcileMatchedTiming } from "@braccato/insync/line-reconcile-text";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, isSpanTimed, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { withMainTrack, withTrackText } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { bgWordRetimeEdit } from "@braccato/insync/timing-bg-word-ops";
+import { describe, expect, it } from "vitest";
 import { remapBackgroundRanges } from "@/domain/edit-text/background-ranges";
 import { decideEditTextAction } from "@/domain/edit-text/decide-edit-text-action";
+import { createLine } from "@/test/factories";
 import { extractableLineCount } from "@/views/edit/can-extract-background";
 import { withTypedBackgroundsExtracted } from "@/views/edit/typed-background-extraction";
 

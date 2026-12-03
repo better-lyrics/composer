@@ -1,5 +1,5 @@
+import { withoutAudioIdentity } from "@braccato/insync/ttml/write";
 import type { TtmlEditState } from "@/stores/project/types";
-import { withoutAudioIdentity } from "insync/ttml/write";
 
 // -- Types --------------------------------------------------------------------
 

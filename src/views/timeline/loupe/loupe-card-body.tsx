@@ -1,18 +1,18 @@
-import type { LyricLine } from "insync/line";
-import { wordAt } from "insync/selection-resolve";
+import { formatTime } from "@braccato/insync/format-time";
+import type { LyricLine } from "@braccato/insync/line";
+import { wordAt } from "@braccato/insync/selection-resolve";
+import { IconMicrophone2 } from "@tabler/icons-react";
+import { m, useReducedMotion } from "motion/react";
 import type { LoupeSize } from "@/domain/spectrum/loupe-size";
 import { useProjectStore } from "@/stores/project";
 import { loupeDeltaPopVariants } from "@/utils/animationVariants";
 import { cn } from "@/utils/cn";
-import { formatTime } from "insync/format-time";
+import { getSplitCharacter } from "@/utils/split-character";
 import { LOUPE_ZOOM } from "@/views/timeline/loupe/draw-loupe";
 import { LoupeSpectrum } from "@/views/timeline/loupe/loupe-spectrum";
 import type { LoupeTarget } from "@/views/timeline/loupe/loupe-target";
 import { pitchSession } from "@/views/timeline/pitch/pitch-session";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { IconMicrophone2 } from "@tabler/icons-react";
-import { m, useReducedMotion } from "motion/react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
 

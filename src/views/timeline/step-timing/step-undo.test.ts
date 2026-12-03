@@ -1,12 +1,12 @@
-import { fieldUpdates } from "@/test/field-updates";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { refreshGeneratedLanguages } from "@braccato/insync/commands/languages";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { SyllableAddress } from "insync/selection-model";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
+import { fieldUpdates } from "@/test/field-updates";
 import { followStepUndo, rememberStepPress } from "@/views/timeline/step-timing/step-undo";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { refreshGeneratedLanguages } from "insync/commands/languages";
 
 const WORD_IDS = ["paper", "boats"];
 const slot = (wordIndex: number): SyllableAddress => ({ lineId: "a", type: "word", syllableId: WORD_IDS[wordIndex] });

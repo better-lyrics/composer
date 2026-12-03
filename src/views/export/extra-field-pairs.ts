@@ -1,6 +1,6 @@
-import { RESERVED_META_KEYS } from "insync/project-metadata-ttml";
-import { reconcileKeyedRows } from "@/views/export/reconcile-keyed-rows";
+import { RESERVED_META_KEYS } from "@braccato/insync/project-metadata-ttml";
 import { nanoid } from "nanoid";
+import { reconcileKeyedRows } from "@/views/export/reconcile-keyed-rows";
 
 // -- Interfaces ---------------------------------------------------------------
 
@@ -61,5 +61,5 @@ const pairsToRecord = (pairs: Pair[]): Record<string, string> => {
 
 // -- Exports ------------------------------------------------------------------
 
-export { seedPairs, reconcilePairs, sameRecord, pairsToRecord, isReservedExtraKey, duplicateKeyIds };
 export type { Pair };
+export { duplicateKeyIds, isReservedExtraKey, pairsToRecord, reconcilePairs, sameRecord, seedPairs };

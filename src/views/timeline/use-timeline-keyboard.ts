@@ -1,21 +1,21 @@
-import { addInstance, removeInstance, shiftInstance } from "insync/commands/instance-edits";
-import { addGroupWithLines } from "insync/commands/group-edits";
+import { addGroupWithLines } from "@braccato/insync/commands/group-edits";
+import { addInstance, removeInstance, shiftInstance } from "@braccato/insync/commands/instance-edits";
+import { fillInstanceRows } from "@braccato/insync/commands/instance-rows";
+import { type NudgeReport, nudgeSelection, setWordBoundary } from "@braccato/insync/commands/word-timing";
+import { pickedTemplateSource } from "@braccato/insync/group-template-source";
+import { instanceBounds } from "@braccato/insync/instance-bounds";
+import { instanceCount, linesOfInstance } from "@braccato/insync/instance-enumerate";
+import { instanceKey, parseInstanceKey } from "@braccato/insync/instance-key";
+import { isLinked } from "@braccato/insync/instance-predicates";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import { currentInstanceFromSelection } from "@braccato/insync/selection-instance";
+import { lineWordSelections } from "@braccato/insync/selection-line-selections";
+import { resolveAddress, toAddress } from "@braccato/insync/selection-resolve";
 import { type RefObject, useCallback, useEffect } from "react";
 import { toast } from "sonner";
-import { type NudgeReport, nudgeSelection, setWordBoundary } from "insync/commands/word-timing";
-import { fillInstanceRows } from "insync/commands/instance-rows";
-import { pickedTemplateSource } from "insync/group-template-source";
-import { instanceBounds } from "insync/instance-bounds";
-import { instanceCount, linesOfInstance } from "insync/instance-enumerate";
-import { instanceKey, parseInstanceKey } from "insync/instance-key";
-import { isLinked } from "insync/instance-predicates";
-import { currentInstanceFromSelection } from "insync/selection-instance";
-import { effectiveBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { trackRole } from "insync/line-track";
-import { lineWordSelections } from "insync/selection-line-selections";
-import { resolveAddress, toAddress } from "insync/selection-resolve";
 import { normalizeTimes, snapPointTimes } from "@/domain/snap-point/model";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { notePlacement } from "@/lib/replay-cue";
@@ -28,6 +28,7 @@ import { showGroupActionToast, showGroupedToast, showSharedSongEdgeToast } from 
 import { historyShortcutAction } from "@/utils/history-shortcut";
 import { showSelectionRefusal } from "@/utils/selection-refusal-toast";
 import { findMatchingShortcut } from "@/utils/shortcut-matcher";
+import { getSplitCharacter } from "@/utils/split-character";
 import { focusedControlOwnsKey, isTypingTarget } from "@/utils/typing-target";
 import { centreLineRow } from "@/views/timeline/centre-line-row";
 import { centerTimeScrollLeft } from "@/views/timeline/coords";
@@ -72,7 +73,6 @@ import {
   syllableMergeTarget,
   wordMergeTarget,
 } from "@/views/timeline/word-commands";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Hook ----------------------------------------------------------------------
 

@@ -1,8 +1,8 @@
-import type { LinkGroup } from "insync/group";
-import type { LyricLine } from "insync/line";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { describe, expect, it } from "vitest";
 import { createGroup, createLine } from "@/test/factories";
 import { laneGroupTags, placingInstanceName } from "@/views/sync/shared-sync-tags";
-import { describe, expect, it } from "vitest";
 
 const chorus = (instanceIdx: number, templateLineIdx: number, begin?: number) =>
   createLine({

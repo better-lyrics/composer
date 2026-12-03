@@ -1,10 +1,10 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds, mainBounds } from "@braccato/insync/line-bounds";
+import { isLineSynced } from "@braccato/insync/line-predicates";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { Toaster } from "sonner";
 import { beforeEach, describe, expect, it } from "vitest";
-import { effectiveBounds, mainBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
-import { isLineSynced } from "insync/line-predicates";
-import { lineText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -13,8 +13,8 @@ import { createLine, createWords } from "@/test/factories";
 import { render } from "@/test/render";
 import { setCurrentTime, setIsPlaying } from "@/test/sync-gesture-helpers";
 import { isMac } from "@/utils/platform";
-import { SyncPanel } from "@/views/sync/sync-panel";
 import { getSplitCharacter } from "@/utils/split-character";
+import { SyncPanel } from "@/views/sync/sync-panel";
 
 // These tests cover gestures and holds after playback starts, not the count-in before it.
 beforeEach(() => {

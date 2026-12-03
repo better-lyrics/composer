@@ -1,6 +1,6 @@
-import type { Agent } from "insync/agent";
+import type { Agent } from "@braccato/insync/agent";
 import { MS_PER_SECOND, readSingerMarker } from "@/utils/lyrics-parsers/qrc-metadata";
-import { type LyricsWriterInput, type WritableLine, songTags, writableLines } from "@/utils/lyrics-writers/shared";
+import { type LyricsWriterInput, songTags, type WritableLine, writableLines } from "@/utils/lyrics-writers/shared";
 
 // -- Constants ----------------------------------------------------------------
 

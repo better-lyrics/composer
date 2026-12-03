@@ -1,9 +1,9 @@
+import { detectNonLatinLanguage, hasLatinLetter } from "@braccato/insync/language-script-detection";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { languageName } from "@braccato/insync/project-language";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { hasKana } from "@/domain/alignment/cjk";
-import { detectNonLatinLanguage, hasLatinLetter } from "insync/language-script-detection";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { languageName } from "insync/project-language";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Types --------------------------------------------------------------------
 
@@ -114,6 +114,7 @@ function coverageSummary(languages: readonly string[], song: string | null): str
 
 // -- Exports ------------------------------------------------------------------
 
+export type { HanReading, LatinReader, LineReading };
 export {
   baseLanguage,
   coverageColumns,
@@ -124,4 +125,3 @@ export {
   lineReadingFor,
   songLanguage,
 };
-export type { HanReading, LatinReader, LineReading };

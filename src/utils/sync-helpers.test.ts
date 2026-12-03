@@ -1,16 +1,16 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { convertLineToWord } from "@braccato/insync/line-span-to-words";
+import { lineText, syllablesText } from "@braccato/insync/line-text";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { lineTimingWordId } from "@braccato/insync/word-id";
+import { computeSyllableGroups } from "@braccato/insync/word-syllable-groups";
 import { describe, expect, it } from "vitest";
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { convertLineToWord } from "insync/line-span-to-words";
-import { lineText, syllablesText } from "insync/line-text";
-import { roleWords } from "insync/line-track";
-import { lineTimingWordId } from "insync/word-id";
-import { computeSyllableGroups } from "insync/word-syllable-groups";
 import { useSettingsStore } from "@/stores/settings";
 import { createLine } from "@/test/factories";
 import { getSplitCharacter } from "@/utils/split-character";
 import { createTrackWordsFromTextAt } from "@/utils/sync-helpers";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("createTrackWordsFromTextAt", () => {
   const base: LyricLine = lineFromFields(

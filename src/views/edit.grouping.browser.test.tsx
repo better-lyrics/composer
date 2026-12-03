@@ -1,11 +1,11 @@
-import { lineFromFields } from "insync/line-from-fields";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { installUtilitiesUsedIn } from "@/test/browser-css";
 import { render } from "@/test/render";
-import { EditPanel } from "@/views/edit";
 import { getSplitCharacter } from "@/utils/split-character";
+import { EditPanel } from "@/views/edit";
 import { findRepeatingStandaloneSections } from "@/views/grouping/repeating-sections";
-import { describe, expect, it } from "vitest";
 
 // -- Fixtures -----------------------------------------------------------------
 

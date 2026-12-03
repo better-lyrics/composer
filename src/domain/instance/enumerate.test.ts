@@ -1,4 +1,3 @@
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
 import {
   instanceCount,
   instanceIndicesOf,
@@ -6,11 +5,12 @@ import {
   instancePositionsByLineId,
   linesOfInstance,
   nextInstanceIdx,
-} from "insync/instance-enumerate";
-import { isLinked } from "insync/instance-predicates";
-import type { LyricLine } from "insync/line";
+} from "@braccato/insync/instance-enumerate";
+import { isLinked } from "@braccato/insync/instance-predicates";
+import type { LyricLine } from "@braccato/insync/line";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

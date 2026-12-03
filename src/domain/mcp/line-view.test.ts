@@ -1,6 +1,6 @@
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 import { lineView } from "@/domain/mcp/line-view";
 import { legacyLine } from "@/test/legacy-languages";
 

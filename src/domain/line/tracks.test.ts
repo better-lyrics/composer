@@ -1,8 +1,8 @@
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { fieldWords, roleWords, trackField, trackWords } from "insync/line-track";
+import type { LyricLine } from "@braccato/insync/line";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { fieldWords, roleWords, trackField, trackWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function line(extras: Partial<LineFields> = {}): LyricLine {
   return lineFromFields({ id: "l1", text: "Hello world", agentId: "v1", ...extras }, DEFAULT_SPLIT_CHARACTER);

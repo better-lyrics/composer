@@ -1,8 +1,8 @@
-import type { Bounds } from "insync/word-bounds";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { useMemo } from "react";
 import { useProjectStore } from "@/stores/project";
 import { useEffectiveFocus } from "@/views/timeline/effective-focus";
 import { focusBounds } from "@/views/timeline/group-focus";
-import { useMemo } from "react";
 
 // -- Hook ---------------------------------------------------------------------
 

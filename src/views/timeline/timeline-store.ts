@@ -1,9 +1,10 @@
-import type { LanguageTextVariant } from "insync/language-display";
-import { hasTransliteration } from "insync/language-has-transliteration";
+import type { LanguageTextVariant } from "@braccato/insync/language-display";
+import { hasTransliteration } from "@braccato/insync/language-has-transliteration";
+import type { LoopRegion } from "@braccato/insync/selection-loop-region";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { create } from "zustand";
 import type { ResumePosition } from "@/domain/project/resume-position";
-import type { LoopRegion } from "insync/selection-loop-region";
-import type { SyllableAddress } from "insync/selection-model";
-import type { Bounds } from "insync/word-bounds";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import type { GroupFocus } from "@/views/timeline/group-focus";
@@ -15,7 +16,6 @@ import {
   stepTimingPatch,
   toggledSelectionPatch,
 } from "@/views/timeline/step-timing/step-selection";
-import { create } from "zustand";
 
 // -- Types ---------------------------------------------------------------------
 

@@ -1,13 +1,13 @@
+import { isProjectFullySynced } from "@braccato/insync/line-sync-progress";
+import { useEffect, useMemo } from "react";
 import { type Journey, projectJourney } from "@/domain/guide/journey";
-import { isProjectFullySynced } from "insync/line-sync-progress";
 import { hasLyricLines } from "@/domain/project/lyrics-presence";
+import type { ProjectTab } from "@/domain/project/tab";
 import { useOpenProjectId } from "@/hooks/useOpenProjectId";
+import { noteGuideProjectFact } from "@/lib/guide-signals";
 import { playableFile, useAudioStore } from "@/stores/audio";
 import { NO_PROJECT_FACTS, useGuideStore } from "@/stores/guide";
 import { useProjectStore } from "@/stores/project";
-import type { ProjectTab } from "@/domain/project/tab";
-import { noteGuideProjectFact } from "@/lib/guide-signals";
-import { useEffect, useMemo } from "react";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Hook ---------------------------------------------------------------------

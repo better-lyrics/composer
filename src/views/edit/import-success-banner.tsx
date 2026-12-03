@@ -1,8 +1,8 @@
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { pluralize } from "@braccato/insync/pluralize";
 import { IconFileImport, IconX } from "@tabler/icons-react";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import { IconButton } from "@/ui/icon-button";
 import type { ParseResult } from "@/utils/lyrics-parsers";
-import { pluralize } from "insync/pluralize";
 
 // -- Types --------------------------------------------------------------------
 

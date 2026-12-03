@@ -1,20 +1,20 @@
+import { selectionBounds } from "@braccato/insync/selection-bounds";
+import { sameAddress } from "@braccato/insync/selection-identity";
+import { lineWordSelections } from "@braccato/insync/selection-line-selections";
+import type { LoopRegion } from "@braccato/insync/selection-loop-region";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { playbackRange } from "@braccato/insync/selection-playback-range";
+import type { Bounds } from "@braccato/insync/word-bounds";
 import type { SeekReveal } from "@/audio/seek-reveal-intent";
-import { selectionBounds } from "insync/selection-bounds";
-import { sameAddress } from "insync/selection-identity";
-import { lineWordSelections } from "insync/selection-line-selections";
-import type { LoopRegion } from "insync/selection-loop-region";
-import type { SyllableAddress } from "insync/selection-model";
-import { playbackRange } from "insync/selection-playback-range";
-import type { Bounds } from "insync/word-bounds";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { livePlaybackTime, useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
+import { getSplitCharacter } from "@/utils/split-character";
 import { currentEffectiveFocus } from "@/views/timeline/effective-focus";
 import { focusBounds } from "@/views/timeline/group-focus";
 import { soloPlayStart } from "@/views/timeline/solo-playback";
 import { type SelectionPlaybackMode, useTimelineStore } from "@/views/timeline/timeline-store";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- State --------------------------------------------------------------------
 

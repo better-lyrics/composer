@@ -1,14 +1,14 @@
-import { fieldUpdates } from "@/test/field-updates";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { lineFromFields } from "insync/line-from-fields";
-import { INITIAL_STATE, useProjectStore } from "@/stores/project";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 /**
  * @vitest-environment node
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLines } from "insync/commands/instance-rows";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { INITIAL_STATE, useProjectStore } from "@/stores/project";
+import { fieldUpdates } from "@/test/field-updates";
 
 // These tests pin the contract that nudging a line-synced row by writing
 // only `begin/end` (without `words`) keeps it line-synced. The previous bug

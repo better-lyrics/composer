@@ -1,9 +1,11 @@
-import { languageSide, pieceOf } from "insync/language-pieces";
-import { drawnPieces } from "insync/line-drawn-track";
-import { toAddress, wordAt } from "insync/selection-resolve";
-import type { WordTiming } from "insync/word-timing";
+import { languageSide, pieceOf } from "@braccato/insync/language-pieces";
+import { drawnPieces } from "@braccato/insync/line-drawn-track";
+import { toAddress, wordAt } from "@braccato/insync/selection-resolve";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { useCallback, useEffect, useState } from "react";
 import { useProjectStore } from "@/stores/project";
 import { Modal } from "@/ui/modal";
+import { getSplitCharacter } from "@/utils/split-character";
 import {
   type PairedSplitPoints,
   togglePrimarySplitPoint,
@@ -15,8 +17,6 @@ import {
   type SplitterTarget,
   useTimelineSyllableSplitterState,
 } from "@/views/timeline/use-timeline-syllable-splitter-state";
-import { useCallback, useEffect, useState } from "react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
+import { pluralize } from "@braccato/insync/pluralize";
 import { formatScore } from "@/domain/unison/lyric-status";
 import { cn } from "@/utils/cn";
-import { pluralize } from "insync/pluralize";
 
 // -- Types ---------------------------------------------------------------------
 

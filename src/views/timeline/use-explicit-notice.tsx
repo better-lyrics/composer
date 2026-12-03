@@ -1,12 +1,12 @@
+import { markWordsExplicit, toggleWordExplicit } from "@braccato/insync/commands/word-edits";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { pluralize } from "@braccato/insync/pluralize";
 import { IconAlertTriangle, IconLink } from "@tabler/icons-react";
 import { useMemo } from "react";
-import { markWordsExplicit, toggleWordExplicit } from "insync/commands/word-edits";
-import { backgroundText, lineText } from "insync/line-text";
 import { useProjectStore } from "@/stores/project";
-import { type NoticeKind, hiddenByDismissal } from "@/ui/notices/notice-model";
+import { hiddenByDismissal, type NoticeKind } from "@/ui/notices/notice-model";
 import { type ExplicitSuggestion, findExplicitWords } from "@/utils/explicit-detection";
 import { getExplicitSnippet } from "@/utils/explicit-snippet";
-import { pluralize } from "insync/pluralize";
 import { getSplitCharacter } from "@/utils/split-character";
 
 const INLINE_WORD_MAX = 32;

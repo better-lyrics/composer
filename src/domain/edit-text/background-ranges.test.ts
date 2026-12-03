@@ -1,8 +1,8 @@
+import { shownEditText } from "@braccato/insync/edit-text-shown-row";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
 import { editRows, remapBackgroundRanges } from "@/domain/edit-text/background-ranges";
-import { shownEditText } from "insync/edit-text-shown-row";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Fixtures -----------------------------------------------------------------
 

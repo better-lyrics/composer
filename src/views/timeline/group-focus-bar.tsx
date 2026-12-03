@@ -1,8 +1,10 @@
-import { instanceStart, keepsOwnTiming, sharesTiming } from "insync/group-shared-timing";
-import type { LinkGroup } from "insync/group";
-import { instanceIndicesOf } from "insync/instance-enumerate";
-import { instanceName } from "insync/instance-name";
-import type { LyricLine } from "insync/line";
+import { formatTime } from "@braccato/insync/format-time";
+import type { LinkGroup } from "@braccato/insync/group";
+import { instanceStart, keepsOwnTiming, sharesTiming } from "@braccato/insync/group-shared-timing";
+import { instanceIndicesOf } from "@braccato/insync/instance-enumerate";
+import { instanceName } from "@braccato/insync/instance-name";
+import type { LyricLine } from "@braccato/insync/line";
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { useProjectStore } from "@/stores/project";
 import { getEffectiveKeysArray } from "@/stores/shortcut-bindings";
 import { Button } from "@/ui/button";
@@ -10,7 +12,6 @@ import { IconButton } from "@/ui/icon-button";
 import { InlineKeyBadge } from "@/ui/inline-key-badge";
 import { SingerTag } from "@/ui/singer-tag";
 import { cn } from "@/utils/cn";
-import { formatTime } from "insync/format-time";
 import { useEffectiveFocus, useEffectiveFocusGroup } from "@/views/timeline/effective-focus";
 import { adjacentHeardInstance, focusBounds, heardInstances } from "@/views/timeline/group-focus";
 import { hearInstance } from "@/views/timeline/hear-instance";
@@ -18,11 +19,10 @@ import { LoopToggle } from "@/views/timeline/loop-toggle";
 import { STRIP_BAR, STRIP_TAG, STRIP_TRAY, stripTint } from "@/views/timeline/strip-control";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import {
-  SHARING_MENU_LABELS,
   applySharingMenuAction,
+  SHARING_MENU_LABELS,
   sharingMenuAction,
 } from "@/views/timeline/use-shared-timing-menu-actions";
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 
 // -- Interfaces ----------------------------------------------------------------
 

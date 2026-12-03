@@ -1,12 +1,12 @@
-import { isRefused } from "insync/commands/outcome";
+import { isRefused } from "@braccato/insync/commands/outcome";
+import type { StateCreator } from "zustand";
 import { notifyPlacementBlocked, notifySharedTimingCopied } from "@/lib/shared-timing-signals";
 import { notifyTemplateSplit } from "@/lib/template-split-signals";
 import { commitCommand } from "@/stores/project/commit";
-import { writingLyrics } from "@/stores/project/lyric-change-listeners";
 import { canUndoFrom, commitPendingEdit, redoState, undoState } from "@/stores/project/history-helpers";
 import type { HistoryActions, HistoryState } from "@/stores/project/history-types";
+import { writingLyrics } from "@/stores/project/lyric-change-listeners";
 import type { ProjectStore } from "@/stores/project/types";
-import type { StateCreator } from "zustand";
 
 // -- Initial State ------------------------------------------------------------
 

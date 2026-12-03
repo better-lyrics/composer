@@ -2,26 +2,26 @@
  * @vitest-environment node
  */
 
+import type { LyricCommand } from "@braccato/insync/commands/command";
+import { groupRepeatingSections, shareGroupTiming } from "@braccato/insync/commands/group-edits";
+import { addInstance, placeInstance, setInstanceOwnTiming } from "@braccato/insync/commands/instance-edits";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { isRefused } from "@braccato/insync/commands/outcome";
+import type { LinkGroup } from "@braccato/insync/group";
+import { NOTHING_SHARED } from "@braccato/insync/group-plans";
+import type { RealignRefusal, SharingOutcome } from "@braccato/insync/group-shared-placement";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { LyricCommand } from "insync/commands/command";
-import { groupRepeatingSections, shareGroupTiming } from "insync/commands/group-edits";
-import { addInstance, placeInstance, setInstanceOwnTiming } from "insync/commands/instance-edits";
-import { pasteLines } from "insync/commands/instance-rows";
-import { isRefused } from "insync/commands/outcome";
-import { NOTHING_SHARED } from "insync/group-plans";
-import type { RealignRefusal, SharingOutcome } from "insync/group-shared-placement";
-import type { LinkGroup } from "insync/group";
-import { fieldsOfLine } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { subscribePlacementBlocked, subscribeSharedTimingCopied } from "@/lib/shared-timing-signals";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { createGroup, createLine } from "@/test/factories";
 import { fieldUpdates } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const chorus = (instanceIdx: number, begin?: number, secondWordShift = 0) =>
   createLine({

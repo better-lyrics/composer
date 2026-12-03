@@ -1,12 +1,12 @@
-import { lineTranslations, lineTransliteration } from "insync/language-line-languages";
-import { isWordSynced } from "insync/line-predicates";
+import { lineTranslations, lineTransliteration } from "@braccato/insync/language-line-languages";
+import { isWordSynced } from "@braccato/insync/line-predicates";
 import { lineIssues, lineView } from "@/domain/mcp/line-view";
 import {
-  type ToolArgs,
   optionalBoolean,
   optionalInteger,
   optionalString,
   optionalStringList,
+  type ToolArgs,
 } from "@/domain/mcp/tool-args";
 import { linesById, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";

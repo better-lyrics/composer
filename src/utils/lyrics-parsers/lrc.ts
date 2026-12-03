@@ -1,12 +1,12 @@
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import { hasAnyTiming } from "insync/line-predicates";
-import { syllablesText } from "insync/line-text";
-import type { ProjectMetadata } from "insync/metadata";
-import { type SpacedWord, wordsFromSpaced } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
-import { type ParseIssue, type ParseResult, generateLineId } from "insync/parse-result";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { hasAnyTiming } from "@braccato/insync/line-predicates";
+import { syllablesText } from "@braccato/insync/line-text";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { generateLineId, type ParseIssue, type ParseResult } from "@braccato/insync/parse-result";
+import { type SpacedWord, wordsFromSpaced } from "@braccato/insync/word-spaced-words";
+import { DEFAULT_MIN_WORD_DURATION } from "@braccato/insync/word-spaces";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
-import { DEFAULT_MIN_WORD_DURATION } from "insync/word-spaces";
 
 // -- Constants ----------------------------------------------------------------
 

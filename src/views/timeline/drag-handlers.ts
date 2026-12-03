@@ -1,16 +1,16 @@
-import { isRefused } from "insync/commands/outcome";
-import { moveWords, moveWordsAcrossLines } from "insync/commands/word-moves";
-import type { LyricLine } from "insync/line";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { trackRole } from "insync/line-track";
-import { sameAddress } from "insync/selection-identity";
-import type { SyllableAddress } from "insync/selection-model";
-import { addressAt, type ResolvedAddress, resolveAddresses, toAddress } from "insync/selection-resolve";
-import type { MoveRejectReason } from "insync/word-move-across-lines";
-import { expandSelectionToGroupmates } from "insync/word-syllable-groups";
+import { isRefused } from "@braccato/insync/commands/outcome";
+import { moveWords, moveWordsAcrossLines } from "@braccato/insync/commands/word-moves";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import { sameAddress } from "@braccato/insync/selection-identity";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { addressAt, type ResolvedAddress, resolveAddresses, toAddress } from "@braccato/insync/selection-resolve";
+import type { MoveRejectReason } from "@braccato/insync/word-move-across-lines";
+import { expandSelectionToGroupmates } from "@braccato/insync/word-syllable-groups";
+import { toast } from "sonner";
 import { useProjectStore } from "@/stores/project";
 import { showLineDiffersToast } from "@/utils/group-toast";
-import { toast } from "sonner";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------

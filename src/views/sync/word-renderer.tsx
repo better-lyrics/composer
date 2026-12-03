@@ -1,9 +1,9 @@
-import type { WordTiming } from "insync/word-timing";
-import type { SyllableSplitHandler } from "@/views/sync/use-syllable-splitter-state";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { IconAlertTriangle, IconArrowRight } from "@tabler/icons-react";
 import { Tooltip } from "@/ui/tooltip";
 import { SyllableSplitter } from "@/views/sync/syllable-splitter";
 import { TimeNudgeInput } from "@/views/sync/time-nudge-input";
-import { IconAlertTriangle, IconArrowRight } from "@tabler/icons-react";
+import type { SyllableSplitHandler } from "@/views/sync/use-syllable-splitter-state";
 
 // -- Types --------------------------------------------------------------------
 
@@ -141,5 +141,5 @@ const WordRenderer: React.FC<WordRendererProps> = ({
 
 // -- Exports ------------------------------------------------------------------
 
-export { WordRenderer };
 export type { WordHandlers };
+export { WordRenderer };

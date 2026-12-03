@@ -1,6 +1,6 @@
-import { playingLineIndex } from "insync/line-playing-line";
-import { createLine } from "@/test/factories";
+import { playingLineIndex } from "@braccato/insync/line-playing-line";
 import { describe, expect, it } from "vitest";
+import { createLine } from "@/test/factories";
 
 describe("playingLineIndex", () => {
   it("finds the sounding line, else the last line that ended, else the first line ahead, skipping untimed lines", () => {

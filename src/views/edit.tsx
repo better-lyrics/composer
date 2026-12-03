@@ -1,38 +1,39 @@
-import { IconFileImport } from "@tabler/icons-react";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { LyricCommand } from "insync/commands/command";
+import { extractBackgroundVocals, lineHasInlineParens } from "@braccato/insync/background-vocal-extraction";
+import type { LyricCommand } from "@braccato/insync/commands/command";
 import {
   editBackgroundText,
   extractBackground,
   extractLineBackground,
   pasteLyrics,
   typeLyrics,
-} from "insync/commands/edit-text";
-import { assignSinger } from "insync/commands/singer";
+} from "@braccato/insync/commands/edit-text";
+import { assignSinger } from "@braccato/insync/commands/singer";
+import { instanceAnchors } from "@braccato/insync/group-template-copy";
+import { detectNonLatinLanguage } from "@braccato/insync/language-script-detection";
+import type { LyricLine } from "@braccato/insync/line";
+import { pluralWord } from "@braccato/insync/pluralize";
+import { songEndOrUnbounded } from "@braccato/insync/song-end";
+import { IconFileImport } from "@tabler/icons-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { remapBackgroundRanges } from "@/domain/edit-text/background-ranges";
 import { decideEditTextAction } from "@/domain/edit-text/decide-edit-text-action";
-import { instanceAnchors } from "insync/group-template-copy";
-import { detectNonLatinLanguage } from "insync/language-script-detection";
-import type { LyricLine } from "insync/line";
 import { LYRICS_FORMATS_PROSE } from "@/domain/lyrics-file/supported-formats";
 import { useIsActiveTab } from "@/hooks/use-is-active-tab";
 import { useDualClickImport } from "@/hooks/useDualClickImport";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { notifyTemplateSplit } from "@/lib/template-split-signals";
+import { useAudioStore } from "@/stores/audio";
 import { isAnyModalOpen } from "@/stores/escape-layer-stack";
 import { useImportModal, useImportModalStore, useLastImportResult } from "@/stores/import-modal-store";
-import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import type { LyricBurst } from "@/stores/project/history-types";
 import { docOfLines } from "@/stores/project/with-body";
 import { useSettingsStore } from "@/stores/settings";
 import { settingsExtractOptions, useExtractOptions } from "@/stores/settings-extract-options";
 import { Button } from "@/ui/button";
-import { extractBackgroundVocals, lineHasInlineParens } from "insync/background-vocal-extraction";
 import { showLineDiffersToast } from "@/utils/group-toast";
 import { historyShortcutAction } from "@/utils/history-shortcut";
-import { pluralWord } from "insync/pluralize";
-import { songEndOrUnbounded } from "insync/song-end";
+import { getSplitCharacter } from "@/utils/split-character";
 import { AgentManager } from "@/views/edit/agent-manager";
 import { BracketsPopover } from "@/views/edit/brackets-popover";
 import { useExtractableLineCount } from "@/views/edit/can-extract-background";
@@ -42,21 +43,20 @@ import { ImportSuccessBanner } from "@/views/edit/import-success-banner";
 import { LinePreviewList } from "@/views/edit/line-preview-list";
 import { parseLyrics } from "@/views/edit/parse-lyrics";
 import { PreviewSelectionBar } from "@/views/edit/preview-selection-bar";
+import {
+  shownAfterCommit,
+  type TypedEdit,
+  withTypedBackgroundsExtracted,
+} from "@/views/edit/typed-background-extraction";
 import { lyricsText, noteTypedLyrics } from "@/views/edit/typed-lyrics-signals";
 import { useComposedTextareaChange, useEditTextCaret } from "@/views/edit/use-edit-text-caret";
 import { useFocusLyricsShortcut } from "@/views/edit/use-focus-lyrics-shortcut";
 import { useHeldBracketGroup } from "@/views/edit/use-held-bracket-group";
 import { useShownEditText } from "@/views/edit/use-shown-edit-text";
 import { useSmartPaste } from "@/views/edit/use-smart-paste";
-import {
-  shownAfterCommit,
-  type TypedEdit,
-  withTypedBackgroundsExtracted,
-} from "@/views/edit/typed-background-extraction";
 import { PROJECT_FILE_PROSE } from "@/views/lyrics-import-modal/accepted-files";
 import { useImportContext } from "@/views/lyrics-import-modal/import-lyrics";
 import { importLyricsFile } from "@/views/lyrics-import-modal/import-lyrics-source";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Constants ----------------------------------------------------------------
 

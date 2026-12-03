@@ -1,6 +1,10 @@
-import { mainBounds } from "insync/line-bounds";
-import { savedLines } from "@/lib/saved-project";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { Toaster } from "sonner";
+import { describe, expect, it } from "vitest";
+import type { RenderResult } from "vitest-browser-react";
+import { detectedGrid } from "@/domain/tempo/beat-grid";
 import { usePersistence } from "@/hooks/usePersistence";
+import { correctPrimingForProjectAudio } from "@/lib/attach-audio-priming";
 import { openProject as switchToProject } from "@/lib/open-project";
 import { adoptOpenProjectId } from "@/lib/open-project-session";
 import { getPersistenceSettled } from "@/lib/persistence-settled";
@@ -10,19 +14,15 @@ import { loadProjectRecord } from "@/lib/project-storage";
 import { relinkProjectAudioFile, relinkProjectVideo, retryProjectAudio } from "@/lib/relink-audio";
 import { awaitInFlightSaves } from "@/lib/save-status";
 import type { SavedProject } from "@/lib/saved-project";
+import { savedLines } from "@/lib/saved-project";
 import { useAudioStore } from "@/stores/audio";
 import { useConfirmStore } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
 import { createAudioFile, createMp3File, createUnplayableAudioFile } from "@/test/audio-fixtures";
 import { createLine } from "@/test/factories";
-import { detectedGrid } from "@/domain/tempo/beat-grid";
-import { correctPrimingForProjectAudio } from "@/lib/attach-audio-priming";
 import { savedTime } from "@/test/priming-projects";
 import { linesOfRecord, seedStoredProject, songTitled } from "@/test/projects";
 import { render } from "@/test/render";
-import { Toaster } from "sonner";
-import { describe, expect, it } from "vitest";
-import type { RenderResult } from "vitest-browser-react";
 
 // -- Helpers ------------------------------------------------------------------
 

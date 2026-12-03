@@ -1,12 +1,12 @@
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { isProjectFullySynced } from "@braccato/insync/line-sync-progress";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { withSeededBackground } from "insync/line-background";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { isProjectFullySynced } from "insync/line-sync-progress";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, roleWords, timedSyllables } from "insync/line-track";
 import { mergeEditedExport } from "@/test/edited-ttml";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Tests --------------------------------------------------------------------
 

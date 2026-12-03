@@ -1,7 +1,7 @@
-import type { LineTemplate } from "insync/group-template";
-import type { LyricLine } from "insync/line";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import { type InstanceApplyResult, applyInstanceTemplate } from "@/views/timeline/apply-instance-template";
+import type { LineTemplate } from "@braccato/insync/group-template";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { applyInstanceTemplate, type InstanceApplyResult } from "@/views/timeline/apply-instance-template";
 
 type FillFailure = "not_enough_empty_lines" | "out_of_range";
 

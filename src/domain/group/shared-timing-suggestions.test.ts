@@ -1,8 +1,8 @@
-import { sharedTimingSuggestions } from "insync/group-shared-timing-suggestions";
-import type { LyricLine } from "insync/line";
-import { createGroup, createLine } from "@/test/factories";
+import { sharedTimingSuggestions } from "@braccato/insync/group-shared-timing-suggestions";
+import type { LyricLine } from "@braccato/insync/line";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createGroup, createLine } from "@/test/factories";
 
 // -- Fixtures -----------------------------------------------------------------
 

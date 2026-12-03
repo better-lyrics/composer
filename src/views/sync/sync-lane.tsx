@@ -1,10 +1,10 @@
-import type { SyncGranularity } from "insync/line-sync-progress";
+import type { SyncGranularity } from "@braccato/insync/line-sync-progress";
+import { useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
 import { cn } from "@/utils/cn";
 import type { LaneRow } from "@/views/sync/lane-rows";
 import { heightAboveWindow, laneMove, laneWindow } from "@/views/sync/lane-window";
 import { type LaneRing, SyncLaneLine } from "@/views/sync/sync-lane-line";
-import { useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef } from "react";
 
 // -- Interfaces ---------------------------------------------------------------
 
@@ -223,5 +223,5 @@ const SyncLane: React.FC<SyncLaneProps> = ({
 
 // -- Exports ------------------------------------------------------------------
 
-export { SyncLane };
 export type { RippleTarget };
+export { SyncLane };

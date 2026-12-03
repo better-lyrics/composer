@@ -1,13 +1,15 @@
-import { mainBounds } from "insync/line-bounds";
-import { savedLines } from "@/lib/saved-project";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderHook } from "vitest-browser-react";
 import { useLoadYouTubeSource } from "@/hooks/useLoadYouTubeSource";
 import { usePersistence } from "@/hooks/usePersistence";
 import { useResolveYouTubeTunnel } from "@/hooks/useResolveYouTubeTunnel";
 import { flushPendingSave } from "@/lib/persistence-debounce";
 import { getPersistenceSettled } from "@/lib/persistence-settled";
 import { loadProjectAudio } from "@/lib/project-audio";
-import { awaitInFlightSaves } from "@/lib/save-status";
 import { loadProjectRecord } from "@/lib/project-storage";
+import { awaitInFlightSaves } from "@/lib/save-status";
+import { savedLines } from "@/lib/saved-project";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -18,8 +20,6 @@ import { type FakeBridge, installFakeBridge } from "@/test/fake-bridge";
 import { seedStoredProject, songTitled } from "@/test/projects";
 import { render } from "@/test/render";
 import { DEFAULT_BRIDGE_URL } from "@/utils/composer-bridge-url";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderHook } from "vitest-browser-react";
 
 // -- Constants ----------------------------------------------------------------
 

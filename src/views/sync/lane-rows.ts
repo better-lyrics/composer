@@ -1,12 +1,12 @@
-import { mainTrack } from "insync/line-track";
-import { getAgentColor } from "insync/agent-colors";
-import { agentDisplayName } from "insync/agent-display-name";
-import type { Agent } from "insync/agent";
-import { type LanguageDisplayLine, getLanguageDisplayLine } from "insync/language-display";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
+import type { Agent } from "@braccato/insync/agent";
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import { agentDisplayName } from "@braccato/insync/agent-display-name";
+import { getLanguageDisplayLine, type LanguageDisplayLine } from "@braccato/insync/language-display";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack } from "@braccato/insync/line-track";
+import { splitIntoWords, splitIntoWordsWithMeta } from "@braccato/insync/lyric-words";
 import { getSplitCharacter } from "@/utils/split-character";
-import { splitIntoWords, splitIntoWordsWithMeta } from "insync/lyric-words";
 import type { LaneGroupTag } from "@/views/sync/shared-sync-tags";
 
 // -- Interfaces ---------------------------------------------------------------
@@ -134,5 +134,5 @@ function buildLaneRows({ lines, displayLines, agents, groupTags, folded }: LaneR
 
 // -- Exports ------------------------------------------------------------------
 
-export { buildLaneRows };
 export type { LaneRow };
+export { buildLaneRows };

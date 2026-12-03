@@ -4,13 +4,13 @@ import {
   type V3Piece,
   v3PiecesOf,
   withoutV3Piece,
-} from "insync/language-v3-languages";
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { withSplitMarksFromWords } from "insync/line-reconstruct-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
-import { type SpacedWord, wordsFromSpaced } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
+} from "@braccato/insync/language-v3-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { withSplitMarksFromWords } from "@braccato/insync/line-reconstruct-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { type SpacedWord, wordsFromSpaced } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------

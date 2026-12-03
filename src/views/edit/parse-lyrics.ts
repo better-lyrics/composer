@@ -1,9 +1,9 @@
-import { type BackgroundBracketRefusal, backgroundBracketRefusals } from "insync/background-vocal-refusals";
-import { shownRow } from "insync/edit-text-shown-row";
-import { mainTrack } from "insync/line-track";
-import type { LyricLine } from "insync/line";
-import { isLineSynced, isWordSynced } from "insync/line-predicates";
-import { backgroundText, lineText } from "insync/line-text";
+import { type BackgroundBracketRefusal, backgroundBracketRefusals } from "@braccato/insync/background-vocal-refusals";
+import { shownRow } from "@braccato/insync/edit-text-shown-row";
+import type { LyricLine } from "@braccato/insync/line";
+import { isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { mainTrack } from "@braccato/insync/line-track";
 import { getSplitCharacter } from "@/utils/split-character";
 
 interface ParsedLine {
@@ -50,5 +50,5 @@ function parseLyrics(text: string, lines: LyricLine[], defaultAgentId: string): 
   });
 }
 
-export { parseLyrics };
 export type { ParsedLine };
+export { parseLyrics };

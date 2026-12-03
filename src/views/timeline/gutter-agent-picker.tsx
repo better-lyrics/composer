@@ -1,7 +1,9 @@
-import { assignSinger } from "insync/commands/singer";
-import { agentDisplayName } from "insync/agent-display-name";
-import { getAgentColor } from "insync/agent-colors";
-import { nextAgentId } from "insync/agent-next-agent-id";
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import { agentDisplayName } from "@braccato/insync/agent-display-name";
+import { nextAgentId } from "@braccato/insync/agent-next-agent-id";
+import { assignSinger } from "@braccato/insync/commands/singer";
+import { IconCheck, IconPlus } from "@tabler/icons-react";
+import { useCallback, useState } from "react";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useProjectStore } from "@/stores/project";
 import { IconButton } from "@/ui/icon-button";
@@ -11,8 +13,6 @@ import { Scroll } from "@/ui/scroll";
 import { SingerTag } from "@/ui/singer-tag";
 import { cn } from "@/utils/cn";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { IconCheck, IconPlus } from "@tabler/icons-react";
-import { useCallback, useState } from "react";
 
 // -- Types --------------------------------------------------------------------
 

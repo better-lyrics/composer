@@ -1,11 +1,11 @@
+import { pluralize } from "@braccato/insync/pluralize";
+import { IconArrowLeft, IconUpload } from "@tabler/icons-react";
 import { LYRICS_FORMATS_PROSE } from "@/domain/lyrics-file/supported-formats";
 import { Button } from "@/ui/button";
 import { LyricsCodeEditor } from "@/ui/lyrics-code/lyrics-code-editor";
 import { cn } from "@/utils/cn";
 import { focusOnMount } from "@/utils/focus-on-mount";
-import { pluralize } from "insync/pluralize";
 import { PROJECT_FILE_PROSE } from "@/views/lyrics-import-modal/accepted-files";
-import { IconArrowLeft, IconUpload } from "@tabler/icons-react";
 
 // -- Types --------------------------------------------------------------------
 

@@ -1,5 +1,7 @@
-import { mainTrack, roleWords } from "insync/line-track";
-import type { LyricLine } from "insync/line";
+import { groupRepeatingSections, removeGroup } from "@braccato/insync/commands/group-edits";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainTrack, roleWords } from "@braccato/insync/line-track";
+import { describe, expect, it } from "vitest";
 import { adoptOpenProjectId } from "@/lib/open-project-session";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
@@ -10,8 +12,6 @@ import { render } from "@/test/render";
 import { jumpToRow } from "@/test/shared-timing-sync";
 import { setCurrentTime } from "@/test/sync-gesture-helpers";
 import { SyncPanel } from "@/views/sync/sync-panel";
-import { describe, expect, it } from "vitest";
-import { groupRepeatingSections, removeGroup } from "insync/commands/group-edits";
 
 // -- Fixtures -----------------------------------------------------------------
 

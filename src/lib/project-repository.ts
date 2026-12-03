@@ -1,29 +1,29 @@
-import type { LanguageTextVariant } from "insync/language-display";
+import type { LanguageTextVariant } from "@braccato/insync/language-display";
+import { nanoid } from "nanoid";
 import type { ProjectIndexEntry } from "@/domain/project/index-entry";
 import type { ResumePosition } from "@/domain/project/resume-position";
 import type { ProjectTab } from "@/domain/project/tab";
 import { protectStorageForFirstProject } from "@/lib/browser-storage";
-import { type IndexEntryContext, type IndexPatch, patchIndexEntry, writeIndexEntry } from "@/lib/project-index-write";
 import {
-  APP_STATE_STORE_NAME,
   type AbortTransaction,
+  APP_STATE_STORE_NAME,
+  deleteFromStore,
+  getAllFromStore,
+  getFromStore,
   PROJECT_AUDIO_STORE_NAME,
   PROJECT_INDEX_STORE_NAME,
   PROJECT_RECORD_STORE_NAME,
   PROJECT_STEMS_STORE_NAME,
-  deleteFromStore,
-  getAllFromStore,
-  getFromStore,
   runTransaction,
 } from "@/lib/persistence-idb";
-import { announceProjectsDeleted } from "@/lib/project-channel";
 import { keepPreV4Record, putPreV4RecordIfAbsent, removePreV4Record } from "@/lib/pre-v4-records";
+import { announceProjectsDeleted } from "@/lib/project-channel";
 import { notifyProjectIndexChanged } from "@/lib/project-index-changes";
+import { type IndexEntryContext, type IndexPatch, patchIndexEntry, writeIndexEntry } from "@/lib/project-index-write";
 import { OPEN_PROJECT_KEY, PROJECT_DATA_STORES } from "@/lib/project-storage";
 import { clearTombstone, whenProjectWritable, writeTombstone } from "@/lib/project-tombstones";
-import { NewerProjectError, type SavedAudioFile, type StoredProject, isFromNewerComposer } from "@/lib/saved-project";
+import { isFromNewerComposer, NewerProjectError, type SavedAudioFile, type StoredProject } from "@/lib/saved-project";
 import { notifyStorageSignal } from "@/lib/storage-signals";
-import { nanoid } from "nanoid";
 
 // -- Types --------------------------------------------------------------------
 
@@ -261,20 +261,20 @@ function removeProjectData(id: string): Promise<void> {
 // -- Exports ------------------------------------------------------------------
 
 export {
-  createProjectId,
-  setOpenProjectId,
   clearOpenProjectId,
-  saveProjectRecord,
-  restoreProjectRecord,
-  restoreDeletedProjectRecord,
-  saveProjectRecordWithAudio,
-  updateProjectRecord,
+  createProjectId,
+  findProjectByVideoId,
   listProjectIndex,
   loadProjectIndexEntry,
-  findProjectByVideoId,
   markProjectOpened,
+  removeProjectData,
+  restoreDeletedProjectRecord,
+  restoreProjectRecord,
+  saveProjectRecord,
+  saveProjectRecordWithAudio,
+  setOpenProjectId,
   setProjectLastTab,
   setProjectResumePosition,
   setProjectTextVariant,
-  removeProjectData,
+  updateProjectRecord,
 };

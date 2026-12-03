@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { parseTtml } from "@braccato/insync/ttml/read";
 import { describe, expect, it } from "vitest";
 import { exportOfImport, missingUnmodelledNodes, readTtmlDocument, unmodelledNodes } from "@/test/ttml-unmodelled";
-import { parseTtml } from "insync/ttml/read";
 import { parseXmlDocument } from "@/utils/xml-document";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Constants ----------------------------------------------------------------
 

@@ -1,12 +1,12 @@
-import { mainTrack, roleWords } from "insync/line-track";
-import type { LinkGroup } from "insync/group";
+import type { LinkGroup } from "@braccato/insync/group";
+import { mainTrack, roleWords } from "@braccato/insync/line-track";
+import { Toaster } from "sonner";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWords } from "@/test/factories";
 import { render } from "@/test/render";
 import { TimelineContextMenu } from "@/views/timeline/timeline-context-menu";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { Toaster } from "sonner";
-import { beforeEach, describe, expect, it } from "vitest";
 
 // -- Fixtures -----------------------------------------------------------------
 

@@ -1,11 +1,12 @@
 /**
  * @vitest-environment node
  */
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
+
+import { wouldDropCrossInstance } from "@braccato/insync/cross-instance";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { wouldDropCrossInstance } from "insync/cross-instance";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const grouped = (id: string, gid: string, inst: number): LyricLine =>
   lineFromFields(

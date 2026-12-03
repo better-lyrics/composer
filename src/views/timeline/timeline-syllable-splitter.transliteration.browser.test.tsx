@@ -1,16 +1,16 @@
+import type { V3TransliterationTrack } from "@braccato/insync/language-v3-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnLanguages, drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { V3TransliterationTrack } from "insync/language-v3-languages";
-import { drawnLanguages, drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { type LegacyWord, legacyLine, legacyWords } from "@/test/legacy-languages";
 import { render } from "@/test/render";
 import { storedWordAddress } from "@/test/word-address";
+import { getSplitCharacter } from "@/utils/split-character";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { TimelineSyllableSplitter } from "@/views/timeline/timeline-syllable-splitter";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Fixtures -----------------------------------------------------------------
 

@@ -1,12 +1,12 @@
-import { selectionBounds } from "insync/selection-bounds";
-import { playbackRange } from "insync/selection-playback-range";
-import type { Bounds } from "insync/word-bounds";
+import { selectionBounds } from "@braccato/insync/selection-bounds";
+import { playbackRange } from "@braccato/insync/selection-playback-range";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { useMemo } from "react";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { useMemo } from "react";
 import { getSplitCharacter } from "@/utils/split-character";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 
 // -- Types --------------------------------------------------------------------
 

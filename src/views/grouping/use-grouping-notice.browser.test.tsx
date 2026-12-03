@@ -1,8 +1,8 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { skippedSharedInstances } from "@braccato/insync/sync-skipped-instances";
 import { Toaster, toast } from "sonner";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { LyricLine } from "insync/line";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import { skippedSharedInstances } from "insync/sync-skipped-instances";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";

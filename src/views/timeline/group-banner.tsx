@@ -1,10 +1,10 @@
+import type { LinkGroup } from "@braccato/insync/group";
+import { keepsOwnTiming, sharesTiming } from "@braccato/insync/group-shared-timing";
+import { instanceKey } from "@braccato/insync/instance-key";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
 import { IconChevronDown, IconClock, IconLink } from "@tabler/icons-react";
 import { m } from "motion/react";
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
-import { keepsOwnTiming, sharesTiming } from "insync/group-shared-timing";
-import type { LinkGroup } from "insync/group";
-import { instanceKey } from "insync/instance-key";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useProjectStore } from "@/stores/project";
 import { IconButton } from "@/ui/icon-button";

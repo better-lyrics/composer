@@ -1,15 +1,15 @@
+import { extractBackgroundVocals } from "@braccato/insync/background-vocal-extraction";
+import { extractLineBackground } from "@braccato/insync/commands/edit-text";
+import type { LyricLine } from "@braccato/insync/line";
+import { bgBounds } from "@braccato/insync/line-bounds";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { extractBackgroundVocals } from "insync/background-vocal-extraction";
-import { extractLineBackground } from "insync/commands/edit-text";
-import { bgBounds } from "insync/line-bounds";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { roleWords } from "insync/line-track";
-import { newWordId } from "insync/word-id";
-import type { WordTiming } from "insync/word-timing";
 import { useProjectStore } from "@/stores/project";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function wordsAt(texts: string[], begin: number, end: number): WordTiming[] {
   const step = (end - begin) / texts.length;

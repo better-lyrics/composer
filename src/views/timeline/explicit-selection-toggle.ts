@@ -1,8 +1,8 @@
-import type { LyricLine } from "insync/line";
-import { fieldWords, trackField } from "insync/line-track";
-import type { SyllableAddress } from "insync/selection-model";
-import { resolveAddresses } from "insync/selection-resolve";
-import { expandSelectionToGroupmates } from "insync/word-syllable-groups";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldWords, trackField } from "@braccato/insync/line-track";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { resolveAddresses } from "@braccato/insync/selection-resolve";
+import { expandSelectionToGroupmates } from "@braccato/insync/word-syllable-groups";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------

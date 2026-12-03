@@ -1,12 +1,12 @@
+import { retimeSyncWord } from "@braccato/insync/commands/sync";
+import { setWordBoundary } from "@braccato/insync/commands/word-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { addressAt } from "@braccato/insync/selection-resolve";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { retimeSyncWord } from "insync/commands/sync";
-import { setWordBoundary } from "insync/commands/word-timing";
-import type { LyricLine } from "insync/line";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
-import { addressAt } from "insync/selection-resolve";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const word = (text: string, begin: number, end: number) => ({ text, begin, end });
 

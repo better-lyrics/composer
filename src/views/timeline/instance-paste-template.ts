@@ -1,12 +1,12 @@
-import { type LineTemplate, offsetTemplateWords, type WordTemplate } from "insync/group-template";
-import type { LinkGroup } from "insync/group";
-import { pickedTemplateSource } from "insync/group-template-source";
-import type { LyricLine } from "insync/line";
-import type { WordTrack } from "insync/line-track";
-import { wordFromSpaced } from "insync/word-spaced-words";
+import type { LinkGroup } from "@braccato/insync/group";
+import { type LineTemplate, offsetTemplateWords, type WordTemplate } from "@braccato/insync/group-template";
+import { pickedTemplateSource } from "@braccato/insync/group-template-source";
+import type { LyricLine } from "@braccato/insync/line";
+import type { WordTrack } from "@braccato/insync/line-track";
+import { wordFromSpaced } from "@braccato/insync/word-spaced-words";
+import { getSplitCharacter } from "@/utils/split-character";
 import { instanceToTemplate } from "@/views/timeline/group-ops";
 import type { ClipboardData, ClipboardEntry } from "@/views/timeline/selection-types";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

@@ -1,5 +1,5 @@
-import { lineInstanceKey } from "insync/instance-key";
-import type { LyricLine } from "insync/line";
+import { lineInstanceKey } from "@braccato/insync/instance-key";
+import type { LyricLine } from "@braccato/insync/line";
 import { GROUP_HEADER_HEIGHT } from "@/views/timeline/group-header-row";
 import { currentOverviewBandHeight } from "@/views/timeline/overview-band-height";
 import { useTimelineStore } from "@/views/timeline/timeline-store";

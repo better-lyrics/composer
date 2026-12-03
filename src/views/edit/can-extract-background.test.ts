@@ -1,11 +1,12 @@
 /**
  * @vitest-environment node
  */
+
+import { type ExtractOptions, extractBackgroundVocals } from "@braccato/insync/background-vocal-extraction";
+import type { LyricLine } from "@braccato/insync/line";
+import { reconcileMatchedTiming } from "@braccato/insync/line-reconcile-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { type ExtractOptions, extractBackgroundVocals } from "insync/background-vocal-extraction";
-import type { LyricLine } from "insync/line";
-import { reconcileMatchedTiming } from "insync/line-reconcile-text";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 import { createLine } from "@/test/factories";
 import { extractableLineCount } from "./can-extract-background";
 

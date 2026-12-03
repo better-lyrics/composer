@@ -1,4 +1,5 @@
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import type { RefObject } from "react";
 import { livePlaybackTime, useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -13,11 +14,10 @@ import { followRulerScroll } from "@/views/timeline/ruler-scroll";
 import { createTimelineLights, paintTimelineLights } from "@/views/timeline/timeline-lights";
 import { playheadMask } from "@/views/timeline/timeline-playhead-mask";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
+import { createFollowMemory, followScrollTop, followStep, resetFollowMemory } from "@/views/timeline/vertical-follow";
 import { readViewScroll, scrollView, viewScrollLeft, viewScrollTop } from "@/views/timeline/view-scroll";
 import { createWordBlockBoxes, refreshWordBlockBoxes, releaseWordBlockBoxes } from "@/views/timeline/word-block-boxes";
-import { createFollowMemory, followScrollTop, followStep, resetFollowMemory } from "@/views/timeline/vertical-follow";
 import { pinCutWordLabels } from "@/views/timeline/word-label-pin";
-import type { RefObject } from "react";
 
 // -- Types ---------------------------------------------------------------------
 

@@ -1,8 +1,8 @@
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import { describe, expect, it } from "vitest";
 import { createLine, createWord, createWords } from "@/test/factories";
 import { getDrawnRows } from "@/views/timeline/drawn-rows";
-import { type RowLayout, computeRowLayout } from "@/views/timeline/utils";
-import { describe, expect, it } from "vitest";
+import { computeRowLayout, type RowLayout } from "@/views/timeline/utils";
 
 // -- Fixtures -----------------------------------------------------------------
 

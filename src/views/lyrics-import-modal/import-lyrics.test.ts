@@ -1,17 +1,17 @@
+import type { Agent } from "@braccato/insync/agent";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import type { ParseResult } from "@braccato/insync/parse-result";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import type { Agent } from "insync/agent";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import type { LyricsSearchResult } from "@/domain/lyrics-search/result";
 import type { ConfirmOptions } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
-import type { ParseResult } from "insync/parse-result";
-import { generateTTML } from "insync/ttml/write";
 import { type ImportContext, importLyrics } from "@/views/lyrics-import-modal/import-lyrics";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

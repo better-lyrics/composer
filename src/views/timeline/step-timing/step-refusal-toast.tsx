@@ -1,4 +1,4 @@
-import type { StepRefusal } from "insync/step-timing-step-write";
+import type { StepRefusal } from "@braccato/insync/step-timing-step-write";
 import { SettingLink } from "@/ui/setting-link";
 
 // -- Functions ----------------------------------------------------------------

@@ -1,12 +1,12 @@
-import { mainTrack } from "insync/line-track";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { mainTrack } from "@braccato/insync/line-track";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { AgentManager } from "@/views/edit/agent-manager";
 import { useProjectStore } from "@/stores/project";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
 import { createLine } from "@/test/factories";
 import { render } from "@/test/render";
-import { pasteLyrics } from "insync/commands/edit-text";
+import { AgentManager } from "@/views/edit/agent-manager";
 
 async function openAgents(screen: Awaited<ReturnType<typeof render>>): Promise<void> {
   await screen.getByRole("button", { name: /^Agents/ }).click();

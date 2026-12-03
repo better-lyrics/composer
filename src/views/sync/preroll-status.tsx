@@ -1,6 +1,6 @@
+import { pluralize } from "@braccato/insync/pluralize";
 import { livePlaybackTime } from "@/stores/audio";
 import { CountdownRing } from "@/ui/countdown-ring";
-import { pluralize } from "insync/pluralize";
 
 // -- Interfaces ---------------------------------------------------------------
 

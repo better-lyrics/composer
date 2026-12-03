@@ -1,25 +1,25 @@
-import { stretchSelection } from "insync/commands/word-timing";
-import { timeRangeResolver } from "insync/group-shared-timing";
-import { copyThroughTemplate, instanceAnchors } from "insync/group-template-copy";
-import { applyLineUpdates } from "insync/line-apply-line-updates";
-import type { LyricLine } from "insync/line";
-import { resolveAddresses } from "insync/selection-resolve";
+import { stretchSelection } from "@braccato/insync/commands/word-timing";
+import { timeRangeResolver } from "@braccato/insync/group-shared-timing";
+import { copyThroughTemplate, instanceAnchors } from "@braccato/insync/group-template-copy";
+import type { LyricLine } from "@braccato/insync/line";
+import { applyLineUpdates } from "@braccato/insync/line-apply-line-updates";
+import { resolveAddresses } from "@braccato/insync/selection-resolve";
+import { mapStretchTargets } from "@braccato/insync/selection-stretch";
+import { STRETCH_EPS } from "@braccato/insync/selection-stretch-targets";
+import { songEndOrUnbounded } from "@braccato/insync/song-end";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { docOfLines } from "@/stores/project/with-body";
 import { useSettingsStore } from "@/stores/settings";
-import { songEndOrUnbounded } from "insync/song-end";
+import { getSplitCharacter } from "@/utils/split-character";
 import { DRAG_THRESHOLD_PX } from "@/views/timeline/drag-threshold";
+import { pointerTravelSeconds } from "@/views/timeline/pointer-travel";
 import { selfKey } from "@/views/timeline/snap";
 import { planStretchDrag } from "@/views/timeline/stretch-drag";
-import { mapStretchTargets } from "insync/selection-stretch";
-import { STRETCH_EPS } from "insync/selection-stretch-targets";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { pointerTravelSeconds } from "@/views/timeline/pointer-travel";
 import { useGestureInputReplay } from "@/views/timeline/use-gesture-input-replay";
 import { useTimelineSnap } from "@/views/timeline/use-timeline-snap";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

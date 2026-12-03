@@ -2,15 +2,15 @@
  * @vitest-environment node
  */
 
+import { applyAlignedTimings } from "@braccato/insync/commands/alignment";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { isRefused } from "@braccato/insync/commands/outcome";
+import { snapSyllablesFlush } from "@braccato/insync/commands/word-edits";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LineUpdate, LyricLine } from "@braccato/insync/line";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { applyAlignedTimings } from "insync/commands/alignment";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { isRefused } from "insync/commands/outcome";
-import { snapSyllablesFlush } from "insync/commands/word-edits";
-import type { LinkGroup } from "insync/group";
-import type { LineUpdate, LyricLine } from "insync/line";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
 import { subscribeSharedTimingCopied } from "@/lib/shared-timing-signals";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine } from "@/test/factories";

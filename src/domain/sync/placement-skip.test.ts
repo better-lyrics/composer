@@ -1,8 +1,8 @@
-import { withFields } from "@/test/field-updates";
-import { placementSkipTarget } from "insync/sync-placement-skip";
-import { newWordId } from "insync/word-id";
-import { createLine } from "@/test/factories";
+import { placementSkipTarget } from "@braccato/insync/sync-placement-skip";
+import { newWordId } from "@braccato/insync/word-id";
 import { describe, expect, it } from "vitest";
+import { createLine } from "@/test/factories";
+import { withFields } from "@/test/field-updates";
 
 const chorus2 = [
   createLine({

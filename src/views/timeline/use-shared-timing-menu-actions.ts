@@ -1,15 +1,15 @@
-import { setInstanceOwnTiming } from "insync/commands/instance-edits";
-import { isRefused } from "insync/commands/outcome";
-import { replacedInstances } from "insync/group-replaced-instances";
-import { sharesTiming } from "insync/group-shared-timing";
-import type { LinkGroup } from "insync/group";
-import { instanceName } from "insync/instance-name";
+import { setInstanceOwnTiming } from "@braccato/insync/commands/instance-edits";
+import { isRefused } from "@braccato/insync/commands/outcome";
+import type { LinkGroup } from "@braccato/insync/group";
+import { replacedInstances } from "@braccato/insync/group-replaced-instances";
+import { sharesTiming } from "@braccato/insync/group-shared-timing";
+import { instanceName } from "@braccato/insync/instance-name";
+import { useCallback } from "react";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { showGroupActionToast, showSharingBlockedToast } from "@/utils/group-toast";
-import { shareGroupTimingWithUndo } from "@/views/timeline/share-group-timing";
-import { useCallback } from "react";
 import { getSplitCharacter } from "@/utils/split-character";
+import { shareGroupTimingWithUndo } from "@/views/timeline/share-group-timing";
 
 // -- Types --------------------------------------------------------------------
 
@@ -71,4 +71,4 @@ function useSharedTimingMenuActions(groupId: string, instanceIdx: number, clearC
 
 // -- Exports ------------------------------------------------------------------
 
-export { SHARING_MENU_LABELS, applySharingMenuAction, sharingMenuAction, useSharedTimingMenuActions };
+export { applySharingMenuAction, SHARING_MENU_LABELS, sharingMenuAction, useSharedTimingMenuActions };

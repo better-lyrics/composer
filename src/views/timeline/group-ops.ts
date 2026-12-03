@@ -1,17 +1,17 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import { backgroundTrack, isSpanTimed, mainTrack, roleWords } from "insync/line-track";
-import { initialGroupSharing } from "insync/group-initial-sharing";
-import { templateSlotSources } from "insync/group-template-source";
-import { type LineTemplate, languagesToTemplate, wordsToTemplate } from "insync/group-template";
-import type { LinkGroup } from "insync/group";
-import { trackPieces } from "insync/language-pieces";
-import { instanceBounds } from "insync/instance-bounds";
-import { mainBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
-import { linePassthroughOf } from "insync/line-passthrough";
-import { backgroundText, lineText } from "insync/line-text";
-import { GROUP_COLORS, pickNextGroupColor } from "insync/group-colors";
-import { songEndOrUnbounded } from "insync/song-end";
+import type { LinkGroup } from "@braccato/insync/group";
+import { GROUP_COLORS, pickNextGroupColor } from "@braccato/insync/group-colors";
+import { initialGroupSharing } from "@braccato/insync/group-initial-sharing";
+import { type LineTemplate, languagesToTemplate, wordsToTemplate } from "@braccato/insync/group-template";
+import { templateSlotSources } from "@braccato/insync/group-template-source";
+import { instanceBounds } from "@braccato/insync/instance-bounds";
+import { trackPieces } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { linePassthroughOf } from "@braccato/insync/line-passthrough";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, isSpanTimed, mainTrack, roleWords } from "@braccato/insync/line-track";
+import { songEndOrUnbounded } from "@braccato/insync/song-end";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
@@ -161,8 +161,8 @@ function instanceToTemplate(lines: LyricLine[], groupId: string, instanceIdx: nu
 
 export {
   createGroupFromSelection,
-  lineIdsAreContiguous,
   fillSelectionGaps,
-  selectionTouchesAnyGroup,
   instanceToTemplate,
+  lineIdsAreContiguous,
+  selectionTouchesAnyGroup,
 };

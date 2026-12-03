@@ -1,12 +1,12 @@
-import { lineFromFields } from "insync/line-from-fields";
-import { mainTrack } from "insync/line-track";
-import { withAgent, withRoleWords } from "insync/line-track-writes";
-import type { LyricLine } from "insync/line";
-import { planGesture } from "insync/sync-commit-gesture";
-import { isUnchanged, planLines, plainWindow } from "@/stores/alignment-plan";
-import { createLine, createWords } from "@/test/factories";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack } from "@braccato/insync/line-track";
+import { withAgent, withRoleWords } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { planGesture } from "@braccato/insync/sync-commit-gesture";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { isUnchanged, plainWindow, planLines } from "@/stores/alignment-plan";
+import { createLine, createWords } from "@/test/factories";
 
 // Line mode tap scenarios from hubertfa-posttrain's parity fixtures
 // (tests/composer_parity), which pin the behaviour hfapt/linemode.py

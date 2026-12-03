@@ -1,8 +1,10 @@
-import { fieldUpdates } from "@/test/field-updates";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { createWords } from "@/test/factories";
+import { fieldUpdates } from "@/test/field-updates";
 import { scrollTrackHost } from "@/test/timeline-scroll";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 import {
   movePointer,
   pressEdge,
@@ -10,8 +12,6 @@ import {
   renderStretchTrack,
   storeWords,
 } from "@/views/timeline/word-track.stretch-harness";
-import { describe, expect, it } from "vitest";
-import { lineEditCommand } from "insync/commands/line-edits";
 
 // Regressions for two logic bugs found in the original stretch gesture, both
 // reproduced deterministically through the real WordTrack gesture.

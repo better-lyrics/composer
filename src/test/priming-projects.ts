@@ -1,16 +1,16 @@
-import { msFromSeconds, secondsFromMs } from "insync/time";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import type { TrackRole } from "insync/line";
-import { roleWords } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
-import { lineFromFields } from "insync/line-from-fields";
-import { newWordId } from "insync/word-id";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import type { TrackRole } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { msFromSeconds, secondsFromMs } from "@braccato/insync/time";
+import { newWordId } from "@braccato/insync/word-id";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { type ProjectSaveInput, saveCurrentProject } from "@/lib/persistence";
 import { loadProjectForRestore } from "@/lib/project-restore";
 import { getOpenProjectId } from "@/lib/project-storage";
-import { type SavedProject, linesFromSaved } from "@/lib/saved-project";
+import { linesFromSaved, type SavedProject } from "@/lib/saved-project";
 import { createProjectSaveInput } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

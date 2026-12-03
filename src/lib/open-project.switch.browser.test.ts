@@ -1,3 +1,5 @@
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { beforeEach, describe, expect, it } from "vitest";
 import { forkOpenProject, openProject, restoreOpenProject } from "@/lib/open-project";
 import {
   findOpenProjectId,
@@ -17,8 +19,6 @@ import { sleep } from "@/test/async";
 import { createAudioFile } from "@/test/audio-fixtures";
 import { createLine } from "@/test/factories";
 import { seedStoredProject, songTitled } from "@/test/projects";
-import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
 
 // -- Helpers ------------------------------------------------------------------
 

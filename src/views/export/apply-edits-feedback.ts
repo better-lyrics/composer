@@ -1,6 +1,6 @@
+import { skippedLinesMessage } from "@braccato/insync/parse-result";
+import type { ProjectPart } from "@braccato/insync/project-edited-lyrics";
 import { toast } from "sonner";
-import type { ProjectPart } from "insync/project-edited-lyrics";
-import { skippedLinesMessage } from "insync/parse-result";
 import { applyEditedTtml } from "@/views/export/apply-edited-ttml";
 
 // -- Constants ----------------------------------------------------------------

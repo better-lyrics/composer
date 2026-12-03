@@ -1,5 +1,6 @@
-import { type ReadingToken, isKana, kanaToMorae } from "@/audio/alignment/hubertfa/japanese";
-import { type Pronunciations, lookupWord } from "@/audio/alignment/hubertfa/lexicon";
+import { hasLetterOrDigit } from "@braccato/insync/letter-or-digit";
+import { isKana, kanaToMorae, type ReadingToken } from "@/audio/alignment/hubertfa/japanese";
+import { lookupWord, type Pronunciations } from "@/audio/alignment/hubertfa/lexicon";
 import { numberUnit } from "@/audio/alignment/hubertfa/numbers/number-unit";
 import { type PhoneLanguage, soundsToPhones, standInPhones } from "@/audio/alignment/hubertfa/readers/donors";
 import {
@@ -11,7 +12,6 @@ import { type ReaderLanguage, type ReaderUnit, segmentWord } from "@/audio/align
 import { applyLineTransliteration } from "@/audio/alignment/hubertfa/transliteration-readings";
 import { hasCjk, hasHan } from "@/domain/alignment/cjk";
 import type { HanReading, LatinReader } from "@/domain/alignment/language";
-import { hasLetterOrDigit } from "insync/letter-or-digit";
 
 // -- Types --------------------------------------------------------------------
 
@@ -284,5 +284,5 @@ function lineToPhoneUnits(words: readonly string[][], context: G2pContext): G2pR
 
 // -- Exports ------------------------------------------------------------------
 
-export { lineToPhoneUnits };
 export type { G2pContext, PhoneUnit, ReadingUnit };
+export { lineToPhoneUnits };

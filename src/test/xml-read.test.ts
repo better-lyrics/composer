@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import { lineText } from "insync/line-text";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
-import { parseTtml } from "insync/ttml/read";
-import { generateProjectTtml } from "insync/ttml/write";
-import { readXmlDocument } from "insync/ttml/xml-read";
+import { lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { parseTtml } from "@braccato/insync/ttml/read";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
+import { readXmlDocument } from "@braccato/insync/ttml/xml-read";
 import { describe, expect, it } from "vitest";
 import { EDITED_TTML_PROJECTS } from "@/test/edited-ttml-projects";
 import {

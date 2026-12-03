@@ -1,11 +1,11 @@
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { hasAnyTiming } from "@braccato/insync/line-predicates";
+import { lineText } from "@braccato/insync/line-text";
+import { roleWords } from "@braccato/insync/line-track";
 import { beforeEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { pasteLines } from "insync/commands/instance-rows";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { effectiveBounds } from "insync/line-bounds";
-import { hasAnyTiming } from "insync/line-predicates";
-import { lineText } from "insync/line-text";
-import { roleWords } from "insync/line-track";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -17,9 +17,9 @@ import { legacyLine } from "@/test/legacy-languages";
 import { render } from "@/test/render";
 import { firstBegin, tapAt } from "@/test/shared-timing-sync";
 import { firePointer, loadPlayingProject, setCurrentTime, setIsPlaying } from "@/test/sync-gesture-helpers";
+import { getSplitCharacter } from "@/utils/split-character";
 import { SyncPanel } from "@/views/sync/sync-panel";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // These tests cover gestures and holds after playback starts, not the count-in before it.
 beforeEach(() => {

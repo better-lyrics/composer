@@ -1,9 +1,9 @@
-import { instanceBounds } from "insync/instance-bounds";
-import { instancePositionsByLineId } from "insync/instance-enumerate";
-import { lineInstanceKey } from "insync/instance-key";
-import { isLinked } from "insync/instance-predicates";
-import type { LyricLine } from "insync/line";
-import { type GroupFocus, effectiveFocus, isInFocus } from "@/views/timeline/group-focus";
+import { instanceBounds } from "@braccato/insync/instance-bounds";
+import { instancePositionsByLineId } from "@braccato/insync/instance-enumerate";
+import { lineInstanceKey } from "@braccato/insync/instance-key";
+import { isLinked } from "@braccato/insync/instance-predicates";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveFocus, type GroupFocus, isInFocus } from "@/views/timeline/group-focus";
 import { timelineDrawnLines } from "@/views/timeline/timeline-drawn-lines";
 
 // -- Interfaces ---------------------------------------------------------------
@@ -82,5 +82,5 @@ function getDrawnRows(lines: LyricLine[], focus: GroupFocus | null = null): Draw
 
 // -- Exports ------------------------------------------------------------------
 
-export { getDrawnRows };
 export type { DrawnRow, GroupHeaderRow };
+export { getDrawnRows };

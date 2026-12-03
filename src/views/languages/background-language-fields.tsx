@@ -1,16 +1,16 @@
+import type { LineLanguage } from "@braccato/insync/language";
+import { alignTrackToLine } from "@braccato/insync/language-align";
+import { lineTranslations, lineTransliteration, withLanguages } from "@braccato/insync/language-line-languages";
+import { alignmentNeedsReview, isTransliterationSourceStale } from "@braccato/insync/language-review";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText } from "@braccato/insync/line-text";
+import { backgroundTrack, timedSyllables } from "@braccato/insync/line-track";
 import { IconSeparatorVertical } from "@tabler/icons-react";
-import { alignTrackToLine } from "insync/language-align";
-import { lineTranslations, lineTransliteration, withLanguages } from "insync/language-line-languages";
-import type { LineLanguage } from "insync/language";
-import { alignmentNeedsReview, isTransliterationSourceStale } from "insync/language-review";
-import type { LyricLine } from "insync/line";
-import { backgroundText } from "insync/line-text";
-import { backgroundTrack, timedSyllables } from "insync/line-track";
 import { Button } from "@/ui/button";
 import { cn } from "@/utils/cn";
+import { getSplitCharacter } from "@/utils/split-character";
 import { LanguageField as Field } from "@/views/languages/language-field";
 import type { AlignmentField } from "@/views/languages/transliteration-alignment-modal";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ---------------------------------------------------------------
 

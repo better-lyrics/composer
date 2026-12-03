@@ -1,10 +1,10 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import type { LinkGroup } from "insync/group";
-import { mergeEditedTtmlLines } from "insync/line-edited-ttml-lines";
-import type { LyricLine } from "insync/line";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { mergeEditedTtmlLines } from "@braccato/insync/line-edited-ttml-lines";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML } from "@braccato/insync/ttml/write";
 import { PARSERS } from "@/utils/lyrics-parsers";
-import { generateTTML } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Constants ----------------------------------------------------------------
 

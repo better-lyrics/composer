@@ -1,11 +1,11 @@
+import type { Instance, LyricDoc } from "@braccato/insync/group";
+import { docFromFlatLines } from "@braccato/insync/group-doc-from-flat-lines";
+import { flattenBody } from "@braccato/insync/group-flatten";
+import { instanceKey } from "@braccato/insync/instance-key";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { docFromFlatLines } from "insync/group-doc-from-flat-lines";
-import { flattenBody } from "insync/group-flatten";
-import type { Instance, LyricDoc } from "insync/group";
-import { instanceKey } from "insync/instance-key";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const glow = (id: string, instanceIdx: number, begin: number, groupId = "chorus") =>
   createLine({

@@ -1,9 +1,9 @@
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { INITIAL_STATE, useProjectStore } from "@/stores/project";
+import { groupRepeatingSections } from "@braccato/insync/commands/group-edits";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import { groupRepeatingSections } from "insync/commands/group-edits";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { INITIAL_STATE, useProjectStore } from "@/stores/project";
 
 describe("setAgents", () => {
   beforeEach(() => useProjectStore.setState(INITIAL_STATE));

@@ -1,10 +1,10 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import { trackRole } from "insync/line-track";
-import { selectionBounds } from "insync/selection-bounds";
-import type { SyllableAddress } from "insync/selection-model";
-import { createLine } from "@/test/factories";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import { selectionBounds } from "@braccato/insync/selection-bounds";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createLine } from "@/test/factories";
 
 // -- Helpers ------------------------------------------------------------------
 

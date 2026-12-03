@@ -1,12 +1,12 @@
-import { lineFromFields } from "insync/line-from-fields";
-import { instanceCount, instanceOrdinal } from "insync/instance-enumerate";
-import type { LyricLine } from "insync/line";
+import { detachLine, removeInstance } from "@braccato/insync/commands/instance-edits";
+import { instanceCount, instanceOrdinal } from "@braccato/insync/instance-enumerate";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { resetAllStores } from "@/test/stores";
 import { getDrawnRows } from "@/views/timeline/drawn-rows";
-import { beforeEach, describe, expect, it } from "vitest";
-import { detachLine, removeInstance } from "insync/commands/instance-edits";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function linked(id: string, text: string, instanceIdx: number, templateLineIdx: number, begin: number): LyricLine {
   return lineFromFields(

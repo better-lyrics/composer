@@ -1,8 +1,8 @@
-import { mainTrack } from "insync/line-track";
-import { agentsAfterImport } from "insync/agent-imported-agents";
-import type { Agent } from "insync/agent";
-import { createLine } from "@/test/factories";
+import type { Agent } from "@braccato/insync/agent";
+import { agentsAfterImport } from "@braccato/insync/agent-imported-agents";
+import { mainTrack } from "@braccato/insync/line-track";
 import { describe, expect, it } from "vitest";
+import { createLine } from "@/test/factories";
 
 // -- Fixtures -----------------------------------------------------------------
 

@@ -1,13 +1,17 @@
-import { fieldsOfLine } from "insync/line-from-fields";
-import { mainBounds } from "insync/line-bounds";
-import { updatedLine, withFields } from "@/test/field-updates";
-import { roleWords } from "insync/line-track";
-import { placeSharedInstance, realignSharedInstance, realignSharedInstances } from "insync/group-shared-placement";
-import type { LyricLine } from "insync/line";
-import { newWordId } from "insync/word-id";
-import { createGroup, createLine } from "@/test/factories";
+import {
+  placeSharedInstance,
+  realignSharedInstance,
+  realignSharedInstances,
+} from "@braccato/insync/group-shared-placement";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createGroup, createLine } from "@/test/factories";
+import { updatedLine, withFields } from "@/test/field-updates";
 
 const chorus = (instanceIdx: number, templateLineIdx: number, begin?: number) =>
   createLine({

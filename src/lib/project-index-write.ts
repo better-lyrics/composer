@@ -1,7 +1,7 @@
-import { type ProjectIndexEntry, buildIndexEntry, storedLyricLines } from "@/domain/project/index-entry";
+import type { LanguageTextVariant } from "@braccato/insync/language-display";
+import type { LyricLine } from "@braccato/insync/line";
+import { buildIndexEntry, type ProjectIndexEntry, storedLyricLines } from "@/domain/project/index-entry";
 import { estimateRecordBytes } from "@/domain/project/record-bytes";
-import type { LanguageTextVariant } from "insync/language-display";
-import type { LyricLine } from "insync/line";
 import type { ResumePosition } from "@/domain/project/resume-position";
 import type { ProjectTab } from "@/domain/project/tab";
 import { type SavedProjectStems, storedStemBytes } from "@/domain/stems/saved-stems";
@@ -117,5 +117,5 @@ function patchIndexEntry(tx: IDBTransaction, id: string, patch: IndexPatch, onWr
 
 // -- Exports ------------------------------------------------------------------
 
-export { indexEntryForProject, patchIndexEntry, writeIndexEntry };
 export type { IndexEntryContext, IndexPatch, IndexViewFields };
+export { indexEntryForProject, patchIndexEntry, writeIndexEntry };

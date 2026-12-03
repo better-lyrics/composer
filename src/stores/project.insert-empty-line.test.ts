@@ -1,12 +1,12 @@
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import { mainTrack } from "insync/line-track";
-import { INITIAL_STATE, useProjectStore } from "@/stores/project";
+import { insertEmptyLine } from "@braccato/insync/commands/line-edits";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 /**
  * @vitest-environment node
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import { insertEmptyLine } from "insync/commands/line-edits";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { INITIAL_STATE, useProjectStore } from "@/stores/project";
 
 const LINE_SYNCED = lineFromFields(
   { id: "ls", text: "Line synced only", agentId: "v1", begin: 17, end: 20 },

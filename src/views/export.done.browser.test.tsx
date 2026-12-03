@@ -1,12 +1,12 @@
+import { lineText } from "@braccato/insync/line-text";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
 import { Toaster } from "sonner";
 import { describe, expect, it } from "vitest";
-import { lineText } from "insync/line-text";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
 import { render } from "@/test/render";
-import { generateProjectTtml } from "insync/ttml/write";
-import { ExportPanel } from "@/views/export";
 import { getSplitCharacter } from "@/utils/split-character";
+import { ExportPanel } from "@/views/export";
 
 // -- Constants ----------------------------------------------------------------
 

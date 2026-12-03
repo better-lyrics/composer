@@ -2,13 +2,13 @@
  * @vitest-environment node
  */
 
-import type { LyricLine } from "insync/line";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { nudgeSelection } from "@braccato/insync/commands/word-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { addressOf } from "@braccato/insync/selection-resolve";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { nudgeSelection } from "insync/commands/word-timing";
-import { addressOf } from "insync/selection-resolve";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine } from "@/test/factories";

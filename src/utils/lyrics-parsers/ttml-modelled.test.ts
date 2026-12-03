@@ -1,3 +1,5 @@
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
 import { EDITED_TTML_PROJECTS } from "@/test/edited-ttml-projects";
 import {
@@ -8,8 +10,6 @@ import {
   buildSyncedTtml,
 } from "@/test/ttml-fixtures";
 import { readTtmlDocument, unmodelledNodes } from "@/test/ttml-unmodelled";
-import { generateProjectTtml } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("ttml modelled", () => {
   it("a Composer export has nothing to keep", () => {
