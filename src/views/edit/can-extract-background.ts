@@ -25,6 +25,7 @@ interface WindowVerdict {
 // -- Constants ----------------------------------------------------------------
 
 const verdicts = new WeakMap<LyricLine, WindowVerdict>();
+const candidates = new WeakMap<LyricLine, { options: ExtractOptions; splitCharacter: string; value: boolean }>();
 
 // -- Helpers ------------------------------------------------------------------
 
@@ -62,18 +63,24 @@ function lineVerdict(
   return verdict;
 }
 
+// Only a line holding "(", or a background extraction writes differently, can change.
+function canChange(line: LyricLine, options: ExtractOptions, splitCharacter: string): boolean {
+  const cached = candidates.get(line);
+  if (cached && cached.options === options && cached.splitCharacter === splitCharacter) return cached.value;
+  const value = lineText(line, splitCharacter).includes("(") || backgroundNeedsOnePair(line, options, splitCharacter);
+  candidates.set(line, { options, splitCharacter, value });
+  return value;
+}
+
 // The whole-list pass changes a line exactly when the line, read with only the last line before it the pass keeps,
 // changes and no linked instance of its template line refuses extraction. A row merged into the line above counts as
-// changed. Only a line holding "(", or a background extraction writes differently, can change.
+// changed.
 function extractableLineCount(lines: readonly LyricLine[], options: ExtractOptions, splitCharacter: string): number {
   const verdictsByLine = new Map<LyricLine, WindowVerdict>();
   const refusedSlots = new Set<string>();
   let kept: LyricLine | undefined;
   for (const line of lines) {
-    if (
-      !lineText(line, getSplitCharacter()).includes("(") &&
-      !backgroundNeedsOnePair(line, options, getSplitCharacter())
-    ) {
+    if (!canChange(line, options, splitCharacter)) {
       kept = line;
       continue;
     }
