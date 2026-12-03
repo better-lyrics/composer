@@ -1,14 +1,18 @@
 import { formatTime } from "@braccato/insync/format-time";
-import { IconDots, IconReplace, IconTrash, IconUpload } from "@tabler/icons-react";
+import { IconDots, IconDownload, IconReplace, IconTrash, IconUpload } from "@tabler/icons-react";
 import { useState } from "react";
 import type { StemOrigin, StemSlot } from "@/domain/stems/stem-slot";
+import { downloadUrl, sanitizeFileName } from "@/lib/download-file";
 import { useConfirm } from "@/stores/confirm-store";
+import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
+import type { ImportedStemDetails } from "@/stores/stem-sources";
 import { IconButton } from "@/ui/icon-button";
 import { KEEPS_POPOVERS_OPEN_PROPS } from "@/ui/keeps-popovers-open";
 import { Menu, type MenuAnchor, MenuHeader, MenuItem } from "@/ui/menu";
 import { menuTriggerProps } from "@/ui/menu-trigger-props";
 import { STEM_LABELS } from "@/ui/stem-labels";
+import { fileExtensionLabel, fileNameWithoutExtension } from "@/utils/file-name";
 import { formatFileSize } from "@/utils/format-file-size";
 
 // -- Types --------------------------------------------------------------------
@@ -17,6 +21,14 @@ interface StemRowMenuProps {
   slot: StemSlot;
   origin: StemOrigin;
   onImportFile: (slot: StemSlot) => void;
+}
+
+// -- Functions ----------------------------------------------------------------
+
+// MP3 and raw AAC imports are stored as WAV, so the name must not promise the original format.
+function importedFileName({ name, type }: ImportedStemDetails): string {
+  if (type !== "audio/wav" || fileExtensionLabel(name, "") === "WAV") return name;
+  return `${fileNameWithoutExtension(name)}.wav`;
 }
 
 // -- Components ---------------------------------------------------------------
@@ -50,6 +62,15 @@ const StemRowMenu: React.FC<StemRowMenuProps> = ({ slot, origin, onImportFile })
     if (confirmed) await useSeparationStore.getState().removeImportedStem(slot);
   };
 
+  const downloadStem = () => {
+    const url = useSeparationStore.getState().stemUrls[slot];
+    if (!url) return;
+    const songTitle = sanitizeFileName(useProjectStore.getState().metadata.title, "song");
+    downloadUrl(url, origin === "imported" && details ? importedFileName(details) : `${songTitle} (${lowerLabel}).wav`);
+  };
+
+  const downloadItem = <MenuItem icon={IconDownload} label={`Download ${lowerLabel}`} onSelect={downloadStem} />;
+
   return (
     <>
       <IconButton
@@ -70,6 +91,7 @@ const StemRowMenu: React.FC<StemRowMenuProps> = ({ slot, origin, onImportFile })
                   detail={`${formatTime(details.durationSeconds, 2)} ・ ${formatFileSize(details.bytes)}`}
                 />
               )}
+              {downloadItem}
               <MenuItem icon={IconReplace} label="Replace file…" onSelect={() => onImportFile(slot)} />
               <MenuItem
                 icon={IconTrash}
@@ -81,6 +103,7 @@ const StemRowMenu: React.FC<StemRowMenuProps> = ({ slot, origin, onImportFile })
           ) : (
             <>
               <MenuHeader title={`Separated ${lowerLabel}`} detail="Made by the vocal model" />
+              {downloadItem}
               <MenuItem icon={IconUpload} label="Import a file instead…" onSelect={() => onImportFile(slot)} />
             </>
           )}
