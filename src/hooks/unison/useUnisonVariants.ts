@@ -1,4 +1,5 @@
 import { UNISON_STALE_TIME_MS, unisonQueryKeys } from "@/hooks/unison/query-keys";
+import { useUnisonSession } from "@/hooks/useUnisonSession";
 import type { UnisonVariant } from "@/lib/unison/api-types";
 import { isUnisonNotFound } from "@/lib/unison/client";
 import { fetchVariants } from "@/lib/unison/endpoints";
@@ -19,8 +20,9 @@ async function fetchVariantsOrNone(videoId: string, signal: AbortSignal): Promis
 // -- Hook ----------------------------------------------------------------------
 
 function useUnisonVariants(videoId: string | undefined) {
+  const viewerKeyId = useUnisonSession()?.keyId ?? null;
   return useQuery({
-    queryKey: unisonQueryKeys.variants(videoId ?? ""),
+    queryKey: unisonQueryKeys.variantsSeenBy(videoId ?? "", viewerKeyId),
     queryFn: ({ signal }) => fetchVariantsOrNone(videoId ?? "", signal),
     staleTime: UNISON_STALE_TIME_MS,
     enabled: videoId !== undefined,

@@ -123,7 +123,7 @@ describe("fetchMineForLibrary", () => {
     );
 
     expect(calls).toEqual({ minePages: 1, lyricReads: [SUGGESTION_ID] });
-    expect(queryClient.getQueryData(unisonQueryKeys.lyric(SUGGESTION_ID))).toMatchObject({ id: SUGGESTION_ID });
+    expect(queryClient.getQueryData(unisonQueryKeys.lyricSeenBy(SUGGESTION_ID, OWN_KEY))).toMatchObject({ id: SUGGESTION_ID });
     expect([...result.suggestionIds]).toEqual([String(SUGGESTION_ID)]);
   });
 

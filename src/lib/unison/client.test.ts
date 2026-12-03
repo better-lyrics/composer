@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UNISON_BASE_URL, UnisonError, unisonFetch, unisonFetchPage } from "@/lib/unison/client";
+import { fetchLyric, fetchVariants } from "@/lib/unison/endpoints";
 import { clearUnisonSession, readUnisonSession, saveUnisonSession, subscribeUnisonSession } from "@/lib/unison/session";
 
 interface RecordedCall {
@@ -75,6 +76,20 @@ describe("unisonFetch", () => {
       const calls = stubFetch(() => json({ success: true, data: {} }));
       await unisonFetch("/lyrics/4");
       expect(headersOf(calls[0]).has("authorization")).toBe(false);
+    });
+
+    it("regression: lyric reads carry the session so owners see their own held lyrics", async () => {
+      signIn("token-c");
+      const calls = stubFetch(() => json({ success: true, data: [] }));
+      await fetchLyric(4);
+      await fetchVariants("UtconmR5ERk");
+      clearUnisonSession();
+      await fetchLyric(4);
+      expect(calls.map((call) => headersOf(call).get("authorization"))).toEqual([
+        "Bearer token-c",
+        "Bearer token-c",
+        null,
+      ]);
     });
   });
 
