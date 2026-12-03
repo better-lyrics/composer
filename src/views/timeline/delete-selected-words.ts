@@ -1,4 +1,4 @@
-import { deleteWords } from "insync/commands/word-structure";
+import { deleteWords } from "@braccato/insync/commands/word-structure";
 import { useProjectStore } from "@/stores/project";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 

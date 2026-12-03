@@ -1,11 +1,11 @@
-import { updatedLine, withFields } from "@/test/field-updates";
-import { roleWords } from "insync/line-track";
-import { timeRangeResolver } from "insync/group-shared-timing";
-import type { LyricLine } from "insync/line";
-import { applyWordMoveAcrossLines } from "insync/word-move-across-lines";
-import { createGroup, createLine, createWord, createWords } from "@/test/factories";
+import { timeRangeResolver } from "@braccato/insync/group-shared-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { applyWordMoveAcrossLines } from "@braccato/insync/word-move-across-lines";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createGroup, createLine, createWord, createWords } from "@/test/factories";
+import { updatedLine, withFields } from "@/test/field-updates";
 
 const DURATION = 20;
 

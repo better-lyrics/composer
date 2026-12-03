@@ -2,14 +2,14 @@
  * @vitest-environment node
  */
 
-import { changedFields, updatedLine, withFields } from "@/test/field-updates";
-import { backgroundTrack, mainTrack, roleWords } from "insync/line-track";
-import { lineFromFields } from "insync/line-from-fields";
+import { diffEditTextChange } from "@braccato/insync/edit-text-diff-edit-text";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { diffEditTextChange } from "insync/edit-text-diff-edit-text";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { changedFields, updatedLine, withFields } from "@/test/field-updates";
 
 describe("diffEditTextChange", () => {
   it("returns no updates and no structural change when nothing differs", () => {

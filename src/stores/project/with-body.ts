@@ -1,7 +1,7 @@
-import { docFromFlatLines } from "insync/group-doc-from-flat-lines";
-import { flattenBody, knownFlatLines } from "insync/group-flatten";
-import type { LyricDoc } from "insync/group";
-import type { LyricLine } from "insync/line";
+import type { LyricDoc } from "@braccato/insync/group";
+import { docFromFlatLines } from "@braccato/insync/group-doc-from-flat-lines";
+import { flattenBody, knownFlatLines } from "@braccato/insync/group-flatten";
+import type { LyricLine } from "@braccato/insync/line";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------

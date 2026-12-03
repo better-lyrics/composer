@@ -1,7 +1,7 @@
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { hasAnyTiming } from "insync/line-predicates";
-import { type ParseResult, generateLineId } from "insync/parse-result";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { hasAnyTiming } from "@braccato/insync/line-predicates";
+import { generateLineId, type ParseResult } from "@braccato/insync/parse-result";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Constants ----------------------------------------------------------------
@@ -66,4 +66,4 @@ function parseSrt(content: string, _fallbackDuration?: number): ParseResult {
 
 // -- Exports ------------------------------------------------------------------
 
-export { SRT_CLOCK_REGEX, parseSrt };
+export { parseSrt, SRT_CLOCK_REGEX };

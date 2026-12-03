@@ -1,23 +1,23 @@
-import { snapSyllablesFlush } from "insync/commands/word-edits";
+import { snapSyllablesFlush } from "@braccato/insync/commands/word-edits";
+import { fillEmptyTrack, insertWord } from "@braccato/insync/commands/word-structure";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import { addressOf, toAddress } from "@braccato/insync/selection-resolve";
+import { newWordId } from "@braccato/insync/word-id";
+import { findInsertionSlot } from "@braccato/insync/word-spaces";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { useCallback } from "react";
-import { fillEmptyTrack, insertWord } from "insync/commands/word-structure";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { trackRole } from "insync/line-track";
-import { addressOf, toAddress } from "insync/selection-resolve";
-import { newWordId } from "insync/word-id";
-import type { WordTiming } from "insync/word-timing";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
+import { getSplitCharacter } from "@/utils/split-character";
 import { createTrackWordsFromTextAt } from "@/utils/sync-helpers";
-import { findInsertionSlot } from "insync/word-spaces";
 import { deleteSelectedWords } from "@/views/timeline/delete-selected-words";
 import { storedLineTimeRange } from "@/views/timeline/stored-line-range";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import type { ContextMenuTargets } from "@/views/timeline/use-context-menu-targets";
 import { runExplicitToggle, runSyllableMerge, runWordMerge } from "@/views/timeline/word-commands";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Hook ---------------------------------------------------------------------
 

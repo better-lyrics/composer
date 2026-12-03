@@ -1,14 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { timeRangeResolver } from "insync/group-shared-timing";
-import type { LyricLine } from "insync/line";
-import { createGroup, createLine, createWords } from "@/test/factories";
+import { timeRangeResolver } from "@braccato/insync/group-shared-timing";
+import type { LyricLine } from "@braccato/insync/line";
 import {
   nudgeSelectedWords,
   partitionNudgeSelections,
   shiftLineSyncedRows,
   shiftSelectionsTogether,
-} from "insync/selection-nudge";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+} from "@braccato/insync/selection-nudge";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { describe, expect, it } from "vitest";
+import { createGroup, createLine, createWords } from "@/test/factories";
 
 // -- Fixtures -----------------------------------------------------------------
 

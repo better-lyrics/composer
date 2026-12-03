@@ -1,8 +1,8 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { exportedBounds, isExportedLine } from "@braccato/insync/line-export";
 import type { AlignmentCounts } from "@/domain/alignment/build-tag";
 import { type AlignedTimings, timingFingerprint } from "@/domain/alignment/fingerprint";
 import { coversSpan, mergeRanges, type PlayedRange } from "@/domain/alignment/played-ranges";
-import type { LyricLine } from "insync/line";
-import { exportedBounds, isExportedLine } from "insync/line-export";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------

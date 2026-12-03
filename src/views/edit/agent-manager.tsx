@@ -1,24 +1,24 @@
-import { mainTrack } from "insync/line-track";
-import { removeSinger } from "insync/commands/lyrics-replace";
+import type { Agent, AgentType } from "@braccato/insync/agent";
+import { AGENT_PRESETS, getAgentColor } from "@braccato/insync/agent-colors";
+import { agentDisplayName } from "@braccato/insync/agent-display-name";
+import { nextAgentId } from "@braccato/insync/agent-next-agent-id";
+import { removeSinger } from "@braccato/insync/commands/lyrics-replace";
+import { mainTrack } from "@braccato/insync/line-track";
+import { pluralize } from "@braccato/insync/pluralize";
+import { IconChevronDown, IconChevronLeft, IconMicrophone2, IconPlus, IconTrash } from "@tabler/icons-react";
+import { useCallback, useState } from "react";
 import { noteGuideSignal } from "@/lib/guide-signals";
-import { agentDisplayName } from "insync/agent-display-name";
-import { AGENT_PRESETS, getAgentColor } from "insync/agent-colors";
-import { nextAgentId } from "insync/agent-next-agent-id";
-import type { Agent, AgentType } from "insync/agent";
 import { useProjectStore } from "@/stores/project";
 import { Button } from "@/ui/button";
+import { focusFirstControlIfFocusLost } from "@/ui/focus-if-focus-lost";
 import { IconButton } from "@/ui/icon-button";
 import { INPUT_STYLES } from "@/ui/input-styles";
-import { focusFirstControlIfFocusLost } from "@/ui/focus-if-focus-lost";
 import { Popover } from "@/ui/popover";
 import { Select } from "@/ui/select";
 import { SingerTag } from "@/ui/singer-tag";
 import { cn } from "@/utils/cn";
 import { focusAndSelectOnMount } from "@/utils/focus-and-select-on-mount";
 import { focusOnMount } from "@/utils/focus-on-mount";
-import { pluralize } from "insync/pluralize";
-import { IconChevronDown, IconChevronLeft, IconMicrophone2, IconPlus, IconTrash } from "@tabler/icons-react";
-import { useCallback, useState } from "react";
 
 // -- Types --------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
-import type { SyllableAddress } from "insync/selection-model";
-import { nextTrackSelection } from "@/views/timeline/track-selection";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
 import { describe, expect, it } from "vitest";
+import { nextTrackSelection } from "@/views/timeline/track-selection";
 
 // -- Fixtures -----------------------------------------------------------------
 

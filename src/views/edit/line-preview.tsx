@@ -1,10 +1,10 @@
-import { getAgentColor } from "insync/agent-colors";
-import { cn } from "@/utils/cn";
-import { withoutSplitCharacter } from "insync/split-character-text";
-import { LinePreviewActions } from "@/views/edit/line-preview-actions";
-import type { ParsedLine } from "@/views/edit/parse-lyrics";
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import { withoutSplitCharacter } from "@braccato/insync/split-character-text";
 import { IconLink } from "@tabler/icons-react";
 import { memo, useCallback } from "react";
+import { cn } from "@/utils/cn";
+import { LinePreviewActions } from "@/views/edit/line-preview-actions";
+import type { ParsedLine } from "@/views/edit/parse-lyrics";
 
 // -- Interfaces ---------------------------------------------------------------
 

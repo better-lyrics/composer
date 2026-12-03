@@ -2,21 +2,21 @@
  * @vitest-environment node
  */
 
+import { markWordsExplicit } from "@braccato/insync/commands/word-edits";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { roleWords, trackRole } from "@braccato/insync/line-track";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateLineTtml } from "@braccato/insync/ttml/write";
+import { newWordId } from "@braccato/insync/word-id";
 import { beforeEach, describe, expect, it } from "vitest";
-import { markWordsExplicit } from "insync/commands/word-edits";
-import type { LinkGroup } from "insync/group";
-import { withSeededBackground } from "insync/line-background";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { roleWords, trackRole } from "insync/line-track";
-import type { SyllableAddress } from "insync/selection-model";
-import { newWordId } from "insync/word-id";
 import { useProjectStore } from "@/stores/project";
 import { createLine, createWords } from "@/test/factories";
-import { generateLineTtml } from "insync/ttml/write";
 import { resolveExplicitSelectionToggle } from "@/views/timeline/explicit-selection-toggle";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function sel(lines: LyricLine[], lineId: string, wordIndex: number, type: "word" | "bg" = "word"): SyllableAddress {
   const line = lines.find((candidate) => candidate.id === lineId);

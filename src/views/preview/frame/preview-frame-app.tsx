@@ -1,14 +1,14 @@
-import type { Bounds } from "insync/word-bounds";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { useEffect, useRef, useState } from "react";
 import { cancelNextFrame, nextFrame } from "@/lib/frame-loop";
 import { BraccatoRenderer } from "@/views/preview/braccato-renderer";
 import { createFramePlayback } from "@/views/preview/frame/frame-playback";
 import {
   type FrameKey,
   type FromFrameMessage,
-  type ToFrameMessage,
   messageKind,
+  type ToFrameMessage,
 } from "@/views/preview/frame/preview-frame-protocol";
-import { useEffect, useRef, useState } from "react";
 
 // -- Interfaces ----------------------------------------------------------------
 

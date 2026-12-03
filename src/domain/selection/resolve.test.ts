@@ -1,7 +1,7 @@
+import { liveAddresses, resolveAddresses } from "@braccato/insync/selection-resolve";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { liveAddresses, resolveAddresses } from "insync/selection-resolve";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const afterSplit = createLine({
   id: "a",

@@ -1,18 +1,18 @@
-import type { LyricLine } from "insync/line";
-import { duplicateWords } from "insync/commands/word-moves";
-import { toAddress } from "insync/selection-resolve";
+import { duplicateWords } from "@braccato/insync/commands/word-moves";
+import type { LyricLine } from "@braccato/insync/line";
+import { toAddress } from "@braccato/insync/selection-resolve";
+import type { DragEndEvent } from "@dnd-kit/core";
+import { toast } from "sonner";
 import { useProjectStore } from "@/stores/project";
 import {
   DRAG_X_MIN_THRESHOLD,
   type DragData,
-  LINE_SYNCED_REJECT_MESSAGE,
   expandSelectionsAcrossLines,
+  LINE_SYNCED_REJECT_MESSAGE,
   resolvedWords,
   resolveWordsToOperate,
 } from "@/views/timeline/drag-handlers";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import type { DragEndEvent } from "@dnd-kit/core";
-import { toast } from "sonner";
 
 // -- Alt duplicate -------------------------------------------------------------
 

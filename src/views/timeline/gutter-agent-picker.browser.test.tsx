@@ -1,8 +1,8 @@
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
 import { describe, expect, it } from "vitest";
-import { GutterAgentPicker } from "@/views/timeline/gutter-agent-picker";
 import { useProjectStore } from "@/stores/project";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
 import { render } from "@/test/render";
+import { GutterAgentPicker } from "@/views/timeline/gutter-agent-picker";
 
 describe("GutterAgentPicker", () => {
   it("renders a swatch button with the agent color", async () => {

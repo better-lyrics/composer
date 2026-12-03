@@ -1,18 +1,18 @@
-import { roleWords } from "insync/line-track";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { roleWords } from "@braccato/insync/line-track";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
+import { render } from "@/test/render";
+import { getSplitCharacter } from "@/utils/split-character";
 import { LineRow } from "@/views/timeline/line-row";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useTimelineDnd } from "@/views/timeline/use-timeline-dnd";
 import {
   makeCursorTargetingEvent,
   makeCursorTargetingStartEvent,
 } from "@/views/timeline/use-timeline-dnd.test-helpers";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { render } from "@/test/render";
-import { beforeEach, describe, expect, it } from "vitest";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Harness -------------------------------------------------------------------
 

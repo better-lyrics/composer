@@ -1,4 +1,4 @@
-import { splitIntoWordsWithMeta } from "insync/lyric-words";
+import { splitIntoWordsWithMeta } from "@braccato/insync/lyric-words";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------

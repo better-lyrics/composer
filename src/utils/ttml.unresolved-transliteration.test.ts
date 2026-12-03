@@ -1,9 +1,9 @@
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { renderTransliterationContent } from "@braccato/insync/ttml/alternate-content";
+import { generateTTML } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
 import { type LegacyLine, legacyLine, legacyView } from "@/test/legacy-languages";
 import { parseLyricsFile } from "@/utils/lyrics-parsers";
-import { generateTTML } from "insync/ttml/write";
-import { renderTransliterationContent } from "insync/ttml/alternate-content";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function lineWithMappings(): LegacyLine {
   return {

@@ -1,11 +1,12 @@
 /**
  * @vitest-environment node
  */
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { parseLyrics } from "@/views/edit/parse-lyrics";
+
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { parseLyrics } from "@/views/edit/parse-lyrics";
 
 describe("parseLyrics", () => {
   it("matches non-empty input lines to non-empty stored lines in order", () => {

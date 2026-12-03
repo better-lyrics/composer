@@ -1,6 +1,6 @@
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";

@@ -1,7 +1,7 @@
-import { type NoticeKind, hiddenByDismissal } from "@/ui/notices/notice-model";
-import { pluralize } from "insync/pluralize";
+import { pluralize } from "@braccato/insync/pluralize";
 import { IconAlertTriangle, IconBulb, IconLink } from "@tabler/icons-react";
 import { useState } from "react";
+import { hiddenByDismissal, type NoticeKind } from "@/ui/notices/notice-model";
 
 // -- Interfaces ----------------------------------------------------------------
 

@@ -1,12 +1,13 @@
 /**
  * @vitest-environment node
  */
-import { lineFromFields } from "insync/line-from-fields";
-import type { LineTemplate } from "insync/group-template";
-import type { LyricLine } from "insync/line";
+
+import type { LineTemplate } from "@braccato/insync/group-template";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
 import { decidePasteInstanceAction } from "./decide-paste-instance-action";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const template: LineTemplate[] = [
   {

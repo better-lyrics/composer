@@ -2,18 +2,18 @@
  * @vitest-environment node
  */
 
+import { saveTransliterationAlignment } from "@braccato/insync/commands/languages";
+import { moveWords } from "@braccato/insync/commands/word-moves";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import { roleWords } from "@braccato/insync/line-track";
+import { addressOf } from "@braccato/insync/selection-resolve";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { saveTransliterationAlignment } from "insync/commands/languages";
-import { moveWords } from "insync/commands/word-moves";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { roleWords } from "insync/line-track";
-import { addressOf } from "insync/selection-resolve";
 import { useProjectStore } from "@/stores/project";
 import { createGroup } from "@/test/factories";
 import { legacyLine } from "@/test/legacy-languages";
 import { watchGenerationEdits } from "@/views/languages/generation-edit-guard";
 import { mergeGeneratedLanguageUpdates } from "@/views/languages/merge-generated-language-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function chorusLine(id: string, instanceIdx: number, begin: number, reading: string) {
   return legacyLine({

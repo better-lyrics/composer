@@ -1,15 +1,15 @@
-import { fieldUpdates } from "@/test/field-updates";
-import { lineFromFields } from "insync/line-from-fields";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import type { LyricLine } from "insync/line";
-import { googleLanguageProvider } from "@/services/google-language-provider";
-import { useProjectStore } from "@/stores/project";
-import { LanguagesPanel } from "@/views/languages";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { googleLanguageProvider } from "@/services/google-language-provider";
+import { useProjectStore } from "@/stores/project";
+import { fieldUpdates } from "@/test/field-updates";
 import { render } from "@/test/render";
-import { lineEditCommand } from "insync/commands/line-edits";
 import { getSplitCharacter } from "@/utils/split-character";
+import { LanguagesPanel } from "@/views/languages";
 
 const source = "こんにちは";
 const GENERATE_ALL = /^(Generate|Regenerate) all$/;

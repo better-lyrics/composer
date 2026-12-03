@@ -1,12 +1,12 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { DndContext } from "@dnd-kit/core";
 import { afterAll, beforeAll } from "vitest";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
 import { HIT_TESTING_UTILITIES_CSS, installStyleSheet, POSITION_UTILITIES_CSS } from "@/test/browser-css";
 import { DragGhost, TimelineDragOverlay } from "@/views/timeline/drag-ghost";
 import { LineRow } from "@/views/timeline/line-row";
 import { useTimelineDnd } from "@/views/timeline/use-timeline-dnd";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Constants -----------------------------------------------------------------
 

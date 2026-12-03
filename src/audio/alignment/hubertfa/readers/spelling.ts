@@ -1,5 +1,5 @@
+import { isLetter } from "@braccato/insync/language-script-detection";
 import { stripMarks } from "@/audio/alignment/hubertfa/romanization";
-import { isLetter } from "insync/language-script-detection";
 
 // The machinery the Latin-script readers share: ordered spelling rules matched
 // at each letter, then the passes every reader applies to the sounds (glides
@@ -214,6 +214,7 @@ function letterClasses(vowels: string, front = "") {
 
 // -- Exports ------------------------------------------------------------------
 
+export type { Rule, Spot, WordReading };
 export {
   applyRules,
   atWordEnd,
@@ -228,4 +229,3 @@ export {
   sameLetters,
   strongVowels,
 };
-export type { Rule, Spot, WordReading };

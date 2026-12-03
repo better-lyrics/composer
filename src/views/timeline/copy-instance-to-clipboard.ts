@@ -1,13 +1,13 @@
+import { belongsToInstance } from "@braccato/insync/instance-predicates";
+import { pieceOf, trackPieces } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
 import { toast } from "sonner";
-import { belongsToInstance } from "insync/instance-predicates";
-import { pieceOf, trackPieces } from "insync/language-pieces";
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import { getEffectiveKeysArray } from "@/stores/shortcut-bindings";
+import { getSplitCharacter } from "@/utils/split-character";
 import type { ClipboardData, ClipboardEntry } from "@/views/timeline/selection-types";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // Builds a ClipboardData payload covering every word and bg word of the
 // (groupId, instanceIdx) instance, then sets it as the active clipboard and

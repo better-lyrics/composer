@@ -1,16 +1,16 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import type { LyricLine } from "insync/line";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import type { LyricLine } from "@braccato/insync/line";
 import { findOpenProjectId } from "@/lib/open-project-session";
 import type { ProjectSaveInput } from "@/lib/persistence";
 import { loadProjectAudio, saveProjectAudio } from "@/lib/project-audio";
 import { saveProjectRecord, setOpenProjectId } from "@/lib/project-repository";
 import { loadProjectRecord } from "@/lib/project-storage";
 import {
+  linesFromSaved,
   SAVED_PROJECT_VERSION,
   type SavedProject,
   type SavedProjectV3,
   type StoredProject,
-  linesFromSaved,
   savedLines,
   upgradeSavedProject,
 } from "@/lib/saved-project";
@@ -94,12 +94,12 @@ async function loadOpenProjectAudio(): Promise<File | undefined> {
 // -- Exports ------------------------------------------------------------------
 
 export {
-  storedProject,
-  v3StoredProject,
-  songTitled,
+  linesOfRecord,
+  loadOpenProjectAudio,
+  loadOpenProjectRecord,
   saveInputTitled,
   seedStoredProject,
-  linesOfRecord,
-  loadOpenProjectRecord,
-  loadOpenProjectAudio,
+  songTitled,
+  storedProject,
+  v3StoredProject,
 };

@@ -1,8 +1,8 @@
+import { type ExtractOptions, extractBackgroundVocals } from "@braccato/insync/background-vocal-extraction";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { useMemo } from "react";
-import { type ExtractOptions, extractBackgroundVocals } from "insync/background-vocal-extraction";
-import { lineFromFields } from "insync/line-from-fields";
-import { backgroundText, lineText } from "insync/line-text";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Constants ----------------------------------------------------------------
 

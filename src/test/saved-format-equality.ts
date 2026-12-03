@@ -1,9 +1,9 @@
-import { msFromSeconds, secondsFromMs } from "insync/time";
-import type { LanguagePieces } from "insync/language";
-import { sidePieces, withPiecesOn } from "insync/language-side-pieces";
-import type { LineTrack, LyricLine, Syllable } from "insync/line";
-import { backgroundTrack, mainTrack } from "insync/line-track";
-import { withBackgroundTrack, withMainTrack } from "insync/line-track-writes";
+import type { LanguagePieces } from "@braccato/insync/language";
+import { sidePieces, withPiecesOn } from "@braccato/insync/language-side-pieces";
+import type { LineTrack, LyricLine, Syllable } from "@braccato/insync/line";
+import { backgroundTrack, mainTrack } from "@braccato/insync/line-track";
+import { withBackgroundTrack, withMainTrack } from "@braccato/insync/line-track-writes";
+import { msFromSeconds, secondsFromMs } from "@braccato/insync/time";
 
 // -- Helpers ------------------------------------------------------------------
 

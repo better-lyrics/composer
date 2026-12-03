@@ -1,10 +1,10 @@
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
 import { createRef } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { renderHook } from "vitest-browser-react";
-import type { LinkGroup } from "insync/group";
-import type { LyricLine } from "insync/line";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import type { SyllableAddress } from "insync/selection-model";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";

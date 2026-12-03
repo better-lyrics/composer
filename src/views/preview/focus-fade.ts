@@ -1,6 +1,6 @@
-import type { Bounds } from "insync/word-bounds";
-import { OUTSIDE_FOCUS_ATTRIBUTE } from "@/views/preview/lyrics-layout";
+import type { Bounds } from "@braccato/insync/word-bounds";
 import { type RefObject, useEffect, useEffectEvent } from "react";
+import { OUTSIDE_FOCUS_ATTRIBUTE } from "@/views/preview/lyrics-layout";
 
 // -- Interfaces ----------------------------------------------------------------
 
@@ -51,5 +51,5 @@ function useFocusFade(
 
 // -- Exports -------------------------------------------------------------------
 
-export { isOutsideFocus, markLinesOutsideFocus, useFocusFade };
 export type { TimedLineElement };
+export { isOutsideFocus, markLinesOutsideFocus, useFocusFade };

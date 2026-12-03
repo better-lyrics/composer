@@ -2,10 +2,10 @@
  * @vitest-environment jsdom
  */
 
-import { splitWord } from "insync/commands/word-structure";
-import { lineFromFields } from "insync/line-from-fields";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { splitWord } from "@braccato/insync/commands/word-structure";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";

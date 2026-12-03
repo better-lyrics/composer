@@ -1,11 +1,11 @@
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import { describe, expect, it } from "vitest";
 import { installUtilitiesUsedIn } from "@/test/browser-css";
 import { createLine } from "@/test/factories";
 import { stepFrames } from "@/test/frame-steps";
 import { render } from "@/test/render";
 import { buildLaneRows } from "@/views/sync/lane-rows";
 import { SyncLane } from "@/views/sync/sync-lane";
-import { describe, expect, it } from "vitest";
 
 // -- Helpers ------------------------------------------------------------------
 

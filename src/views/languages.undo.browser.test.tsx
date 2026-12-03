@@ -1,14 +1,14 @@
-import { fieldUpdates } from "@/test/field-updates";
-import { lineText } from "insync/line-text";
-import { lineFromFields } from "insync/line-from-fields";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
+import { fieldUpdates } from "@/test/field-updates";
 import { render } from "@/test/render";
 import { isMac } from "@/utils/platform";
+import { getSplitCharacter } from "@/utils/split-character";
 import { EditorScreen } from "@/views/editor-screen";
 import { LanguagesPanel } from "@/views/languages";
-import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLines } from "insync/commands/instance-rows";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Constants ----------------------------------------------------------------
 

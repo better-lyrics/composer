@@ -1,18 +1,18 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { trackRole } from "insync/line-track";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
 import {
+  deriveBounds,
+  isFiniteWord,
+  resolveStretchTargets,
   STRETCH_EPS,
   type StretchAnchor,
   type StretchClampOptions,
   type StretchSelectionRef,
   type StretchTargets,
-  deriveBounds,
-  isFiniteWord,
-  resolveStretchTargets,
-} from "insync/selection-stretch-targets";
-import { selectionGripEdges } from "@/views/timeline/stretch-grips";
+} from "@braccato/insync/selection-stretch-targets";
 import { getSplitCharacter } from "@/utils/split-character";
+import { selectionGripEdges } from "@/views/timeline/stretch-grips";
 
 // -- Types ---------------------------------------------------------------------
 

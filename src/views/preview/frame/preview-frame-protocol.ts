@@ -1,4 +1,4 @@
-import type { Bounds } from "insync/word-bounds";
+import type { Bounds } from "@braccato/insync/word-bounds";
 
 // -- Interfaces ----------------------------------------------------------------
 
@@ -106,5 +106,5 @@ function messageKind(data: unknown): string | null {
 
 // -- Exports -------------------------------------------------------------------
 
-export { isAllowedParentOrigin, messageKind, parentOriginOf, previewFrameOrigin, previewFrameUrl };
 export type { FrameClock, FrameKey, FromFrameMessage, ToFrameMessage };
+export { isAllowedParentOrigin, messageKind, parentOriginOf, previewFrameOrigin, previewFrameUrl };

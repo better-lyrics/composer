@@ -1,19 +1,19 @@
-import { fieldUpdates } from "@/test/field-updates";
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import type { LinkGroup } from "insync/group";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { removeSinger, replaceLyrics } from "@braccato/insync/commands/lyrics-replace";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { beforeEach, describe, expect, it } from "vitest";
 /**
  * @vitest-environment node
  */
 import { useProjectStore } from "@/stores/project";
 import { MAX_HISTORY_SIZE } from "@/stores/project/history-helpers";
-import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { removeSinger, replaceLyrics } from "insync/commands/lyrics-replace";
-import { pasteLines } from "insync/commands/instance-rows";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { fieldUpdates } from "@/test/field-updates";
 
 function seedLine(id: string, overrides: Partial<LineFields> = {}): LyricLine {
   return lineFromFields({ id, text: "hello world", agentId: "v1", ...overrides }, DEFAULT_SPLIT_CHARACTER);

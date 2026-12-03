@@ -1,9 +1,9 @@
-import type { LyricLine } from "insync/line";
-import type { LoopRegion } from "insync/selection-loop-region";
-import { sameAddress } from "insync/selection-identity";
-import type { SyllableAddress } from "insync/selection-model";
-import { liveAddresses, resolveAddress, type ResolvedAddress, toAddress } from "insync/selection-resolve";
-import { toggleAddress } from "insync/selection-set-ops";
+import type { LyricLine } from "@braccato/insync/line";
+import { sameAddress } from "@braccato/insync/selection-identity";
+import type { LoopRegion } from "@braccato/insync/selection-loop-region";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { liveAddresses, type ResolvedAddress, resolveAddress, toAddress } from "@braccato/insync/selection-resolve";
+import { toggleAddress } from "@braccato/insync/selection-set-ops";
 import { queueOrder } from "@/domain/step-timing/step-queue";
 import { useProjectStore } from "@/stores/project";
 import { getSplitCharacter } from "@/utils/split-character";

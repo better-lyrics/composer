@@ -1,8 +1,8 @@
-import type { TimingGranularity } from "insync/project-timing-granularity";
+import type { TimingGranularity } from "@braccato/insync/project-timing-granularity";
+import { IconCheck, IconCopy, IconDownload, IconEdit, IconRefresh } from "@tabler/icons-react";
 import { Button } from "@/ui/button";
 import { SegmentedControl, type SegmentedOption } from "@/ui/segmented-control";
 import { ProjectMenuButton } from "@/views/export/project-menu-button";
-import { IconCheck, IconCopy, IconDownload, IconEdit, IconRefresh } from "@tabler/icons-react";
 
 // -- Types --------------------------------------------------------------------
 

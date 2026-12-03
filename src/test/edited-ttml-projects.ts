@@ -1,16 +1,16 @@
-import { fieldsOfLine } from "insync/line-from-fields";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import type { Agent } from "insync/agent";
-import type { LinkGroup } from "insync/group";
-import { alignTrackToLine } from "insync/language-align";
-import { wholeLineSegments } from "insync/language-manual-segments";
-import type { LineLanguage } from "insync/language";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import type { ProjectMetadata } from "insync/metadata";
+import type { Agent } from "@braccato/insync/agent";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LineLanguage } from "@braccato/insync/language";
+import { alignTrackToLine } from "@braccato/insync/language-align";
+import { wholeLineSegments } from "@braccato/insync/language-manual-segments";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { createGroup, createLine } from "@/test/factories";
 import { legacyLine } from "@/test/legacy-languages";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Types --------------------------------------------------------------------
 
@@ -174,5 +174,5 @@ const EDITED_TTML_PROJECTS: readonly (() => EditedTtmlProject)[] = [chorusSong, 
 
 // -- Exports ------------------------------------------------------------------
 
-export { EDITED_TTML_PROJECTS };
 export type { EditedTtmlProject };
+export { EDITED_TTML_PROJECTS };

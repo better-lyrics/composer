@@ -1,26 +1,26 @@
+import { detachLine, placeInstance } from "@braccato/insync/commands/instance-edits";
+import { deleteLine } from "@braccato/insync/commands/instance-rows";
+import { placeLineAt } from "@braccato/insync/commands/line-timing";
+import { assignSinger } from "@braccato/insync/commands/singer";
+import { isSharedLine } from "@braccato/insync/group-shared-timing";
+import { instanceName } from "@braccato/insync/instance-name";
+import { isLinked } from "@braccato/insync/instance-predicates";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack } from "@braccato/insync/line-track";
+import { splitIntoWordsWithMeta } from "@braccato/insync/lyric-words";
 import { useCallback } from "react";
-import { detachLine, placeInstance } from "insync/commands/instance-edits";
-import { deleteLine } from "insync/commands/instance-rows";
-import { placeLineAt } from "insync/commands/line-timing";
-import { assignSinger } from "insync/commands/singer";
-import { isSharedLine } from "insync/group-shared-timing";
-import { instanceName } from "insync/instance-name";
-import { isLinked } from "insync/instance-predicates";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack } from "insync/line-track";
 import { useAutoAlign } from "@/hooks/use-auto-align";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { livePlaybackTime, useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { showGroupActionToast } from "@/utils/group-toast";
-import { splitIntoWordsWithMeta } from "insync/lyric-words";
+import { getSplitCharacter } from "@/utils/split-character";
 import { insertEmptyLine } from "@/views/timeline/insert-empty-line";
 import { splitLinesIntoWords, splitTargetsForMenu } from "@/views/timeline/split-lines-into-words";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import type { ContextMenuTargets } from "@/views/timeline/use-context-menu-targets";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Functions ----------------------------------------------------------------
 

@@ -1,10 +1,10 @@
-import type { TimeRange } from "insync/group-shared-timing";
-import type { LyricLine } from "insync/line";
-import { changedFields } from "@/test/field-updates";
-import { clampShiftDelta, shiftLineTiming, shiftWords } from "insync/line-shift";
-import { wordFromSpaced } from "insync/word-spaced-words";
-import { createLine } from "@/test/factories";
+import type { TimeRange } from "@braccato/insync/group-shared-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { clampShiftDelta, shiftLineTiming, shiftWords } from "@braccato/insync/line-shift";
+import { wordFromSpaced } from "@braccato/insync/word-spaced-words";
 import { describe, expect, it } from "vitest";
+import { createLine } from "@/test/factories";
+import { changedFields } from "@/test/field-updates";
 
 const word = (text: string, begin: number, end: number) => wordFromSpaced({ text, begin, end });
 

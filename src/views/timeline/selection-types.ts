@@ -1,6 +1,6 @@
-import type { LanguagePiece } from "insync/language";
-import type { LyricLine } from "insync/line";
-import type { WordTiming } from "insync/word-timing";
+import type { LanguagePiece } from "@braccato/insync/language";
+import type { LyricLine } from "@braccato/insync/line";
+import type { WordTiming } from "@braccato/insync/word-timing";
 
 // -- Types ---------------------------------------------------------------------
 
@@ -24,4 +24,4 @@ type PasteMode = { status: "idle" } | { status: "preview"; clipboard: ClipboardD
 
 // -- Exports -------------------------------------------------------------------
 
-export type { ClipboardEntry, ClipboardData, PasteMode };
+export type { ClipboardData, ClipboardEntry, PasteMode };

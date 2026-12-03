@@ -1,14 +1,15 @@
 /**
  * @vitest-environment node
  */
-import { roleWords } from "insync/line-track";
-import { fieldsOfLine, type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { newWordId } from "insync/word-id";
+
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
+import { describe, expect, it } from "vitest";
 import { groupingSuggestions } from "@/views/grouping/grouping-suggestions";
 import { findRepeatingStandaloneSections } from "@/views/grouping/repeating-sections";
-import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function line(id: string, text: string, opts: Partial<LineFields> = {}): LyricLine {
   return lineFromFields({ id, text, agentId: "v1", ...opts }, DEFAULT_SPLIT_CHARACTER);

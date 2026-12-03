@@ -1,14 +1,14 @@
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { isMetadataKey } from "@braccato/insync/project-imported-metadata";
+import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
 import { restorePlayedRanges } from "@/audio/playback-ranges";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
 import { readAlignedTimings, readAlignedWith } from "@/domain/alignment/fingerprint";
 import { readPlayedRanges } from "@/domain/alignment/played-ranges";
 import { savedExportTiming } from "@/domain/project/export-timing";
-import { isMetadataKey } from "insync/project-imported-metadata";
-import { normalizeLoadedMetadata } from "insync/project-normalize-metadata";
 import { DEFAULT_SYLLABLE_SPLIT_DEFAULTS } from "@/domain/project/syllable-split-defaults";
 import { readBeatGrid } from "@/domain/tempo/read-beat-grid";
 import { readUnisonLyricId } from "@/domain/unison/lyric-id";
-import { type SavedProject, linesFromSaved } from "@/lib/saved-project";
+import { linesFromSaved, type SavedProject } from "@/lib/saved-project";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 

@@ -1,12 +1,13 @@
+import { isLetter } from "@braccato/insync/language-script-detection";
 import { AR_ONES, arabicNumber } from "@/audio/alignment/hubertfa/numbers/arabic";
 import {
   JA_DIGITS,
-  KO_DIGITS,
-  ZH_DIGITS,
   japaneseNumber,
+  KO_DIGITS,
   koreanNative,
   koreanNumber,
   mandarinNumber,
+  ZH_DIGITS,
 } from "@/audio/alignment/hubertfa/numbers/east-asian";
 import {
   ENGLISH_DIGITS,
@@ -17,25 +18,24 @@ import {
 } from "@/audio/alignment/hubertfa/numbers/english";
 import {
   DE_SMALL,
-  ID_SMALL,
-  TR_SMALL,
   germanNumber,
+  ID_SMALL,
   indonesianNumber,
+  TR_SMALL,
   turkishNumber,
 } from "@/audio/alignment/hubertfa/numbers/other-latin";
 import {
   ES_SMALL,
   FR_SMALL,
-  IT_SMALL,
-  PT_SMALL,
-  type Speller,
   frenchNumber,
+  IT_SMALL,
   italianNumber,
+  PT_SMALL,
   portugueseNumber,
+  type Speller,
   spanishNumber,
 } from "@/audio/alignment/hubertfa/numbers/romance";
 import type { LatinReader } from "@/domain/alignment/language";
-import { isLetter } from "insync/language-script-detection";
 
 // A written number ("17", "1,000", "24/7", "90s", "4ever") as the words sung
 // for it in one language. Which reading a singer chose can't be known (a year
@@ -139,5 +139,5 @@ function numberWords(text: string, language: NumberLanguage, after = ""): string
 
 // -- Exports ------------------------------------------------------------------
 
-export { numberWords };
 export type { NumberLanguage };
+export { numberWords };

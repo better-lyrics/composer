@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -14,7 +14,6 @@ import { describe, expect, it } from "vitest";
 // discriminated union is the compile-time wall for those cases.
 
 const SRC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const INSYNC_ROOT = resolve(SRC_ROOT, "../packages/insync/src");
 
 // Files allowed to contain the raw patterns: only `domain/**`, the modules that
 // legitimately own these derivations. Nothing outside `domain/**` currently
@@ -25,7 +24,7 @@ const INSYNC_ROOT = resolve(SRC_ROOT, "../packages/insync/src");
 const WHITELIST_EXACT = new Set<string>([]);
 
 function isWhitelisted(relPath: string): boolean {
-  if (relPath.startsWith("domain/") || relPath.startsWith("insync/")) return true;
+  if (relPath.startsWith("domain/")) return true;
   return WHITELIST_EXACT.has(relPath);
 }
 
@@ -42,11 +41,8 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
-// Insync holds the domain modules that moved out of `src/domain`, so its files are owners in the same way.
 function* scannedFiles(): Generator<{ file: string; rel: string }> {
   for (const file of walk(SRC_ROOT)) yield { file, rel: relative(SRC_ROOT, file).replace(/\\/g, "/") };
-  for (const file of walk(INSYNC_ROOT))
-    yield { file, rel: `insync/${relative(INSYNC_ROOT, file).replace(/\\/g, "/")}` };
 }
 
 interface ForbiddenPattern {
@@ -61,42 +57,42 @@ const FORBIDDEN: ForbiddenPattern[] = [
   {
     name: "inline line-synced check",
     regex: /\.begin !== undefined &&\s*[\w.]+\.end !== undefined/,
-    use: "isLineSynced from insync/line-predicates",
+    use: "isLineSynced from @braccato/insync/line-predicates",
   },
   {
     name: "inline first-word-begin access",
     regex: /\bwords\[0\]\.begin\b/,
-    use: "firstBegin from insync/word-bounds",
+    use: "firstBegin from @braccato/insync/word-bounds",
   },
   {
     name: "inline last-word-end access",
     regex: /words\[words\.length - 1\]\.end\b/,
-    use: "lastEnd from insync/word-bounds",
+    use: "lastEnd from @braccato/insync/word-bounds",
   },
   {
     name: "inline standalone check",
     regex: /\.groupId === undefined \|\|\s*[\w.]+\.instanceIdx === undefined/,
-    use: "isLinked from insync/instance-predicates",
+    use: "isLinked from @braccato/insync/instance-predicates",
   },
   {
     name: "inline linked-line check",
     regex: /\.groupId !== undefined &&\s*[\w.]+\.instanceIdx !== undefined/,
-    use: "isLinked from insync/instance-predicates",
+    use: "isLinked from @braccato/insync/instance-predicates",
   },
   {
     name: "inline instance-index enumeration",
     regex: /\.groupId === [\w.]+ &&\s*[\w.]+\.instanceIdx !== undefined/,
-    use: "instanceIndicesOf / nextInstanceIdx from insync/instance-enumerate",
+    use: "instanceIndicesOf / nextInstanceIdx from @braccato/insync/instance-enumerate",
   },
   {
     name: "inline word-selection identity check",
     regex: /\.wordIndex === [\w.]+\.wordIndex\b/,
-    use: "sameWordSelection / isWordSelected from insync/selection-identity",
+    use: "sameWordSelection / isWordSelected from @braccato/insync/selection-identity",
   },
   {
     name: "inline syllable join read",
     regex: /\.joinsNext\b/,
-    use: "computeSyllableGroups / isInSyllableGroup from insync/word-syllable-groups",
+    use: "computeSyllableGroups / isInSyllableGroup from @braccato/insync/word-syllable-groups",
   },
   {
     name: "inline snap-point time projection",
@@ -106,7 +102,7 @@ const FORBIDDEN: ForbiddenPattern[] = [
   {
     name: "inline project timing granularity",
     regex: /\.some\(\s*isWordSynced\b/,
-    use: "timingGranularityOf from insync/project-timing-granularity",
+    use: "timingGranularityOf from @braccato/insync/project-timing-granularity",
   },
   {
     name: "local BG drop zone height",
@@ -117,28 +113,27 @@ const FORBIDDEN: ForbiddenPattern[] = [
   {
     name: "inline line timed check",
     regex: /effectiveBounds\([^()]*\)\s*!==\s*null/,
-    use: "isLineTimed from insync/line-sync-progress",
+    use: "isLineTimed from @braccato/insync/line-sync-progress",
   },
   {
     name: "inline raw line begin check",
     regex: /\?\.begin\s*!==\s*undefined/,
-    use: "isLineTimed from insync/line-sync-progress or isLineSynced from insync/line-predicates",
+    use: "isLineTimed from @braccato/insync/line-sync-progress or isLineSynced from @braccato/insync/line-predicates",
   },
   {
     name: "inline instance ordinal",
     regex: /instanceIdx\b(?:\s*\?\?\s*\d+\))?\s*\+\s*1\b/,
-    use: "instanceOrdinal from insync/instance-enumerate",
+    use: "instanceOrdinal from @braccato/insync/instance-enumerate",
   },
   {
     name: "inline instance count",
     regex: /instanceIndicesOf\((?:[^()]|\([^()]*\))*\)\.length/,
-    use: "instanceCount from insync/instance-enumerate",
+    use: "instanceCount from @braccato/insync/instance-enumerate",
   },
   {
     name: "inline track pick",
     regex: /\.tracks\[[01]\]|\.tracks\.find\(/,
-    use: "mainTrack / backgroundTrack from insync/line-track",
-    ownerFile: "insync/line-track.ts",
+    use: "mainTrack / backgroundTrack from @braccato/insync/line-track",
     includeDomain: true,
   },
   {

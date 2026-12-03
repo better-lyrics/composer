@@ -1,23 +1,23 @@
+import { languageName } from "@braccato/insync/project-language";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import {
   type AlignmentModel,
   BUILTIN_ALIGNMENT_MODEL,
   pickAlignmentModel,
 } from "@/audio/alignment/hubertfa/model-manifest";
 import { coverageColumns, coversLanguage } from "@/domain/alignment/language";
-import { languageName } from "insync/project-language";
 import { useAlignmentModels } from "@/hooks/useAlignmentModels";
 import { useSongLanguage } from "@/hooks/useSongLanguage";
-import { settingEntry } from "@/stores/settings-catalog";
 import { useSettingsStore } from "@/stores/settings";
+import { settingEntry } from "@/stores/settings-catalog";
 import { CoverageCodes } from "@/ui/language-coverage";
+import { ModelTermsInfo } from "@/ui/model-terms-info";
 import { Select, type SelectOption } from "@/ui/select";
 import { AlignmentModelOption } from "@/ui/settings/alignment-model-option";
-import { ModelTermsInfo } from "@/ui/model-terms-info";
 import { SettingRowLayout } from "@/ui/settings/setting-row-layout";
 import { SettingText } from "@/ui/settings/setting-text";
 import { StatusChip } from "@/ui/status-chip";
 import { formatWholeMegabytes } from "@/utils/format-file-size";
-import { IconAlertTriangle } from "@tabler/icons-react";
 
 // -- Constants -----------------------------------------------------------------
 

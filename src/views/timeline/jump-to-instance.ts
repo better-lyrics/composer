@@ -1,7 +1,7 @@
-import { instanceIndicesOf } from "insync/instance-enumerate";
+import { instanceIndicesOf } from "@braccato/insync/instance-enumerate";
 import { useProjectStore } from "@/stores/project";
 import { currentEffectiveFocus } from "@/views/timeline/effective-focus";
-import { type GroupFocus, adjacentHeardInstance, adjacentInstance } from "@/views/timeline/group-focus";
+import { adjacentHeardInstance, adjacentInstance, type GroupFocus } from "@/views/timeline/group-focus";
 import { hearInstance } from "@/views/timeline/hear-instance";
 import { scrollToInstanceHeader } from "@/views/timeline/scroll-helpers";
 import { useTimelineStore } from "@/views/timeline/timeline-store";

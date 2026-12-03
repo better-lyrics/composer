@@ -1,15 +1,15 @@
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { beforeEach, describe, expect, it } from "vitest";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { fieldsOfLine } from "insync/line-from-fields";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { fieldUpdates } from "@/test/field-updates";
 import { render } from "@/test/render";
 import { firstBegin, jumpToRow, key, lineById, load, song, tapAt, undo } from "@/test/shared-timing-sync";
 import { setCurrentTime, setIsPlaying } from "@/test/sync-gesture-helpers";
-import { SyncPanel } from "@/views/sync/sync-panel";
 import { getSplitCharacter } from "@/utils/split-character";
+import { SyncPanel } from "@/views/sync/sync-panel";
 
 // These tests cover gestures and holds after playback starts, not the count-in before it.
 beforeEach(() => {

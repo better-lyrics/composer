@@ -1,6 +1,6 @@
+import { languageName } from "@braccato/insync/project-language";
 import type { AlignmentModel } from "@/audio/alignment/hubertfa/model-manifest";
 import { coversLanguage, isLongCoverage } from "@/domain/alignment/language";
-import { languageName } from "insync/project-language";
 import { LanguageCoverage } from "@/ui/language-coverage";
 import { ModelTermsHint } from "@/ui/model-terms-info";
 import { StatusChip } from "@/ui/status-chip";

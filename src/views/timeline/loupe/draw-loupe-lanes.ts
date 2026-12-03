@@ -1,5 +1,5 @@
-import type { WordTiming } from "insync/word-timing";
-import { type LoupeCanvas, type LoupeFrame, colour, xOf } from "@/views/timeline/loupe/draw-loupe";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { colour, type LoupeCanvas, type LoupeFrame, xOf } from "@/views/timeline/loupe/draw-loupe";
 
 // -- Types --------------------------------------------------------------------
 

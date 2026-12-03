@@ -1,10 +1,11 @@
+import type { Agent } from "@braccato/insync/agent";
+import type { LyricLine } from "@braccato/insync/line";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import type { Agent } from "insync/agent";
-import { withSeededBackground } from "insync/line-background";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import type { ProjectMetadata } from "insync/metadata";
 import { createLine } from "@/test/factories";
 import { parseLrc } from "@/utils/lyrics-parsers/lrc";
 import { parseQrc } from "@/utils/lyrics-parsers/qrc";
@@ -12,7 +13,6 @@ import { parseSrt } from "@/utils/lyrics-parsers/srt";
 import { writeLrc } from "@/utils/lyrics-writers/lrc";
 import { writeQrc } from "@/utils/lyrics-writers/qrc";
 import { writeSrt } from "@/utils/lyrics-writers/srt";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Fixtures -----------------------------------------------------------------
 

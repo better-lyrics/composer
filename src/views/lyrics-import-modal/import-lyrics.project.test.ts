@@ -1,19 +1,19 @@
+import type { Agent } from "@braccato/insync/agent";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack } from "@braccato/insync/line-track";
+import type { ParseResult } from "@braccato/insync/parse-result";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Agent } from "insync/agent";
-import { lineText } from "insync/line-text";
-import { mainTrack } from "insync/line-track";
 import type { ProjectFile } from "@/lib/project-file";
 import { SAVED_PROJECT_VERSION, savedLines } from "@/lib/saved-project";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine } from "@/test/factories";
-import type { ParseResult } from "insync/parse-result";
 import {
   type ImportContext,
   type ImportSourceInfo,
   importProjectLyrics,
 } from "@/views/lyrics-import-modal/import-lyrics";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Fixtures -----------------------------------------------------------------
 

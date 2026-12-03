@@ -1,7 +1,7 @@
-import { languageLineAnchorId } from "insync/language-review";
+import { languageLineAnchorId } from "@braccato/insync/language-review";
+import { IconAlertCircle, IconAlertTriangle } from "@tabler/icons-react";
 import { Button } from "@/ui/button";
 import { cn } from "@/utils/cn";
-import { IconAlertCircle, IconAlertTriangle } from "@tabler/icons-react";
 
 // -- Interfaces ---------------------------------------------------------------
 

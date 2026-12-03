@@ -1,8 +1,8 @@
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LineUpdate } from "@braccato/insync/line";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
 import { describe, expect, it } from "vitest";
-import { lineEditCommand } from "insync/commands/line-edits";
-import type { LinkGroup } from "insync/group";
-import type { LineUpdate } from "insync/line";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWords } from "@/test/factories";
 import { fieldUpdates } from "@/test/field-updates";

@@ -1,7 +1,7 @@
-import type { LyricLine } from "insync/line";
-import { addressKey, sameAddress } from "insync/selection-identity";
-import type { SyllableAddress } from "insync/selection-model";
-import { type ResolvedAddress, resolveAddresses } from "insync/selection-resolve";
+import type { LyricLine } from "@braccato/insync/line";
+import { addressKey, sameAddress } from "@braccato/insync/selection-identity";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { type ResolvedAddress, resolveAddresses } from "@braccato/insync/selection-resolve";
 
 // -- Functions ----------------------------------------------------------------
 

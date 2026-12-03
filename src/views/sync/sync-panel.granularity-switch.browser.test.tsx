@@ -1,7 +1,7 @@
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { beforeEach, describe, expect, it } from "vitest";
-import { fieldsOfLine } from "insync/line-from-fields";
-import { isLineSynced, isWordSynced } from "insync/line-predicates";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -9,8 +9,8 @@ import { createAudioFile } from "@/test/audio-fixtures";
 import { createLine } from "@/test/factories";
 import { render } from "@/test/render";
 import { setCurrentTime } from "@/test/sync-gesture-helpers";
-import { SyncPanel } from "@/views/sync/sync-panel";
 import { getSplitCharacter } from "@/utils/split-character";
+import { SyncPanel } from "@/views/sync/sync-panel";
 
 // -- Helpers ------------------------------------------------------------------
 

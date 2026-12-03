@@ -19,6 +19,9 @@ importers:
       '@braccato/highlight':
         specifier: ^0.3.2
         version: 0.3.2
+      '@braccato/insync':
+        specifier: ^0.1.0
+        version: 0.1.0
       '@braccato/parsers':
         specifier: ^0.4.3
         version: 0.4.3
@@ -64,9 +67,6 @@ importers:
       driver.js:
         specifier: ^1.10.2
         version: 1.10.2
-      insync:
-        specifier: workspace:*
-        version: link:packages/insync
       lit:
         specifier: ^3.3.3
         version: 3.3.3
@@ -185,12 +185,6 @@ importers:
       vitest-browser-react:
         specifier: ^2.3.0
         version: 2.3.0(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@4.1.12)
-
-  packages/insync:
-    dependencies:
-      fast-xml-parser:
-        specifier: ^5.10.1
-        version: 5.12.0
 
 packages:
 
@@ -402,6 +396,9 @@ packages:
 
   '@braccato/highlight@0.3.2':
     resolution: {integrity: sha512-1ZbgvqOhp3jsNnFbduyZdJRGMy78qv8JJyu64Zq//vld7aE4pk9HssAhitrh9eK8ByItM1U0RGOAroN+AxWIjg==}
+
+  '@braccato/insync@0.1.0':
+    resolution: {integrity: sha512-1qagUBg1vdnHiw4rcvfDgghZh/9c8/p3j7CaqPcztsR8oQkPnBPD7tc/bkrsuxOpvLilZ15q/qRNBCT1is7uKA==}
 
   '@braccato/parsers@0.4.3':
     resolution: {integrity: sha512-pNyIjY5mQiIWCPeQ1EOSBCDI9Fhr90dKYVdzbb7AI16cc81OfqaQY+EtL5+wSgP+VwFpObjFZHr/gIzrTu2kVg==}
@@ -3101,6 +3098,10 @@ snapshots:
   '@braccato/highlight@0.3.2':
     dependencies:
       '@braccato/parsers': 0.4.3
+
+  '@braccato/insync@0.1.0':
+    dependencies:
+      fast-xml-parser: 5.12.0
 
   '@braccato/parsers@0.4.3':
     dependencies:

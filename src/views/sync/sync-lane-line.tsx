@@ -1,11 +1,11 @@
-import type { SyncGranularity } from "insync/line-sync-progress";
+import type { SyncGranularity } from "@braccato/insync/line-sync-progress";
+import { memo } from "react";
 import { SingerTag } from "@/ui/singer-tag";
 import { cn } from "@/utils/cn";
 import { stripSplitCharacter } from "@/utils/split-character";
 import type { LaneRow } from "@/views/sync/lane-rows";
 import { laneSlotState } from "@/views/sync/lane-slot-state";
 import { LaneWord, TapRing } from "@/views/sync/sync-lane-word";
-import { memo } from "react";
 
 // -- Interfaces ---------------------------------------------------------------
 
@@ -147,5 +147,5 @@ const SyncLaneLine: React.FC<SyncLaneLineProps> = memo(({ granularity, aboveCurr
 
 // -- Exports ------------------------------------------------------------------
 
-export { SyncLaneLine };
 export type { LaneRing };
+export { SyncLaneLine };

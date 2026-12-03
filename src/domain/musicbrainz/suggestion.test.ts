@@ -1,7 +1,7 @@
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { describe, expect, it } from "vitest";
 import type { SongDetails } from "@/domain/musicbrainz/song-details";
 import { fillPatch, metadataSuggestions, suggestionCount } from "@/domain/musicbrainz/suggestion";
-import type { ProjectMetadata } from "insync/metadata";
-import { describe, expect, it } from "vitest";
 
 const details: SongDetails = {
   recordingId: "r",

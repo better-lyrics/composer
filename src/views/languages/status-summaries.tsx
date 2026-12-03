@@ -1,11 +1,11 @@
-import { getLanguageAlignmentErrorItems } from "insync/language-alignment-errors";
-import type { LanguageAlignmentErrorField } from "insync/language-alignment-errors";
-import { getLanguageReviewItems } from "insync/language-review";
-import type { LanguageReviewTrack } from "insync/language-review";
-import type { LyricLine } from "insync/line";
-import { LanguageStatusBanner } from "@/views/languages/status-banner";
-import { pluralize } from "insync/pluralize";
+import type { LanguageAlignmentErrorField } from "@braccato/insync/language-alignment-errors";
+import { getLanguageAlignmentErrorItems } from "@braccato/insync/language-alignment-errors";
+import type { LanguageReviewTrack } from "@braccato/insync/language-review";
+import { getLanguageReviewItems } from "@braccato/insync/language-review";
+import type { LyricLine } from "@braccato/insync/line";
+import { pluralize } from "@braccato/insync/pluralize";
 import { getSplitCharacter } from "@/utils/split-character";
+import { LanguageStatusBanner } from "@/views/languages/status-banner";
 
 // -- Interfaces ---------------------------------------------------------------
 

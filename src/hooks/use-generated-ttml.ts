@@ -1,10 +1,10 @@
+import { exportProgress } from "@braccato/insync/line-export";
+import type { TimingGranularity } from "@braccato/insync/project-timing-granularity";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
 import { projectAudioSource } from "@/audio/project-audio-source";
-import { exportProgress } from "insync/line-export";
-import type { TimingGranularity } from "insync/project-timing-granularity";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { generateProjectTtml } from "insync/ttml/write";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------

@@ -2,16 +2,16 @@
  * @vitest-environment node
  */
 
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { addGroup, updateGroup } from "@braccato/insync/commands/group-edits";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { flattenBody } from "@braccato/insync/group-flatten";
+import { lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { addGroup, updateGroup } from "insync/commands/group-edits";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { flattenBody } from "insync/group-flatten";
-import { lineText } from "insync/line-text";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine } from "@/test/factories";
 import { fieldUpdates } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const typed = (text: string) =>
   lineEditCommand({ command: "edit lines", args: ["l1"] }, () => fieldUpdates([{ id: "l1", updates: { text } }]));

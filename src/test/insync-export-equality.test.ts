@@ -1,22 +1,24 @@
-import { withRoleWords } from "insync/line-track-writes";
-import { roleWords } from "insync/line-track";
-import { joinsFromWords, syllablesFromWords } from "insync/from-words";
-import { wordsFromSyllables } from "insync/to-words";
+import { joinsFromWords, syllablesFromWords } from "@braccato/insync/from-words";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import { withoutV3Piece } from "@braccato/insync/language-v3-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { roleWords } from "@braccato/insync/line-track";
+import { withRoleWords } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { wordsFromSyllables } from "@braccato/insync/to-words";
+import { parseTtml } from "@braccato/insync/ttml/read";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
+import { spacedFromWords, wordsFromSpaced } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { withoutV3Piece } from "insync/language-v3-languages";
-import type { LyricLine } from "insync/line";
-import { spacedFromWords, wordsFromSpaced } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
-import { useProjectStore } from "@/stores/project";
 import type { SavedProjectV3 } from "@/lib/saved-project";
-import { REAL_PROJECT_FILES, realStoredRecords } from "@/test/real-records";
-import { checkTemplateMigration, migrationStops, migrationTotals } from "@/test/template-migration-check";
-import { checkUpgrade, hasProblems } from "@/test/upgrade-check";
 import { linesFromSavedV3, type SavedLineV3 } from "@/lib/saved-project-v3";
-import { savedLinesV3 } from "@/test/saved-v3";
+import { useProjectStore } from "@/stores/project";
 import { EDITED_TTML_PROJECTS, type EditedTtmlProject } from "@/test/edited-ttml-projects";
 import { legacyLine } from "@/test/legacy-languages";
+import { REAL_PROJECT_FILES, realStoredRecords } from "@/test/real-records";
+import { savedLinesV3 } from "@/test/saved-v3";
+import { checkTemplateMigration, migrationStops, migrationTotals } from "@/test/template-migration-check";
 import {
   buildAlternateBackgroundLanguageTtml,
   buildAlternateLanguageTtml,
@@ -24,10 +26,8 @@ import {
   buildMatchingAlternateLanguageTtml,
   buildSyncedTtml,
 } from "@/test/ttml-fixtures";
-import { parseTtml } from "insync/ttml/read";
+import { checkUpgrade, hasProblems } from "@/test/upgrade-check";
 import { stripSplitCharacter } from "@/utils/split-character";
-import { generateProjectTtml } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Constants ----------------------------------------------------------------
 

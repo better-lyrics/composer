@@ -1,10 +1,10 @@
-import { fieldsOfLine } from "insync/line-from-fields";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { canonicalLineKeys, lineKeyIds, renumberLineKeys } from "@braccato/insync/ttml/line-keys";
+import { generateTTML } from "@braccato/insync/ttml/write";
+import { describe, expect, it } from "vitest";
 import { createLine } from "@/test/factories";
 import { legacyLine } from "@/test/legacy-languages";
-import { generateTTML } from "insync/ttml/write";
-import { canonicalLineKeys, lineKeyIds, renumberLineKeys } from "insync/ttml/line-keys";
-import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Fixtures -----------------------------------------------------------------
 

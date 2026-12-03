@@ -2,15 +2,16 @@
  * @vitest-environment node
  */
 
+import { addInstance } from "@braccato/insync/commands/instance-edits";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { addInstance } from "insync/commands/instance-edits";
-import type { LinkGroup } from "insync/group";
-import { withSeededBackground } from "insync/line-background";
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundTrack, timedSyllables } from "insync/line-track";
-import { mainBounds } from "insync/line-bounds";
-import { lineText } from "insync/line-text";
 import { useProjectStore } from "@/stores/project";
 import { createGroup } from "@/test/factories";
 import {
@@ -19,7 +20,6 @@ import {
   lineIdsAreContiguous,
   selectionTouchesAnyGroup,
 } from "./group-ops";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const lines = (overrides: Partial<LineFields>[]): LyricLine[] =>
   overrides.map((o, i) => lineFromFields({ id: `l${i}`, text: `t${i}`, agentId: "v1", ...o }, DEFAULT_SPLIT_CHARACTER));

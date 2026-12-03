@@ -1,9 +1,9 @@
-import { normalizeLoadedMetadata } from "insync/project-normalize-metadata";
-import { createLine } from "@/test/factories";
-import { generateProjectTtml } from "insync/ttml/write";
-import { crossedProjectChange, keptTtmlEdit, typedTtmlEdit } from "@/views/export/ttml-edit-state";
+import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createLine } from "@/test/factories";
+import { crossedProjectChange, keptTtmlEdit, typedTtmlEdit } from "@/views/export/ttml-edit-state";
 
 // -- Fixtures -----------------------------------------------------------------
 

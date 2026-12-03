@@ -1,5 +1,5 @@
+import type { ExtractOptions } from "@braccato/insync/background-vocal-extraction";
 import { useMemo } from "react";
-import type { ExtractOptions } from "insync/background-vocal-extraction";
 import { type SettingsState, useSettingsStore } from "@/stores/settings";
 
 // -- Types --------------------------------------------------------------------

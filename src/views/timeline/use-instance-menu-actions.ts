@@ -1,22 +1,22 @@
-import { addInstance, removeInstance, shiftInstance } from "insync/commands/instance-edits";
-import { fillInstanceRows } from "insync/commands/instance-rows";
-import { pickedTemplateSource } from "insync/group-template-source";
-import { instanceBounds } from "insync/instance-bounds";
-import { linesOfInstance } from "insync/instance-enumerate";
-import { instanceKey } from "insync/instance-key";
+import { addInstance, removeInstance, shiftInstance } from "@braccato/insync/commands/instance-edits";
+import { fillInstanceRows } from "@braccato/insync/commands/instance-rows";
+import { pickedTemplateSource } from "@braccato/insync/group-template-source";
+import { instanceBounds } from "@braccato/insync/instance-bounds";
+import { linesOfInstance } from "@braccato/insync/instance-enumerate";
+import { instanceKey } from "@braccato/insync/instance-key";
+import { useCallback } from "react";
+import { toast } from "sonner";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { livePlaybackTime, useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { showGroupActionToast } from "@/utils/group-toast";
+import { getSplitCharacter } from "@/utils/split-character";
 import { copyInstanceToClipboardAndPreview } from "@/views/timeline/copy-instance-to-clipboard";
 import { decideAddInstancePlacement } from "@/views/timeline/decide-add-instance-placement";
 import { instanceToTemplate } from "@/views/timeline/group-ops";
 import { jumpToAdjacentInstance } from "@/views/timeline/jump-to-instance";
 import { pingGroup } from "@/views/timeline/ping-group";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { useCallback } from "react";
-import { toast } from "sonner";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Hook ---------------------------------------------------------------------
 

@@ -1,15 +1,15 @@
-import type { Part } from "insync/part";
-import type { DocPassthrough } from "insync/passthrough";
-import type { Agent } from "insync/agent";
-import type { HistoryNote } from "insync/commands/command";
-import type { LinkGroup } from "insync/group";
+import type { Agent } from "@braccato/insync/agent";
+import type { HistoryNote } from "@braccato/insync/commands/command";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { Part } from "@braccato/insync/part";
+import type { DocPassthrough } from "@braccato/insync/passthrough";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
 import type { SnapPoint } from "@/domain/snap-point/model";
 import type { BeatGrid } from "@/domain/tempo/beat-grid";
 import { deepFreeze } from "@/stores/project/deep-freeze";
 import type { HistoryEntry, LyricBurst } from "@/stores/project/history-types";
 import type { ProjectState } from "@/stores/project/types";
 import { type DocLines, docOfLines } from "@/stores/project/with-body";
-import { isStructurallyEqual } from "insync/structural-equal";
 
 // -- Constants ----------------------------------------------------------------
 

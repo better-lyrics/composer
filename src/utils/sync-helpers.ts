@@ -1,14 +1,14 @@
-import type { LyricLine } from "insync/line";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { backgroundText, lineText } from "insync/line-text";
-import { trackRole, untimedSyllablesOf } from "insync/line-track";
-import type { SyncAddress } from "insync/sync-address";
-import type { AnchorUndo } from "insync/sync-anchor-gesture";
-import type { ReRecording } from "insync/sync-skipped-instances";
-import type { WordTiming } from "insync/word-timing";
+import { formatTime } from "@braccato/insync/format-time";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { trackRole, untimedSyllablesOf } from "@braccato/insync/line-track";
+import { DEFAULT_BG_WORD_DURATION, distributeWordsInLine, splitIntoWords } from "@braccato/insync/lyric-words";
+import type { SyncAddress } from "@braccato/insync/sync-address";
+import type { AnchorUndo } from "@braccato/insync/sync-anchor-gesture";
+import type { ReRecording } from "@braccato/insync/sync-skipped-instances";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { useSettingsStore } from "@/stores/settings";
-import { formatTime } from "insync/format-time";
-import { DEFAULT_BG_WORD_DURATION, distributeWordsInLine, splitIntoWords } from "insync/lyric-words";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
@@ -74,5 +74,5 @@ function createTrackWordsFromTextAt(
 
 // -- Exports ------------------------------------------------------------------
 
-export { createTrackWordsFromTextAt, formatTimeMs, getNudgeAmount, parseTimeMs };
 export type { SyncReRecording, SyncState };
+export { createTrackWordsFromTextAt, formatTimeMs, getNudgeAmount, parseTimeMs };

@@ -1,3 +1,4 @@
+import { detectNonLatinLanguage, hasLatinLetter } from "@braccato/insync/language-script-detection";
 import { readArabic } from "@/audio/alignment/hubertfa/readers/arabic";
 import { readFrench } from "@/audio/alignment/hubertfa/readers/french";
 import { readGerman } from "@/audio/alignment/hubertfa/readers/german";
@@ -10,7 +11,6 @@ import type { WordReading } from "@/audio/alignment/hubertfa/readers/spelling";
 import { readTurkish } from "@/audio/alignment/hubertfa/readers/turkish";
 import { isHangulBlock } from "@/domain/alignment/cjk";
 import type { LatinReader } from "@/domain/alignment/language";
-import { detectNonLatinLanguage, hasLatinLetter } from "insync/language-script-detection";
 
 // Which reader reads each word. The project language picks the reader for
 // Latin-script words; Hangul and Arabic script always go to their own readers,
@@ -108,5 +108,5 @@ function segmentWord(
 
 // -- Exports ------------------------------------------------------------------
 
-export { readWord, segmentWord };
 export type { ReaderLanguage, ReaderUnit };
+export { readWord, segmentWord };

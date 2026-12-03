@@ -1,16 +1,16 @@
-import { convertToWordTiming } from "insync/commands/line-timing";
-import { withKeptSyllablePieces } from "insync/language-pieces";
-import { manualBackgroundWordEdit } from "insync/line-lane-word-edits";
-import type { LyricLine } from "insync/line";
-import { isLineSynced } from "insync/line-predicates";
-import { convertBackgroundToWord, convertMainToWord } from "insync/line-span-to-words";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
-import type { SyllableAddress } from "insync/selection-model";
-import type { WordTiming } from "insync/word-timing";
+import { convertToWordTiming } from "@braccato/insync/commands/line-timing";
+import { withKeptSyllablePieces } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { manualBackgroundWordEdit } from "@braccato/insync/line-lane-word-edits";
+import { isLineSynced } from "@braccato/insync/line-predicates";
+import { convertBackgroundToWord, convertMainToWord } from "@braccato/insync/line-span-to-words";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { evenlyTimedWords } from "@braccato/insync/lyric-words";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { useProjectStore } from "@/stores/project";
-import { evenlyTimedWords } from "insync/lyric-words";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { getSplitCharacter } from "@/utils/split-character";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 
 // -- Types --------------------------------------------------------------------
 

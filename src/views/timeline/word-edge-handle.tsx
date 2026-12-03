@@ -1,6 +1,6 @@
-import type { SyllablePosition } from "insync/word-syllable-groups";
-import { cn } from "@/utils/cn";
+import type { SyllablePosition } from "@braccato/insync/word-syllable-groups";
 import { memo } from "react";
+import { cn } from "@/utils/cn";
 
 // -- Types ---------------------------------------------------------------------
 
@@ -87,5 +87,6 @@ const WordEdgeHandle: React.FC<WordEdgeHandleProps> = ({
 // -- Exports -------------------------------------------------------------------
 
 const MemoizedWordEdgeHandle = memo(WordEdgeHandle);
-export { MemoizedWordEdgeHandle as WordEdgeHandle };
+
 export type { WordEdge };
+export { MemoizedWordEdgeHandle as WordEdgeHandle };

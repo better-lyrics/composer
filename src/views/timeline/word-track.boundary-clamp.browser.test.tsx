@@ -1,4 +1,5 @@
-import type { WordTiming } from "insync/word-timing";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { createLine, createWords } from "@/test/factories";
@@ -6,7 +7,6 @@ import { render } from "@/test/render";
 import { scrollTrackHost } from "@/test/timeline-scroll";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { WordTrack } from "@/views/timeline/word-track";
-import { describe, expect, it } from "vitest";
 
 // -- Helpers ------------------------------------------------------------------
 

@@ -1,9 +1,9 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import type { WordTiming } from "insync/word-timing";
 import { computeRowLayout, getLineAndTrackAtY } from "@/views/timeline/utils";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const line = (id: string, words?: WordTiming[] | undefined): LyricLine =>
   lineFromFields(

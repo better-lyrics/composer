@@ -1,11 +1,11 @@
+import { getLanguageDisplayLine } from "@braccato/insync/language-display";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { getLanguageDisplayLine } from "insync/language-display";
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import { legacyLanguages, legacyLine, legacyWords } from "@/test/legacy-languages";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const line: LyricLine = legacyLine({
   id: "mixed",

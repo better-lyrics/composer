@@ -1,7 +1,7 @@
-import { clearBackground, setBackgroundText } from "insync/commands/word-structure";
+import { clearBackground, setBackgroundText } from "@braccato/insync/commands/word-structure";
+import { useCallback, useState } from "react";
 import { useProjectStore } from "@/stores/project";
 import { focusOnMount } from "@/utils/focus-on-mount";
-import { useCallback, useState } from "react";
 
 // -- Interfaces ----------------------------------------------------------------
 

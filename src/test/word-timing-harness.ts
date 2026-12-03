@@ -1,12 +1,12 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import { roleWords } from "insync/line-track";
-import { mainTimingWrite, withRoleWords } from "insync/line-track-writes";
-import { UNBOUNDED_TIME_RANGE } from "insync/group-shared-timing";
-import type { LineUpdate, LyricLine } from "insync/line";
-import type { BoundaryEdge } from "insync/word-boundary";
+import { UNBOUNDED_TIME_RANGE } from "@braccato/insync/group-shared-timing";
+import type { LineUpdate, LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { roleWords } from "@braccato/insync/line-track";
+import { mainTimingWrite, withRoleWords } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { createWordTimingOps, type RetimeChange } from "@braccato/insync/timing-word-ops";
+import type { BoundaryEdge } from "@braccato/insync/word-boundary";
 import { createLine } from "@/test/factories";
-import { type RetimeChange, createWordTimingOps } from "insync/timing-word-ops";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Retime seam --------------------------------------------------------------
 

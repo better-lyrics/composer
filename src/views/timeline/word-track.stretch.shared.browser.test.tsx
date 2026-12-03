@@ -1,4 +1,5 @@
-import { roleWords } from "insync/line-track";
+import { roleWords } from "@braccato/insync/line-track";
+import { describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWords } from "@/test/factories";
 import {
@@ -7,7 +8,6 @@ import {
   releasePointer,
   renderStretchTrack,
 } from "@/views/timeline/word-track.stretch-harness";
-import { describe, expect, it } from "vitest";
 
 const words = () =>
   createWords([

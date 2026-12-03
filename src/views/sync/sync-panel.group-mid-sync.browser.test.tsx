@@ -1,16 +1,16 @@
-import { mainTrack, roleWords } from "insync/line-track";
-import type { LyricLine } from "insync/line";
+import { groupRepeatingSections } from "@braccato/insync/commands/group-edits";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainTrack, roleWords } from "@braccato/insync/line-track";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { createAudioFile } from "@/test/audio-fixtures";
 import { createLine } from "@/test/factories";
+import { GroupingNotices } from "@/test/grouping-notices";
 import { render } from "@/test/render";
 import { setCurrentTime } from "@/test/sync-gesture-helpers";
-import { GroupingNotices } from "@/test/grouping-notices";
 import { SyncPanel } from "@/views/sync/sync-panel";
-import { beforeEach, describe, expect, it } from "vitest";
-import { groupRepeatingSections } from "insync/commands/group-edits";
 
 // -- Fixtures -----------------------------------------------------------------
 

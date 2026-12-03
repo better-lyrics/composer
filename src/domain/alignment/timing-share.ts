@@ -1,12 +1,12 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { isExportedLine } from "@braccato/insync/line-export";
+import { lineText } from "@braccato/insync/line-text";
+import { spacedFromWords } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { type AlignedTimings, type FingerprintSpans, fingerprintSpans } from "@/domain/alignment/fingerprint";
 import type { PlayedRange } from "@/domain/alignment/played-ranges";
 import { alignmentBreakdown } from "@/domain/alignment/review-state";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { isExportedLine } from "insync/line-export";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { spacedFromWords } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // What "Share timing data" sends after a Unison submission: for every exported
@@ -78,5 +78,5 @@ function timingShareLines(
 
 // -- Exports ------------------------------------------------------------------
 
-export { hasAlignedLine, timingShareLines };
 export type { SharedLine, TimingSharePayload, UnisonSendKind };
+export { hasAlignedLine, timingShareLines };

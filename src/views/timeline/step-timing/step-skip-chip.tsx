@@ -1,11 +1,11 @@
-import type { LinkGroup } from "insync/group";
-import { instanceKey } from "insync/instance-key";
-import { instanceName } from "insync/instance-name";
+import type { LinkGroup } from "@braccato/insync/group";
+import { instanceKey } from "@braccato/insync/instance-key";
+import { instanceName } from "@braccato/insync/instance-name";
+import { IconPlayerSkipForward } from "@tabler/icons-react";
 import { useProjectStore } from "@/stores/project";
 import { Tooltip } from "@/ui/tooltip";
 import { BannerTag } from "@/views/timeline/banner-tag";
 import { useStepView } from "@/views/timeline/step-timing/step-next";
-import { IconPlayerSkipForward } from "@tabler/icons-react";
 
 // -- Interfaces ----------------------------------------------------------------
 

@@ -1,19 +1,20 @@
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import { agentDisplayName } from "@braccato/insync/agent-display-name";
+import { GROUP_COLORS } from "@braccato/insync/group-colors";
+import { instanceKey } from "@braccato/insync/instance-key";
+import type { LyricLine } from "@braccato/insync/line";
+import { pluralize } from "@braccato/insync/pluralize";
+import { selectionBounds } from "@braccato/insync/selection-bounds";
+import { lineWordSelections } from "@braccato/insync/selection-line-selections";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { toAddress } from "@braccato/insync/selection-resolve";
 import { useMemo } from "react";
-import { getAgentColor } from "insync/agent-colors";
-import { agentDisplayName } from "insync/agent-display-name";
-import { instanceKey } from "insync/instance-key";
-import type { LyricLine } from "insync/line";
-import { selectionBounds } from "insync/selection-bounds";
-import { lineWordSelections } from "insync/selection-line-selections";
-import type { SyllableAddress } from "insync/selection-model";
-import { toAddress } from "insync/selection-resolve";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useProjectStore } from "@/stores/project";
 import { getEffectiveKeysArray } from "@/stores/shortcut-bindings";
 import { Menu, type MenuAnchor, MenuItem, MenuLabel, MenuRadioItem, MenuSeparator } from "@/ui/menu";
 import { SingerTag } from "@/ui/singer-tag";
-import { GROUP_COLORS } from "insync/group-colors";
-import { pluralize } from "insync/pluralize";
+import { getSplitCharacter } from "@/utils/split-character";
 import { CopyCutMenuItems, PasteHereMenuItem } from "@/views/timeline/clipboard-menu-items";
 import {
   loopSelection,
@@ -29,7 +30,6 @@ import { useLineMenuActions } from "@/views/timeline/use-line-menu-actions";
 import { useSharedTimingMenuActions } from "@/views/timeline/use-shared-timing-menu-actions";
 import { useWordMenuActions } from "@/views/timeline/use-word-menu-actions";
 import { WordEditMenuItems } from "@/views/timeline/word-edit-menu-items";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Grouping section ---------------------------------------------------------
 

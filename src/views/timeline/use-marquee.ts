@@ -1,19 +1,19 @@
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { addressOf } from "@braccato/insync/selection-resolve";
+import { mergeAddresses } from "@braccato/insync/selection-set-ops";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { SyllableAddress } from "insync/selection-model";
-import { addressOf } from "insync/selection-resolve";
-import { mergeAddresses } from "insync/selection-set-ops";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { holdFrames } from "@/lib/frame-loop";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { swallowTrailingClick } from "@/lib/swallow-trailing-click";
 import { useProjectStore } from "@/stores/project";
+import { getSplitCharacter } from "@/utils/split-character";
 import { GROUP_HEADER_HEIGHT } from "@/views/timeline/group-header-row";
 import { currentOverviewBandHeight } from "@/views/timeline/overview-band-height";
 import { GUTTER_WIDTH, useTimelineStore } from "@/views/timeline/timeline-store";
 import { computeRowLayout } from "@/views/timeline/utils";
 import { readViewScroll, scrollViewBy } from "@/views/timeline/view-scroll";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

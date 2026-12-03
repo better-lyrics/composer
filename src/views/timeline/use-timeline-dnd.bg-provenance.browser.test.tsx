@@ -1,9 +1,10 @@
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { renderHook } from "vitest-browser-react";
-import { lineFromFields } from "insync/line-from-fields";
-import { backgroundTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
+import { getSplitCharacter } from "@/utils/split-character";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useTimelineDnd } from "@/views/timeline/use-timeline-dnd";
 import {
@@ -11,7 +12,6 @@ import {
   makeBgReorderDragEndEvent,
   makeBgReorderDragStartEvent,
 } from "@/views/timeline/use-timeline-dnd.test-helpers";
-import { getSplitCharacter } from "@/utils/split-character";
 
 describe("useTimelineDnd · background-word drag provenance", () => {
   let scrollHost: HTMLDivElement;

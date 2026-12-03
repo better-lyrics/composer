@@ -1,5 +1,5 @@
-import { type ToolArgs, ToolInputError, optionalString } from "@/domain/mcp/tool-args";
-import { isValidLanguageTag, normalizeLanguageTag } from "insync/project-language";
+import { isValidLanguageTag, normalizeLanguageTag } from "@braccato/insync/project-language";
+import { optionalString, type ToolArgs, ToolInputError } from "@/domain/mcp/tool-args";
 import { requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
 

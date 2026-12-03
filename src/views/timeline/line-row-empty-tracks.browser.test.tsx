@@ -1,7 +1,7 @@
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { describe, expect, it } from "vitest";
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -9,9 +9,9 @@ import { createGroup, createLine, createWord, createWords } from "@/test/factori
 import { withFields } from "@/test/field-updates";
 import { render } from "@/test/render";
 import { wordAddress } from "@/test/word-address";
+import { getSplitCharacter } from "@/utils/split-character";
 import { EmptyBgTrack, EmptyWordTrack } from "@/views/timeline/line-row-empty-tracks";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { getSplitCharacter } from "@/utils/split-character";
 
 const TRACK_OFFSET_PX = 137;
 

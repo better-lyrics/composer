@@ -1,10 +1,11 @@
-import { msFromSeconds } from "insync/time";
+import type { Agent } from "@braccato/insync/agent";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { addGroup } from "@braccato/insync/commands/group-edits";
+import { bgBounds } from "@braccato/insync/line-bounds";
+import { lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { msFromSeconds } from "@braccato/insync/time";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Agent } from "insync/agent";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { addGroup } from "insync/commands/group-edits";
-import { bgBounds } from "insync/line-bounds";
-import { lineText } from "insync/line-text";
 import { detectedGrid } from "@/domain/tempo/beat-grid";
 import { withOffset } from "@/domain/tempo/grid-edits";
 import { applySavedProject } from "@/lib/apply-saved-project";
@@ -16,7 +17,6 @@ import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createProjectSaveInput } from "@/test/factories";
 import { savedLinesV3 } from "@/test/saved-v3";
 import { resetAllStores } from "@/test/stores";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const FILE_AGENTS: Agent[] = [
   { id: "v1", type: "person", name: "File Lead" },

@@ -1,6 +1,6 @@
-import { effectiveBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
-import { memoByIdentity } from "insync/memo-by-identity";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { memoByIdentity } from "@braccato/insync/memo-by-identity";
 
 // -- Types --------------------------------------------------------------------
 

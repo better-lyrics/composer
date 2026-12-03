@@ -1,7 +1,7 @@
+import type { Refusal } from "@braccato/insync/commands/outcome";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { type SelectionCommand, selectionRefusal } from "@braccato/insync/selection-refusal";
 import { toast } from "sonner";
-import type { Refusal } from "insync/commands/outcome";
-import type { SyllableAddress } from "insync/selection-model";
-import { type SelectionCommand, selectionRefusal } from "insync/selection-refusal";
 
 // -- Constants -----------------------------------------------------------------
 

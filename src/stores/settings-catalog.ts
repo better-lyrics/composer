@@ -1,6 +1,6 @@
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
 import { DEFAULTS, type SettingsState } from "@/stores/settings";
 import { SETTINGS_CATALOG } from "@/stores/settings-catalog-entries";
-import { isStructurallyEqual } from "insync/structural-equal";
 
 // -- Types --------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
 import { describe, expect, it } from "vitest";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
 import { usePersistence } from "@/hooks/usePersistence";
 import { createProject, restoreOpenProject } from "@/lib/open-project";
 import { debouncedSave, flushPendingSave } from "@/lib/persistence-debounce";
@@ -14,8 +14,8 @@ import {
   setProjectTextVariant,
 } from "@/lib/project-repository";
 import {
-  EMPTY_RESTORE,
   applyProjectToStores,
+  EMPTY_RESTORE,
   hasRestorableContent,
   hasStoredProject,
   isRestoringProject,
@@ -34,8 +34,8 @@ import { allowConsole } from "@/test/console-guard";
 import { createLine } from "@/test/factories";
 import { seedStoredProject, v3StoredProject } from "@/test/projects";
 import { render } from "@/test/render";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { getSplitCharacter } from "@/utils/split-character";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 
 // -- Helpers ------------------------------------------------------------------
 

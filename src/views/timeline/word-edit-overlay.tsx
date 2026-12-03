@@ -1,15 +1,15 @@
+import { typeWordText } from "@braccato/insync/commands/word-structure";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import { addressOf } from "@braccato/insync/selection-resolve";
+import { FloatingPortal } from "@floating-ui/react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cancelNextFrame, nextFrame } from "@/lib/frame-loop";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useProjectStore } from "@/stores/project";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { typeWordText } from "insync/commands/word-structure";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { trackRole } from "insync/line-track";
-import { addressOf } from "insync/selection-resolve";
-import { wordBlockId } from "@/views/timeline/word-block-id";
-import { FloatingPortal } from "@floating-ui/react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getSplitCharacter } from "@/utils/split-character";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
+import { wordBlockId } from "@/views/timeline/word-block-id";
 
 // -- Types --------------------------------------------------------------------
 

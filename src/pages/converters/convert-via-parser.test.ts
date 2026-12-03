@@ -1,17 +1,17 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import type { Agent } from "insync/agent";
-import type { ProjectMetadata } from "insync/metadata";
-import type { Part } from "insync/part";
-import type { DocPassthrough } from "insync/passthrough";
-import { type SavedLine, linesFromLink } from "@/lib/saved-project";
-import { type ConversionResult, type ParserConversion, convertViaParser } from "@/pages/converters/convert-via-parser";
+import type { Agent } from "@braccato/insync/agent";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import type { Part } from "@braccato/insync/part";
+import type { DocPassthrough } from "@braccato/insync/passthrough";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML } from "@braccato/insync/ttml/write";
+import { describe, expect, it } from "vitest";
+import { linesFromLink, type SavedLine } from "@/lib/saved-project";
+import { type ConversionResult, convertViaParser, type ParserConversion } from "@/pages/converters/convert-via-parser";
 import { LRC_OUTPUT, TTML_OUTPUT } from "@/pages/converters/output-formats";
 import { WANDERLUST_QRC } from "@/test/qrc-fixtures";
 import { FOREIGN_TTML_FIXTURES } from "@/test/ttml-foreign-fixtures";
 import { missingUnmodelledNodes } from "@/test/ttml-unmodelled";
-import { generateTTML } from "insync/ttml/write";
-import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Fixtures -----------------------------------------------------------------
 

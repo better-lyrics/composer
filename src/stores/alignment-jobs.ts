@@ -1,10 +1,10 @@
+import type { LineUpdate, LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { trackRole } from "@braccato/insync/line-track";
+import { withRoleWords } from "@braccato/insync/line-track-writes";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { hasCjk } from "@/domain/alignment/cjk";
 import { type LineReading, lineReadingFor } from "@/domain/alignment/language";
-import type { LineUpdate, LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { trackRole } from "insync/line-track";
-import { withRoleWords } from "insync/line-track-writes";
-import type { WordTiming } from "insync/word-timing";
 import { isUnchanged, type PlannedLine } from "@/stores/alignment-plan";
 import { getSplitCharacter } from "@/utils/split-character";
 

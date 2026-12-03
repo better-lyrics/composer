@@ -1,14 +1,14 @@
-import { fieldsOfLine } from "insync/line-from-fields";
-import { fieldUpdates } from "@/test/field-updates";
-import { roleWords } from "insync/line-track";
-import { lineText } from "insync/line-text";
-import { useLanguageAutoRefresh } from "@/hooks/useLanguageAutoRefresh";
-import { useProjectStore } from "@/stores/project";
-import { lineById, romanizedWords, timedLine } from "@/test/generated-language-lines";
-import { stubGoogleLanguageFetch } from "@/test/google-language-fetch";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { roleWords } from "@braccato/insync/line-track";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderHook } from "vitest-browser-react";
-import { pasteLines } from "insync/commands/instance-rows";
+import { useLanguageAutoRefresh } from "@/hooks/useLanguageAutoRefresh";
+import { useProjectStore } from "@/stores/project";
+import { fieldUpdates } from "@/test/field-updates";
+import { lineById, romanizedWords, timedLine } from "@/test/generated-language-lines";
+import { stubGoogleLanguageFetch } from "@/test/google-language-fetch";
 import { legacyLanguages, legacyLine } from "@/test/legacy-languages";
 import { getSplitCharacter } from "@/utils/split-character";
 

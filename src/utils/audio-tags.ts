@@ -1,5 +1,5 @@
+import type { ProjectMetadata } from "@braccato/insync/metadata";
 import type { ICommonTagsResult } from "music-metadata";
-import type { ProjectMetadata } from "insync/metadata";
 import { normalizeIsrc } from "@/utils/isrc";
 
 // -- Mapper -------------------------------------------------------------------

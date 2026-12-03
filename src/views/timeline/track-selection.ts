@@ -1,11 +1,11 @@
-import type { LyricLine } from "insync/line";
-import type { SyllableAddress } from "insync/selection-model";
-import { resolveAddresses } from "insync/selection-resolve";
+import type { LyricLine } from "@braccato/insync/line";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { resolveAddresses } from "@braccato/insync/selection-resolve";
+import { useCallback, useRef } from "react";
 import { useProjectStore } from "@/stores/project";
+import { getSplitCharacter } from "@/utils/split-character";
 import { type SelectionGrips, selectionGripEdges } from "@/views/timeline/stretch-grips";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { useCallback, useRef } from "react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

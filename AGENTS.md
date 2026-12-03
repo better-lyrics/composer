@@ -123,6 +123,8 @@ file to its allowlist without the maintainer's approval.
 - `button-primitives`, `download-owner`, `pluralize-owner`, `no-raw-settings-references`: use the
   existing primitive (button components, download helper, `pluralize`, `SettingLink`) instead of a
   hand-rolled copy.
+- `insync-boundary`: the app imports the lyric model only as `@braccato/insync/<file>`. The model
+  lives in the braccato repo, and its own guards (imports, file size) run there.
 
 The rule behind all of them: every concept has one owner. Search for the existing implementation
 before writing a new one.
@@ -189,7 +191,7 @@ that touches it:
 - Heavy tab panels mount on their first visit. Do not pre-render long lists or code views in a
   hidden `<Activity>`.
 - Work per edit must not grow faster than linear in line count. A derivation over every line is
-  cached by line identity (`utils/memo-by-identity.ts`), never recomputed per edit.
+  cached by line identity (`@braccato/insync/memo-by-identity`), never recomputed per edit.
 - A selection, step or cursor change re-renders only the rows it touches. A row or a per-row hook
   subscribes with a selector that returns its own primitive, never the whole selection.
 - A hidden tab panel renders nothing new. Gate on `hooks/use-is-active-tab.ts`.

@@ -1,5 +1,5 @@
+import { pluralize } from "@braccato/insync/pluralize";
 import type { SettingEntry } from "@/stores/settings-catalog";
-import { pluralize } from "insync/pluralize";
 
 // -- Helpers ------------------------------------------------------------------
 

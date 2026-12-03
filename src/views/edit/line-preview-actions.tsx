@@ -1,15 +1,15 @@
-import { agentDisplayName } from "insync/agent-display-name";
-import { getAgentColor } from "insync/agent-colors";
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import { agentDisplayName } from "@braccato/insync/agent-display-name";
+import { classifyLine } from "@braccato/insync/background-vocal-extraction";
+import { IconAlertTriangle, IconArrowBackUp, IconChevronDown, IconMicrophone } from "@tabler/icons-react";
+import { useState } from "react";
 import { INPUT_STYLES } from "@/ui/input-styles";
 import { LazyPopover } from "@/ui/lazy-popover";
 import { Popover } from "@/ui/popover";
 import { Select } from "@/ui/select";
 import { SingerTag } from "@/ui/singer-tag";
-import { classifyLine } from "insync/background-vocal-extraction";
 import { cn } from "@/utils/cn";
 import type { ParsedLine } from "@/views/edit/parse-lyrics";
-import { IconAlertTriangle, IconArrowBackUp, IconChevronDown, IconMicrophone } from "@tabler/icons-react";
-import { useState } from "react";
 
 // -- Interfaces ---------------------------------------------------------------
 

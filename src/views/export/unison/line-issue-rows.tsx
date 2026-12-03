@@ -1,12 +1,12 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { splitIntoWordsWithMeta } from "@braccato/insync/lyric-words";
+import { pluralize } from "@braccato/insync/pluralize";
 import { useMemo, useState } from "react";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
 import type { LineIssue } from "@/domain/unison/submit-checks";
 import { useProjectStore } from "@/stores/project";
-import { pluralize } from "insync/pluralize";
-import { splitIntoWordsWithMeta } from "insync/lyric-words";
-import { revealLineInTimeline } from "@/views/timeline/line-reveal-request";
 import { getSplitCharacter } from "@/utils/split-character";
+import { revealLineInTimeline } from "@/views/timeline/line-reveal-request";
 
 // -- Interfaces ----------------------------------------------------------------
 

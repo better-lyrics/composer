@@ -1,13 +1,14 @@
 /**
  * @vitest-environment node
  */
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LinkGroup } from "insync/group";
-import type { LyricLine, Syllable } from "insync/line";
-import { backgroundTrack, mainTrack } from "insync/line-track";
-import { findExplicitWords } from "@/utils/explicit-detection";
+
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine, Syllable } from "@braccato/insync/line";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundTrack, mainTrack } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { findExplicitWords } from "@/utils/explicit-detection";
 
 // Suggestions are for timed words only, so a line without given words is word synced, one second a word.
 function timedLine(fields: LineFields): LyricLine {

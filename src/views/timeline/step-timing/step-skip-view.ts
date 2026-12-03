@@ -1,11 +1,11 @@
-import { firstFullyTimedInstance, sharedInstancesInLineOrder } from "insync/group-shared-timing";
-import type { LinkGroup } from "insync/group";
-import { instanceKey } from "insync/instance-key";
-import { instanceName } from "insync/instance-name";
-import { drawnLine } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
+import type { LinkGroup } from "@braccato/insync/group";
+import { firstFullyTimedInstance, sharedInstancesInLineOrder } from "@braccato/insync/group-shared-timing";
+import { instanceKey } from "@braccato/insync/instance-key";
+import { instanceName } from "@braccato/insync/instance-name";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnLine } from "@braccato/insync/line-drawn-track";
+import { skippedSharedInstances } from "@braccato/insync/sync-skipped-instances";
 import { stepSkippedLineIds } from "@/domain/step-timing/step-skip";
-import { skippedSharedInstances } from "insync/sync-skipped-instances";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------

@@ -2,16 +2,16 @@
  * @vitest-environment node
  */
 
+import { extractInlineFromLine } from "@braccato/insync/background-vocal-extraction";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { manualBackgroundWordEdit } from "@braccato/insync/line-lane-word-edits";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLines } from "insync/commands/instance-rows";
-import { manualBackgroundWordEdit } from "insync/line-lane-word-edits";
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { fieldUpdates } from "@/test/field-updates";
-import { extractInlineFromLine } from "insync/background-vocal-extraction";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 beforeEach(() => {
   useProjectStore.getState().reset();

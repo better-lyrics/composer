@@ -1,6 +1,6 @@
-import { instanceBounds } from "insync/instance-bounds";
-import { linesOfInstance } from "insync/instance-enumerate";
-import { instanceKey } from "insync/instance-key";
+import { instanceBounds } from "@braccato/insync/instance-bounds";
+import { linesOfInstance } from "@braccato/insync/instance-enumerate";
+import { instanceKey } from "@braccato/insync/instance-key";
 import { useProjectStore } from "@/stores/project";
 import { GROUP_HEADER_HEIGHT } from "@/views/timeline/group-header-row";
 import { currentOverviewBandHeight } from "@/views/timeline/overview-band-height";

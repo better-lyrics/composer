@@ -1,8 +1,8 @@
-import type { LyricLine } from "insync/line";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import { withRoleWords } from "insync/line-track-writes";
-import type { WordTiming } from "insync/word-timing";
-import { parseTtmlTimestamp } from "insync/ttml/timestamp";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { withRoleWords } from "@braccato/insync/line-track-writes";
+import { parseTtmlTimestamp } from "@braccato/insync/ttml/timestamp";
+import type { WordTiming } from "@braccato/insync/word-timing";
 
 // -- Types --------------------------------------------------------------------
 

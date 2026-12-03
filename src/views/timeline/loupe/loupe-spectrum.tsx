@@ -1,30 +1,32 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import { mainTrack } from "insync/line-track";
-import { getAgentColor } from "insync/agent-colors";
-import { effectiveBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { mainTrack } from "@braccato/insync/line-track";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { useEffect, useRef } from "react";
 import type { PitchTrack } from "@/domain/pitch/track";
 import type { LoupeSize } from "@/domain/spectrum/loupe-size";
 import { type SpectrumLook, spectrumLookOf } from "@/domain/spectrum/settings";
 import { TILE_WIDTH } from "@/domain/spectrum/tile-key";
 import type { BeatGrid } from "@/domain/tempo/beat-grid";
 import type { GridLines } from "@/domain/tempo/grid-points";
-import type { WordTiming } from "insync/word-timing";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { animateFrames } from "@/lib/frame-loop";
 import { livePlaybackTime } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { useThemeStore } from "@/stores/theme";
+import { getSplitCharacter } from "@/utils/split-character";
 import {
-  LOUPE_ZOOM,
-  type LoupeCanvas,
-  type LoupeFrame,
   drawLoupeBeats,
   drawLoupeEdge,
   drawLoupePitch,
   drawLoupePlayhead,
   drawLoupeRuler,
+  LOUPE_ZOOM,
+  type LoupeCanvas,
+  type LoupeFrame,
   loupeCanvas,
 } from "@/views/timeline/loupe/draw-loupe";
 import { drawLoupeLanes } from "@/views/timeline/loupe/draw-loupe-lanes";
@@ -35,8 +37,6 @@ import { spectrumSession } from "@/views/timeline/spectrum/spectrum-session";
 import { resolveSpectrumPalette } from "@/views/timeline/spectrum/theme-palette";
 import { drawTiles } from "@/views/timeline/spectrum/tile-cache";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { useEffect, useRef } from "react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
 

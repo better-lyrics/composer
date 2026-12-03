@@ -1,14 +1,14 @@
-import { refreshGeneratedLanguages } from "insync/commands/languages";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { staleGeneratedLanguages } from "insync/language-stale-generated";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
+import { refreshGeneratedLanguages } from "@braccato/insync/commands/languages";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import { staleGeneratedLanguages } from "@braccato/insync/language-stale-generated";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
 import { useProjectStore } from "@/stores/project";
 import { isTransientLines } from "@/stores/project/transient-lines";
+import { getSplitCharacter } from "@/utils/split-character";
 import { watchGenerationEdits } from "@/views/languages/generation-edit-guard";
 import { mergeGeneratedLanguageUpdates } from "@/views/languages/merge-generated-language-updates";
 import { requestLanguageGeneration } from "@/views/languages/request-language-generation";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ---------------------------------------------------------------
 

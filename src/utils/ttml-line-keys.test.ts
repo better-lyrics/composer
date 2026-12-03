@@ -1,8 +1,8 @@
-import { createLine } from "@/test/factories";
-import { generateTTML } from "insync/ttml/write";
-import { canonicalLineKeys, keyedExportLines } from "insync/ttml/line-keys";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { canonicalLineKeys, keyedExportLines } from "@braccato/insync/ttml/line-keys";
+import { generateTTML } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createLine } from "@/test/factories";
 
 // -- Helpers ------------------------------------------------------------------
 

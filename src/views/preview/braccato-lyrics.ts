@@ -1,5 +1,5 @@
-import { alternateMatchesMainText } from "insync/language-alternate-visibility";
 import type { Lyric } from "@braccato/core";
+import { alternateMatchesMainText } from "@braccato/insync/language-alternate-visibility";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Functions -----------------------------------------------------------------

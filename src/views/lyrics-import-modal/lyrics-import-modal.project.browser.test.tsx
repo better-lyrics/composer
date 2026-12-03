@@ -1,20 +1,20 @@
+import { lineText } from "@braccato/insync/line-text";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { lineText } from "insync/line-text";
 import { openProjectIdSnapshot } from "@/lib/open-project-session";
 import { useImportModalStore } from "@/stores/import-modal-store";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { PROJECT_FILE_NAME, backupText, projectFileNamed, projectFileText } from "@/test/project-file-fixtures";
+import { backupText, PROJECT_FILE_NAME, projectFileNamed, projectFileText } from "@/test/project-file-fixtures";
 import { render } from "@/test/render";
 import { ChoiceModalHost } from "@/ui/choice-modal";
 import { ConfirmModalHost } from "@/ui/confirm-modal";
 import { restoreProvidersForTests, snapshotProvidersForTests } from "@/utils/lyrics-search/registry";
 import type { LyricsSearchProvider } from "@/utils/lyrics-search/types";
-import { LyricsImportModalHost } from "@/views/lyrics-import-modal/lyrics-import-modal-host";
 import { getSplitCharacter } from "@/utils/split-character";
+import { LyricsImportModalHost } from "@/views/lyrics-import-modal/lyrics-import-modal-host";
 
 // -- Harness ------------------------------------------------------------------
 

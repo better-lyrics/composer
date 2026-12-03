@@ -1,7 +1,11 @@
-import { type LanguageDisplayLine, type LanguageTextVariant, getLanguageDisplayLine } from "insync/language-display";
-import type { LyricLine } from "insync/line";
-import { useSettingsStore } from "@/stores/settings";
+import {
+  getLanguageDisplayLine,
+  type LanguageDisplayLine,
+  type LanguageTextVariant,
+} from "@braccato/insync/language-display";
+import type { LyricLine } from "@braccato/insync/line";
 import { useMemo } from "react";
+import { useSettingsStore } from "@/stores/settings";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ---------------------------------------------------------------

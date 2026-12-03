@@ -2,13 +2,13 @@
  * @vitest-environment node
  */
 
-import { pasteLyrics } from "insync/commands/edit-text";
-import { mergeWords } from "insync/commands/word-merge";
-import { deleteWords } from "insync/commands/word-structure";
-import { addressOf } from "insync/selection-resolve";
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { mergeWords } from "@braccato/insync/commands/word-merge";
+import { deleteWords } from "@braccato/insync/commands/word-structure";
+import { addressOf } from "@braccato/insync/selection-resolve";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWord } from "@/test/factories";
-import { beforeEach, describe, expect, it } from "vitest";
 
 const still = createWord({ text: "still ", begin: 1, end: 1.4 });
 const water = createWord({ text: "water", begin: 1.5, end: 2 });

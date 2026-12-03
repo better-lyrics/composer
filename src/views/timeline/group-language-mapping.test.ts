@@ -2,18 +2,18 @@
  * @vitest-environment node
  */
 
+import { addInstance } from "@braccato/insync/commands/instance-edits";
+import { withAlignedTransliteration } from "@braccato/insync/language-align";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
 import { beforeEach, describe, expect, it } from "vitest";
-import { addInstance } from "insync/commands/instance-edits";
-import { withAlignedTransliteration } from "insync/language-align";
-import type { LyricLine } from "insync/line";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { newWordId } from "insync/word-id";
 import { useProjectStore } from "@/stores/project";
 import { type LegacyWord, legacyLanguages, legacyLine, legacyWords } from "@/test/legacy-languages";
 import { conformLinesToInstance } from "@/views/timeline/conform-lines-to-instance";
 import { fillEmptyLinesWithInstance } from "@/views/timeline/fill-empty-lines-with-instance";
 import { instanceToTemplate } from "@/views/timeline/group-ops";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function mappedWords(fragments: string[], start: number): LegacyWord[] {
   const joiners = ["", "-", "", "  "];

@@ -1,20 +1,20 @@
-import { setLanguageLines } from "insync/commands/languages";
-import type { LanguagePieces, LineLanguage } from "insync/language";
-import { alignTrackToLine } from "insync/language-align";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { lineTranslations, lineTransliteration, withLanguages } from "insync/language-line-languages";
-import { wholeLineSegments } from "insync/language-manual-segments";
-import { pieceOf, trackPieces } from "insync/language-pieces";
-import type { LineUpdate, LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { roleWords } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
+import { setLanguageLines } from "@braccato/insync/commands/languages";
+import type { LanguagePieces, LineLanguage } from "@braccato/insync/language";
+import { alignTrackToLine } from "@braccato/insync/language-align";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import { lineTranslations, lineTransliteration, withLanguages } from "@braccato/insync/language-line-languages";
+import { wholeLineSegments } from "@braccato/insync/language-manual-segments";
+import { pieceOf, trackPieces } from "@braccato/insync/language-pieces";
+import type { LineUpdate, LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { roleWords } from "@braccato/insync/line-track";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import {
   type LanguageLineArg,
-  type ToolArgs,
   languageLines,
   optionalString,
   requiredString,
+  type ToolArgs,
 } from "@/domain/mcp/tool-args";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";

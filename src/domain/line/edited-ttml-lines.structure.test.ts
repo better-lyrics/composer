@@ -1,10 +1,10 @@
+import { mergeEditedTtmlLines } from "@braccato/insync/line-edited-ttml-lines";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { mergeEditedTtmlLines } from "insync/line-edited-ttml-lines";
-import { lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords } from "insync/line-track";
 import { mergeEditedExport } from "@/test/edited-ttml";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

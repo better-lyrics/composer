@@ -1,24 +1,27 @@
-import { saveTransliterationAlignment } from "insync/commands/languages";
-import { planTransliterationAlignment } from "insync/language-align";
-import { fieldWords, type TrackField } from "insync/line-track";
-import { lineTransliteration } from "insync/language-line-languages";
-import type { LanguagePiece, LanguagePieces } from "insync/language";
-import { keyedPieces, pieceOf, positionalPieces } from "insync/language-pieces";
-import { splitTransliterationAtBoundaries, timingLexicalWordGroups } from "insync/language-transliteration-format";
-import type { LyricLine } from "insync/line";
-import { spacedText } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
+import { saveTransliterationAlignment } from "@braccato/insync/commands/languages";
+import { formatTime } from "@braccato/insync/format-time";
+import type { LanguagePiece, LanguagePieces } from "@braccato/insync/language";
+import { planTransliterationAlignment } from "@braccato/insync/language-align";
+import { lineTransliteration } from "@braccato/insync/language-line-languages";
+import { keyedPieces, pieceOf, positionalPieces } from "@braccato/insync/language-pieces";
+import {
+  splitTransliterationAtBoundaries,
+  timingLexicalWordGroups,
+} from "@braccato/insync/language-transliteration-format";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldWords, type TrackField } from "@braccato/insync/line-track";
+import { pluralize } from "@braccato/insync/pluralize";
+import { spacedText } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { IconCheck } from "@tabler/icons-react";
+import { useMemo, useState } from "react";
 import { useProjectStore } from "@/stores/project";
 import { Button } from "@/ui/button";
 import { Modal } from "@/ui/modal";
 import { Select } from "@/ui/select";
 import { SplitPicker, SplitPickerLegend } from "@/ui/split-picker";
 import { separatorKinds } from "@/utils/split-separators";
-import { formatTime } from "insync/format-time";
 import { TransliterationTimingMap } from "@/views/languages/transliteration-timing-map";
-import { pluralize } from "insync/pluralize";
-import { IconCheck } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
 
 // -- Types --------------------------------------------------------------------
 
@@ -210,5 +213,5 @@ const TransliterationAlignmentModal: React.FC<TransliterationAlignmentModalProps
 
 // -- Exports ------------------------------------------------------------------
 
-export { TransliterationAlignmentModal };
 export type { AlignmentField };
+export { TransliterationAlignmentModal };

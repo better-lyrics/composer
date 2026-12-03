@@ -1,11 +1,15 @@
+import { formatTime } from "@braccato/insync/format-time";
+import { pluralize } from "@braccato/insync/pluralize";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { manualGrid } from "@/domain/tempo/grid-edits";
 import {
   EMPTY_TAPS,
+  isValidBpm,
   MAX_BPM,
   MIN_BPM,
-  type TapState,
-  isValidBpm,
   sanitizeBpmInput,
+  type TapState,
   tapAnchor,
   tapTempo,
 } from "@/domain/tempo/tap-tempo";
@@ -14,17 +18,13 @@ import { noteGuideSignal } from "@/lib/guide-signals";
 import { livePlaybackTime, useAudioStore } from "@/stores/audio";
 import { useBeatDetectionStore } from "@/stores/beat-detection";
 import { useProjectStore } from "@/stores/project";
+import { PopActions, PopButton, PopGroup, PopHead, PopRow } from "@/ui/pop-layout";
 import { SegmentedControl } from "@/ui/segmented-control";
 import { cn } from "@/utils/cn";
 import { formatBpm } from "@/utils/format-bpm";
-import { formatTime } from "insync/format-time";
-import { pluralize } from "insync/pluralize";
 import { matchesShortcutBinding } from "@/utils/shortcut-matcher";
-import { PopActions, PopButton, PopGroup, PopHead, PopRow } from "@/ui/pop-layout";
 import { TapKey } from "@/views/timeline/beat-grid/tap-key";
 import { BPM_NUMBER_CLASS, DISPLAY_SURFACE, StaticLeds } from "@/views/timeline/beat-grid/tempo-display";
-import { useRef, useState } from "react";
-import { flushSync } from "react-dom";
 
 // -- Types ---------------------------------------------------------------------
 

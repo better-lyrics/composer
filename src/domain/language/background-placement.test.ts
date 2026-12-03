@@ -1,11 +1,11 @@
-import { withFields } from "@/test/field-updates";
-import type { WordTiming } from "insync/word-timing";
-import { lineFromFields } from "insync/line-from-fields";
-import { alternateBackgroundPlacement } from "insync/language-background-placement";
-import type { LyricLine } from "insync/line";
-import { newWordId } from "insync/word-id";
+import { alternateBackgroundPlacement } from "@braccato/insync/language-background-placement";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { withFields } from "@/test/field-updates";
 
 function timedLine(backgroundBegin: number, mainWords: WordTiming[]): LyricLine {
   return lineFromFields(

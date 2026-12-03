@@ -1,13 +1,13 @@
-import { roleWords } from "insync/line-track";
-import type { LinkGroup } from "insync/group";
+import type { LinkGroup } from "@braccato/insync/group";
+import { roleWords } from "@braccato/insync/line-track";
+import { Toaster } from "sonner";
+import { describe, expect, it } from "vitest";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWord, createWords } from "@/test/factories";
 import { render } from "@/test/render";
 import { TimelineContextMenu } from "@/views/timeline/timeline-context-menu";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { Toaster } from "sonner";
-import { describe, expect, it } from "vitest";
 
 // -- Fixtures -----------------------------------------------------------------
 

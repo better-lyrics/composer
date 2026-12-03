@@ -1,13 +1,14 @@
 /**
  * @vitest-environment node
  */
+
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { splitSyncWord } from "@braccato/insync/commands/sync";
+import { lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { splitSyncWord } from "insync/commands/sync";
-import { lineText } from "insync/line-text";
 import { useProjectStore } from "@/stores/project";
 import { createLine, createWords } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("sync split", () => {
   it("regression: a sync split keeps the untimed rest of the line", () => {

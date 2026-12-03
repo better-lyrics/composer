@@ -1,15 +1,15 @@
+import type { Instance, LyricDoc } from "@braccato/insync/group";
+import { docFromFlatLines } from "@braccato/insync/group-doc-from-flat-lines";
+import { flattenBody } from "@braccato/insync/group-flatten";
+import { foldLines } from "@braccato/insync/group-fold";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { withMainTrack, withTrackWords } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { docFromFlatLines } from "insync/group-doc-from-flat-lines";
-import { flattenBody } from "insync/group-flatten";
-import { foldLines } from "insync/group-fold";
-import type { Instance, LyricDoc } from "insync/group";
-import type { LyricLine } from "insync/line";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import { withMainTrack, withTrackWords } from "insync/line-track-writes";
 import { EDITED_TTML_PROJECTS } from "@/test/edited-ttml-projects";
 import { createGroup, createLine } from "@/test/factories";
 import { song } from "@/test/shared-timing-sync";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const chorus = createGroup({ id: "chorus", sharesTiming: true });
 

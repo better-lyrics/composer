@@ -1,28 +1,28 @@
-import { drawnSyllables } from "insync/line-drawn-track";
+import { pressStepKey as stepKeyCommand } from "@braccato/insync/commands/word-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole, type WordTrack } from "@braccato/insync/line-track";
+import { addressOf, toAddress } from "@braccato/insync/selection-resolve";
+import type { StepKey } from "@braccato/insync/step-timing-step-write";
+import type { StepKeyPlan } from "@braccato/insync/timing-step-key-write";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { toast } from "sonner";
-import { pressStepKey as stepKeyCommand } from "insync/commands/word-timing";
-import type { LyricLine } from "insync/line";
-import { type WordTrack, trackRole } from "insync/line-track";
-import { addressOf, toAddress } from "insync/selection-resolve";
 import { nextCursorSlot, nextStepSlot } from "@/domain/step-timing/step-cursor";
 import { chainedNext } from "@/domain/step-timing/step-queue";
-import type { StepKey } from "insync/step-timing-step-write";
-import type { WordTiming } from "insync/word-timing";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import type { StepKeyPlan } from "insync/timing-step-key-write";
+import { getSplitCharacter } from "@/utils/split-character";
 import { currentEffectiveFocus } from "@/views/timeline/effective-focus";
 import { isInFocus } from "@/views/timeline/group-focus";
 import { playheadTime } from "@/views/timeline/playhead-time";
 import { clearLoopRegion } from "@/views/timeline/selection-playback";
 import { stepRefusalContent } from "@/views/timeline/step-timing/step-refusal-toast";
+import { isWholeLane, liveStepSelection } from "@/views/timeline/step-timing/step-selection";
 import { stepSkipView } from "@/views/timeline/step-timing/step-skip-view";
 import { rememberStepPress } from "@/views/timeline/step-timing/step-undo";
-import { isWholeLane, liveStepSelection } from "@/views/timeline/step-timing/step-selection";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { findBoundaryTarget } from "@/views/timeline/word-at-playhead";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers ------------------------------------------------------------------
 

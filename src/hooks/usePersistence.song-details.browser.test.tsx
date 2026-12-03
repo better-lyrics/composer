@@ -1,5 +1,6 @@
-import { lineFromFields } from "insync/line-from-fields";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { usePersistence } from "@/hooks/usePersistence";
 import { getPersistenceSettled } from "@/lib/persistence-settled";
 import { useProjectStore } from "@/stores/project";
@@ -7,7 +8,6 @@ import { useSettingsStore } from "@/stores/settings";
 import { seedProject } from "@/test/idb";
 import { loadOpenProjectRecord } from "@/test/projects";
 import { render } from "@/test/render";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers -------------------------------------------------------------------

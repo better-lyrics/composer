@@ -1,8 +1,8 @@
-import { repeatKey, withEvenSyllableSplits } from "insync/group-syllable-splits";
-import type { LyricLine } from "insync/line";
-import { hasMainLyrics } from "insync/line-predicates";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
+import { repeatKey, withEvenSyllableSplits } from "@braccato/insync/group-syllable-splits";
+import type { LyricLine } from "@braccato/insync/line";
+import { hasMainLyrics } from "@braccato/insync/line-predicates";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
 import { getSplitCharacter } from "@/utils/split-character";
 
 interface RepeatingSection {

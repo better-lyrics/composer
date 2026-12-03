@@ -1,14 +1,14 @@
-import { roleWords } from "insync/line-track";
-import { validateTransliterationAlignment } from "insync/language-align";
-import type { LyricLine } from "insync/line";
+import { validateTransliterationAlignment } from "@braccato/insync/language-align";
+import type { LyricLine } from "@braccato/insync/line";
+import { roleWords } from "@braccato/insync/line-track";
+import { toast } from "sonner";
+import { describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
 import { type LegacyLine, legacyView } from "@/test/legacy-languages";
 import { render } from "@/test/render";
 import { PasteImportModal } from "@/views/languages/paste-import-modal";
-import { userEvent } from "vitest/browser";
-import { toast } from "sonner";
-import { describe, expect, it, vi } from "vitest";
 
 // -- Fixtures -----------------------------------------------------------------
 

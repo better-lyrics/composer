@@ -1,14 +1,14 @@
+import { normalizeLanguageTag } from "@braccato/insync/project-language";
+import { useId, useMemo } from "react";
 import type { AlignmentReview } from "@/domain/alignment/review-state";
 import { namedArtists } from "@/domain/project/display-title";
-import { normalizeLanguageTag } from "insync/project-language";
 import { type SubmitCheck, type SubmitChecks, type SubmitMode, submitChecks } from "@/domain/unison/submit-checks";
 import type { LyricsSubmission } from "@/lib/unison/api-types";
 import type { RevisionInput } from "@/lib/unison/revision-types";
 import { useProjectStore } from "@/stores/project";
-import { CheckList } from "@/views/export/unison/submit-checks";
 import { PanelSection } from "@/views/export/unison/panel-section";
+import { CheckList } from "@/views/export/unison/submit-checks";
 import { UNISON_CARD_HEADING_STYLES, UNISON_CARD_STYLES } from "@/views/export/unison/unison-card-styles";
-import { useId, useMemo } from "react";
 
 // -- Interfaces ----------------------------------------------------------------
 

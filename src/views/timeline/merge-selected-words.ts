@@ -1,13 +1,13 @@
-import { mergeWords } from "insync/commands/word-merge";
-import { withAlignedWords } from "insync/language-align";
-import type { LyricLine } from "insync/line";
-import { trackWords, type WordTrack } from "insync/line-track";
-import type { SelectionRun } from "insync/selection-contiguous";
-import { addressAt, toAddress } from "insync/selection-resolve";
-import { isPartialSyllableRun, isWholeSyllableGroupRun } from "insync/word-merge-run";
+import { mergeWords } from "@braccato/insync/commands/word-merge";
+import { withAlignedWords } from "@braccato/insync/language-align";
+import type { LyricLine } from "@braccato/insync/line";
+import { trackWords, type WordTrack } from "@braccato/insync/line-track";
+import type { SelectionRun } from "@braccato/insync/selection-contiguous";
+import { addressAt, toAddress } from "@braccato/insync/selection-resolve";
+import { isPartialSyllableRun, isWholeSyllableGroupRun } from "@braccato/insync/word-merge-run";
 import { useProjectStore } from "@/stores/project";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { getSplitCharacter } from "@/utils/split-character";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 
 // -- Types ---------------------------------------------------------------------
 

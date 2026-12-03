@@ -1,8 +1,8 @@
+import { extractBackgroundVocalsOnLines } from "@braccato/insync/background-vocal-typed-extraction";
+import { typeLyrics } from "@braccato/insync/commands/edit-text";
+import type { LyricLine } from "@braccato/insync/line";
+import { songEndOrUnbounded } from "@braccato/insync/song-end";
 import { useCallback, useRef } from "react";
-import { extractBackgroundVocalsOnLines } from "insync/background-vocal-typed-extraction";
-import { typeLyrics } from "insync/commands/edit-text";
-import type { LyricLine } from "insync/line";
-import { songEndOrUnbounded } from "insync/song-end";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";

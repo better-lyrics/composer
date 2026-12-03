@@ -1,3 +1,5 @@
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
+import { IconKeyboard } from "@tabler/icons-react";
 import { getEffectiveKeysArray, useShortcutBindingsStore } from "@/stores/shortcut-bindings";
 import { presetKeysArray } from "@/stores/shortcut-preset-keys";
 import { type ShortcutPresetId, shortcutPreset } from "@/stores/shortcut-presets";
@@ -6,8 +8,6 @@ import { HelpTable } from "@/ui/help-table";
 import { InlineKeyBadge } from "@/ui/inline-key-badge";
 import { switchShortcutPreset } from "@/ui/settings/shortcuts/switch-shortcut-preset";
 import { PROSE } from "@/ui/typography";
-import { isStructurallyEqual } from "insync/structural-equal";
-import { IconKeyboard } from "@tabler/icons-react";
 
 // -- Interfaces ----------------------------------------------------------------
 
@@ -86,5 +86,5 @@ const PresetIntro: React.FC<PresetIntroProps> = ({ preset, children }) => {
 
 // -- Exports -------------------------------------------------------------------
 
-export { HabitTable, PresetIntro, PresetKey };
 export type { Habit };
+export { HabitTable, PresetIntro, PresetKey };

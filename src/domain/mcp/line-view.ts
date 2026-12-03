@@ -1,13 +1,17 @@
-import type { LanguagePieces, TransliterationAlignmentStatus } from "insync/language";
-import { planTransliterationAlignment, timedPrefixText, withAlignedTransliteration } from "insync/language-align";
-import { lineTranslations, lineTransliteration } from "insync/language-line-languages";
-import { mappedTransliteration, pieceOf, trackPieces } from "insync/language-pieces";
-import { getLanguageReviewTracks } from "insync/language-review";
-import type { LyricLine } from "insync/line";
-import { isLineSynced, isWordSynced } from "insync/line-predicates";
-import { backgroundText, lineText } from "insync/line-text";
-import { roleWords } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
+import type { LanguagePieces, TransliterationAlignmentStatus } from "@braccato/insync/language";
+import {
+  planTransliterationAlignment,
+  timedPrefixText,
+  withAlignedTransliteration,
+} from "@braccato/insync/language-align";
+import { lineTranslations, lineTransliteration } from "@braccato/insync/language-line-languages";
+import { mappedTransliteration, pieceOf, trackPieces } from "@braccato/insync/language-pieces";
+import { getLanguageReviewTracks } from "@braccato/insync/language-review";
+import type { LyricLine } from "@braccato/insync/line";
+import { isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { roleWords } from "@braccato/insync/line-track";
+import type { WordTiming } from "@braccato/insync/word-timing";
 
 // -- Types --------------------------------------------------------------------
 

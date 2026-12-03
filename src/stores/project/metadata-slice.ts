@@ -1,22 +1,26 @@
-import { withDefaultAgentNames } from "insync/agent-default-names";
-import { applyEditedLyrics, replaceLyrics } from "insync/commands/lyrics-replace";
-import { changedMetadata, importedKeysAfterWrite, metadataAfterImport } from "insync/project-imported-metadata";
-import { normalizeLoadedMetadata } from "insync/project-normalize-metadata";
+import { withDefaultAgentNames } from "@braccato/insync/agent-default-names";
+import { applyEditedLyrics, replaceLyrics } from "@braccato/insync/commands/lyrics-replace";
+import {
+  changedMetadata,
+  importedKeysAfterWrite,
+  metadataAfterImport,
+} from "@braccato/insync/project-imported-metadata";
+import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
+import type { StateCreator } from "zustand";
 import { createAgentsInitialState } from "@/stores/project/agents-slice";
 import { createAlignmentReviewInitialState } from "@/stores/project/alignment-review-slice";
 import { createBeatGridInitialState } from "@/stores/project/beat-grid-slice";
+import { commitCommand } from "@/stores/project/commit";
 import { createDismissalsInitialState } from "@/stores/project/dismissals-slice";
 import { createGroupsInitialState } from "@/stores/project/groups-slice";
-import { commitCommand } from "@/stores/project/commit";
 import { createHistoryInitialState } from "@/stores/project/history-slice";
 import { createLinesInitialState } from "@/stores/project/lines-slice";
+import { writingLyrics } from "@/stores/project/lyric-change-listeners";
 import { createSnapPointsInitialState } from "@/stores/project/snap-points-slice";
 import type { MetadataActions, MetadataState, ProjectState, ProjectStore } from "@/stores/project/types";
 import { createUiInitialState } from "@/stores/project/ui-slice";
 import { createUnisonLinkInitialState } from "@/stores/project/unison-link-slice";
-import { writingLyrics } from "@/stores/project/lyric-change-listeners";
-import { isStructurallyEqual } from "insync/structural-equal";
-import type { StateCreator } from "zustand";
 
 // -- Initial State ------------------------------------------------------------
 

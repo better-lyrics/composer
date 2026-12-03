@@ -1,4 +1,4 @@
-import type { SyllablePosition } from "insync/word-syllable-groups";
+import type { SyllablePosition } from "@braccato/insync/word-syllable-groups";
 
 // -- Constants -----------------------------------------------------------------
 

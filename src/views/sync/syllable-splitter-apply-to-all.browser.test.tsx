@@ -1,11 +1,11 @@
-import { roleWords } from "insync/line-track";
+import { roleWords } from "@braccato/insync/line-track";
+import { newWordId } from "@braccato/insync/word-id";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { newWordId } from "insync/word-id";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { ConfirmModalHost } from "@/ui/confirm-modal";
 import { createLine } from "@/test/factories";
 import { render } from "@/test/render";
+import { ConfirmModalHost } from "@/ui/confirm-modal";
 import { SplitModeContent } from "@/views/sync/split-mode-content";
 import { SyllableSplitter } from "@/views/sync/syllable-splitter";
 

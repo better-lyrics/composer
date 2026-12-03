@@ -1,4 +1,16 @@
-import type { Bounds } from "insync/word-bounds";
+import type { Lyric } from "@braccato/core";
+import type {
+  BraccatoLyricsElement,
+  LineClickDetail,
+  LyricsErrorDetail,
+  ScrollStateDetail,
+} from "@braccato/core/element";
+import braccatoWasmUrl from "@braccato/core/wasm?url";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { TTMLParser } from "@braccato/parsers";
+import { IconArrowDown } from "@tabler/icons-react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { useOpenProjectId } from "@/hooks/useOpenProjectId";
 import { wake } from "@/lib/frame-loop";
@@ -9,22 +21,10 @@ import { cn } from "@/utils/cn";
 import { braccatoLyrics } from "@/views/preview/braccato-lyrics";
 import braccatoTheme from "@/views/preview/braccato-theme.css?raw";
 import { type AppliedTick, tickBraccato } from "@/views/preview/braccato-tick";
-import { type TimedLineElement, markLinesOutsideFocus, useFocusFade } from "@/views/preview/focus-fade";
+import { markLinesOutsideFocus, type TimedLineElement, useFocusFade } from "@/views/preview/focus-fade";
 import { LYRICS_ELEMENT_CLASS, type LyricsLayout } from "@/views/preview/lyrics-layout";
 import { PreviewLoadFailed } from "@/views/preview/preview-load-failed";
 import { AUDIO_STORE_PLAYBACK, type RendererPlayback } from "@/views/preview/renderer-playback";
-import type { Lyric } from "@braccato/core";
-import type {
-  BraccatoLyricsElement,
-  LineClickDetail,
-  LyricsErrorDetail,
-  ScrollStateDetail,
-} from "@braccato/core/element";
-import braccatoWasmUrl from "@braccato/core/wasm?url";
-import { TTMLParser } from "@braccato/parsers";
-import { IconArrowDown } from "@tabler/icons-react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // -- Interfaces ---------------------------------------------------------------
 

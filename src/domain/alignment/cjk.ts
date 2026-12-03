@@ -3,7 +3,7 @@
 // its own timed part, which is how word-synced CJK lyrics are usually made.
 // Korean is spaced, but its syllable blocks are timed the same way.
 
-import { hasLetterOrDigit } from "insync/letter-or-digit";
+import { hasLetterOrDigit } from "@braccato/insync/letter-or-digit";
 
 // -- Constants ----------------------------------------------------------------
 

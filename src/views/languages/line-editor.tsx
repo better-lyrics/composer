@@ -1,34 +1,34 @@
-import { IconAlertCircle, IconAlertTriangle } from "@tabler/icons-react";
-import { useState } from "react";
-import { getAgentColor } from "insync/agent-colors";
-import { setLanguageFields } from "insync/commands/languages";
-import { alignTrackToLine } from "insync/language-align";
-import { getLanguageAlignmentErrors } from "insync/language-alignment-errors";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import { setLanguageFields } from "@braccato/insync/commands/languages";
+import type { LineLanguage } from "@braccato/insync/language";
+import { alignTrackToLine } from "@braccato/insync/language-align";
+import { getLanguageAlignmentErrors } from "@braccato/insync/language-alignment-errors";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
 import {
   lineTranslations,
   lineTransliteration,
   withLanguages,
   withoutTransliteration,
-} from "insync/language-line-languages";
-import { manualSegments } from "insync/language-manual-segments";
-import type { LineLanguage } from "insync/language";
+} from "@braccato/insync/language-line-languages";
+import { manualSegments } from "@braccato/insync/language-manual-segments";
 import {
   alignmentNeedsReview,
   getLanguageReviewTracks,
   isTransliterationSourceStale,
   languageLineAnchorId,
-} from "insync/language-review";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { mainTrack, timedSyllables } from "insync/line-track";
+} from "@braccato/insync/language-review";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { IconAlertCircle, IconAlertTriangle } from "@tabler/icons-react";
+import { useState } from "react";
 import { useProjectStore } from "@/stores/project";
 import { StatusChip } from "@/ui/status-chip";
 import { cn } from "@/utils/cn";
+import { getSplitCharacter } from "@/utils/split-character";
 import { AlignButton, BackgroundLanguageFields } from "@/views/languages/background-language-fields";
 import { LanguageField as Field } from "@/views/languages/language-field";
 import { type AlignmentField, TransliterationAlignmentModal } from "@/views/languages/transliteration-alignment-modal";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ---------------------------------------------------------------
 

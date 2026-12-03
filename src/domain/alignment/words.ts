@@ -1,8 +1,8 @@
+import { splitTrailingWhitespace } from "@braccato/insync/from-words";
+import { splitIntoWordsWithMeta } from "@braccato/insync/lyric-words";
+import { newWordId } from "@braccato/insync/word-id";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { splitCjkPart } from "@/domain/alignment/cjk";
-import { newWordId } from "insync/word-id";
-import type { WordTiming } from "insync/word-timing";
-import { splitTrailingWhitespace } from "insync/from-words";
-import { splitIntoWordsWithMeta } from "insync/lyric-words";
 
 // -- Types --------------------------------------------------------------------
 
@@ -155,6 +155,7 @@ function retimeWords(existing: readonly WordTiming[], partIntervals: WordInterva
 
 // -- Exports ------------------------------------------------------------------
 
+export type { AlignmentWord, PartSplit, WordInterval };
 export {
   alignmentWordParts,
   closeShortGaps,
@@ -164,4 +165,3 @@ export {
   sanitizeIntervals,
   timingsFromParts,
 };
-export type { AlignmentWord, PartSplit, WordInterval };

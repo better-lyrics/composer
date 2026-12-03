@@ -1,17 +1,17 @@
-import type { Part } from "insync/part";
-import type { DocPassthrough } from "insync/passthrough";
-import type { Agent } from "insync/agent";
+import type { Agent } from "@braccato/insync/agent";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import type { Part } from "@braccato/insync/part";
+import type { DocPassthrough } from "@braccato/insync/passthrough";
+import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { hasLyricLines } from "@/domain/project/lyrics-presence";
-import type { ProjectMetadata } from "insync/metadata";
-import { normalizeLoadedMetadata } from "insync/project-normalize-metadata";
 import { startSongInNewProject } from "@/lib/open-project";
 import { getPersistenceSettled, markHashImportSettled } from "@/lib/persistence-settled";
 import { isFromNewerComposer, linesFromLink } from "@/lib/saved-project";
 import { useProjectStore } from "@/stores/project";
-import { IMPORT_HASH_PREFIX, hasBootUnisonLyric } from "@/utils/incoming-link";
-import { showNewProjectToast, showNewerLinkToast } from "@/utils/project-toast";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { hasBootUnisonLyric, IMPORT_HASH_PREFIX } from "@/utils/incoming-link";
+import { showNewerLinkToast, showNewProjectToast } from "@/utils/project-toast";
 
 // -- Types --------------------------------------------------------------------
 

@@ -1,20 +1,20 @@
-import { SAVED_PROJECT_VERSION, savedLines } from "@/lib/saved-project";
-import { mainTrack } from "insync/line-track";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack } from "@braccato/insync/line-track";
 import { Toaster } from "sonner";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import { lineText } from "insync/line-text";
 import { openProjectIdSnapshot } from "@/lib/open-project-session";
+import { SAVED_PROJECT_VERSION, savedLines } from "@/lib/saved-project";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { useThemeStore } from "@/stores/theme";
-import { LYRICS_CODE_CSS, installStyleSheet } from "@/test/browser-css";
+import { installStyleSheet, LYRICS_CODE_CSS } from "@/test/browser-css";
 import { stubClipboard } from "@/test/clipboard";
 import { createLine, createWord, snapPoints } from "@/test/factories";
 import { render } from "@/test/render";
 import { resolvedColor } from "@/test/resolved-color";
-import { ExportPanel } from "@/views/export";
 import { getSplitCharacter } from "@/utils/split-character";
+import { ExportPanel } from "@/views/export";
 
 // -- Helpers ------------------------------------------------------------------
 

@@ -1,4 +1,3 @@
-import { beforeEach, describe, expect, it } from "vitest";
 import {
   isLineFullyTimed,
   isLineTimed,
@@ -7,7 +6,8 @@ import {
   syncGaps,
   syncProgress,
   wordSlotCount,
-} from "insync/line-sync-progress";
+} from "@braccato/insync/line-sync-progress";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useSettingsStore } from "@/stores/settings";
 import { createLine } from "@/test/factories";
 import { withFields } from "@/test/field-updates";

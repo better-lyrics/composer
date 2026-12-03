@@ -3,11 +3,11 @@ import {
   offsetTemplateWords,
   templateBackgroundFields,
   templateLanguages,
-} from "insync/group-template";
-import { nextInstanceIdx } from "insync/instance-enumerate";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { withLinePassthrough } from "insync/line-passthrough";
+} from "@braccato/insync/group-template";
+import { nextInstanceIdx } from "@braccato/insync/instance-enumerate";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { withLinePassthrough } from "@braccato/insync/line-passthrough";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ----------------------------------------------------------------
@@ -76,5 +76,5 @@ function applyInstanceTemplate({
 
 // -- Exports -------------------------------------------------------------------
 
-export { applyInstanceTemplate };
 export type { InstanceApplyResult };
+export { applyInstanceTemplate };

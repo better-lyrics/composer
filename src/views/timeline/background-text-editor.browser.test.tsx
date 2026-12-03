@@ -1,12 +1,12 @@
+import { backgroundText } from "@braccato/insync/line-text";
+import { backgroundTrack, roleWords } from "@braccato/insync/line-track";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { backgroundText } from "insync/line-text";
-import { backgroundTrack, roleWords } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { createLine, createWord } from "@/test/factories";
 import { render } from "@/test/render";
-import { BackgroundTextEditor } from "@/views/timeline/background-text-editor";
 import { getSplitCharacter } from "@/utils/split-character";
+import { BackgroundTextEditor } from "@/views/timeline/background-text-editor";
 
 // -- Helpers ------------------------------------------------------------------
 

@@ -1,5 +1,5 @@
+import { withoutSplitCharacter } from "@braccato/insync/split-character-text";
 import { useSettingsStore } from "@/stores/settings";
-import { withoutSplitCharacter } from "insync/split-character-text";
 
 // -- Functions ----------------------------------------------------------------
 

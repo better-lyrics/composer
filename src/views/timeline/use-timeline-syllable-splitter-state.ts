@@ -1,28 +1,28 @@
-import { splitIdenticalSyllables } from "insync/commands/word-edits";
-import { splitWord } from "insync/commands/word-structure";
+import { isRefused } from "@braccato/insync/commands/outcome";
+import { splitIdenticalSyllables } from "@braccato/insync/commands/word-edits";
+import { splitWord } from "@braccato/insync/commands/word-structure";
+import { findIdenticalWords } from "@braccato/insync/identical-word-matcher";
+import type { LanguagePiece } from "@braccato/insync/language";
+import type { PositionalPieces } from "@braccato/insync/language-pieces";
 import {
   splitWordIntoWordsKeepingTransliteration,
   splitWordsKeepingTransliteration,
-} from "insync/language-reconcile-syllable-split";
-import type { LanguagePiece } from "insync/language";
-import type { PositionalPieces } from "insync/language-pieces";
-import { splitTransliterationAtBoundaries } from "insync/language-transliteration-format";
-import type { SyllableAddress } from "insync/selection-model";
-import { resolveAddress } from "insync/selection-resolve";
-import type { WordTiming } from "insync/word-timing";
+} from "@braccato/insync/language-reconcile-syllable-split";
+import { splitTransliterationAtBoundaries } from "@braccato/insync/language-transliteration-format";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { resolveAddress } from "@braccato/insync/selection-resolve";
+import { splitSyllablePieces, splitWordIntoSyllables } from "@braccato/insync/single-word-syllable-split";
+import { splitSourceWord } from "@braccato/insync/word-clone";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { noteGuideSignal } from "@/lib/guide-signals";
-import { livePlaybackTime } from "@/stores/audio";
 import { useAlignmentStore } from "@/stores/alignment";
+import { livePlaybackTime } from "@/stores/audio";
 import { useConfirm } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
 import { buildApplyToAllConfirmOptions } from "@/utils/apply-to-all-confirm-options";
-import { findIdenticalWords } from "insync/identical-word-matcher";
-import { splitSyllablePieces, splitWordIntoSyllables } from "insync/single-word-syllable-split";
 import { getSplitCharacter } from "@/utils/split-character";
 import { splitWordIntoWords } from "@/utils/word-split";
-import { splitSourceWord } from "insync/word-clone";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { isRefused } from "insync/commands/outcome";
 
 // -- Types --------------------------------------------------------------------
 

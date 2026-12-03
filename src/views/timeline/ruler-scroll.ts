@@ -1,4 +1,4 @@
-import { formatTime } from "insync/format-time";
+import { formatTime } from "@braccato/insync/format-time";
 import { type RulerWindow, rulerLabelsInWindow, rulerStep, rulerWindow } from "@/views/timeline/ruler-labels";
 
 // -- Interfaces ----------------------------------------------------------------

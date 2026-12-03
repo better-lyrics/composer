@@ -1,5 +1,5 @@
-import { hasLetterOrDigit } from "insync/letter-or-digit";
-import { parseTtmlTimestamp } from "insync/ttml/timestamp";
+import { hasLetterOrDigit } from "@braccato/insync/letter-or-digit";
+import { parseTtmlTimestamp } from "@braccato/insync/ttml/timestamp";
 import { parseXmlDocument } from "@/utils/xml-document";
 
 // Mirrors Unison's submit checks (`detectPrettyPrintedTtml` and

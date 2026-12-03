@@ -1,9 +1,9 @@
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
-import { type RepeatingSection, findRepeatingStandaloneSections } from "@/views/grouping/repeating-sections";
+import { findRepeatingStandaloneSections, type RepeatingSection } from "@/views/grouping/repeating-sections";
 
 // -- Interfaces ----------------------------------------------------------------
 

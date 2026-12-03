@@ -1,4 +1,4 @@
-import { type TimeRange, timeRangeResolver, wholeSongRange } from "insync/group-shared-timing";
+import { type TimeRange, timeRangeResolver, wholeSongRange } from "@braccato/insync/group-shared-timing";
 import { useProjectStore } from "@/stores/project";
 
 // -- Functions ----------------------------------------------------------------

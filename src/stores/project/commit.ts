@@ -1,12 +1,19 @@
-import { partsAfterLineChange } from "insync/part-membership";
-import type { LyricLine } from "insync/line";
-import type { LyricCommand } from "insync/commands/command";
-import { type Applied, applied, isRefused, type LyricRoot, type Outcome, refused } from "insync/commands/outcome";
-import { foldLines } from "insync/group-fold";
-import type { LyricDoc } from "insync/group";
-import type { CarriedSplit } from "insync/group-template-edit";
-import { withSettledReadings } from "insync/language-settled-readings";
-import { isStructurallyEqual } from "insync/structural-equal";
+import type { LyricCommand } from "@braccato/insync/commands/command";
+import {
+  type Applied,
+  applied,
+  isRefused,
+  type LyricRoot,
+  type Outcome,
+  refused,
+} from "@braccato/insync/commands/outcome";
+import type { LyricDoc } from "@braccato/insync/group";
+import { foldLines } from "@braccato/insync/group-fold";
+import type { CarriedSplit } from "@braccato/insync/group-template-edit";
+import { withSettledReadings } from "@braccato/insync/language-settled-readings";
+import type { LyricLine } from "@braccato/insync/line";
+import { partsAfterLineChange } from "@braccato/insync/part-membership";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
 import { commandContext } from "@/stores/project/command-context";
 import { amendCurrentStep, commitHistory } from "@/stores/project/history-helpers";
 import type { CommitMode } from "@/stores/project/history-types";

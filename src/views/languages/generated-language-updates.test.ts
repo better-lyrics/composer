@@ -1,14 +1,14 @@
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import type { LyricLine } from "@braccato/insync/line";
+import { applyLineUpdates } from "@braccato/insync/line-apply-line-updates";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
 import { describe, expect, it } from "vitest";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { applyLineUpdates } from "insync/line-apply-line-updates";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { roleWords } from "insync/line-track";
 import type { TranslationLineResult, TransliterationLineResult } from "@/services/language-provider";
 import { type LegacyLine, legacyLanguages, legacyLine, legacyView, legacyWords } from "@/test/legacy-languages";
-import { isStructurallyEqual } from "insync/structural-equal";
 import { generatedLanguageUpdates } from "@/views/languages/generated-language-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function sourceLine(): LyricLine {
   return legacyLine({

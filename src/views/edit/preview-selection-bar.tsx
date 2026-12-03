@@ -1,10 +1,10 @@
-import { agentDisplayName } from "insync/agent-display-name";
-import { getAgentColor } from "insync/agent-colors";
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import { agentDisplayName } from "@braccato/insync/agent-display-name";
+import { pluralize } from "@braccato/insync/pluralize";
 import { useProjectStore } from "@/stores/project";
 import { Select } from "@/ui/select";
 import { SingerTag } from "@/ui/singer-tag";
 import { cn } from "@/utils/cn";
-import { pluralize } from "insync/pluralize";
 
 // -- Types --------------------------------------------------------------------
 

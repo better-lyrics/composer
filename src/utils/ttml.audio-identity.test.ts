@@ -1,9 +1,9 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import { normalizeLoadedMetadata } from "insync/project-normalize-metadata";
-import { createLine } from "@/test/factories";
-import { generateTTML, withoutAudioIdentity } from "insync/ttml/write";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML, withoutAudioIdentity } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createLine } from "@/test/factories";
 
 // -- Helpers ------------------------------------------------------------------
 

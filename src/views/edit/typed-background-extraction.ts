@@ -1,7 +1,7 @@
-import { extractionSlot, scanParenGroups } from "insync/background-vocal-extraction";
-import { extractBackgroundVocalsOnLines } from "insync/background-vocal-typed-extraction";
-import { type ShownEditText, shownEditText } from "insync/edit-text-shown-row";
-import type { LyricLine } from "insync/line";
+import { extractionSlot, scanParenGroups } from "@braccato/insync/background-vocal-extraction";
+import { extractBackgroundVocalsOnLines } from "@braccato/insync/background-vocal-typed-extraction";
+import { type ShownEditText, shownEditText } from "@braccato/insync/edit-text-shown-row";
+import type { LyricLine } from "@braccato/insync/line";
 import { shownWithRewrittenRows } from "@/domain/edit-text/background-ranges";
 import { rowAt, rowCount } from "@/domain/edit-text/text-rows";
 import { useSettingsStore } from "@/stores/settings";

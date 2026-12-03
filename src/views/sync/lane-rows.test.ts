@@ -1,10 +1,10 @@
-import { type LanguageDisplayLine, getLanguageDisplayLine } from "insync/language-display";
-import type { LyricLine } from "insync/line";
+import { getLanguageDisplayLine, type LanguageDisplayLine } from "@braccato/insync/language-display";
+import type { LyricLine } from "@braccato/insync/line";
+import { describe, expect, it } from "vitest";
 import { useSettingsStore } from "@/stores/settings";
 import { createLine } from "@/test/factories";
-import { buildLaneRows } from "@/views/sync/lane-rows";
-import { describe, expect, it } from "vitest";
 import { getSplitCharacter } from "@/utils/split-character";
+import { buildLaneRows } from "@/views/sync/lane-rows";
 
 const rowFor = (text: string) => {
   const line = createLine({ id: "l0", text });

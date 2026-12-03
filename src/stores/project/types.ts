@@ -1,18 +1,18 @@
-import type { Part } from "insync/part";
-import type { DocPassthrough } from "insync/passthrough";
-import type { AlignmentReviewActions, AlignmentReviewState } from "@/stores/project/alignment-review-slice";
-import type { Agent } from "insync/agent";
-import type { LyricRoot } from "insync/commands/outcome";
-import type { LinkGroup, LyricDoc } from "insync/group";
-import type { LyricLine } from "insync/line";
-import type { EditedLyrics } from "insync/project-edited-lyrics";
-import type { MetadataKey } from "insync/project-imported-metadata";
-import type { ProjectMetadata } from "insync/metadata";
+import type { Agent } from "@braccato/insync/agent";
+import type { LyricRoot } from "@braccato/insync/commands/outcome";
+import type { LinkGroup, LyricDoc } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import type { Part } from "@braccato/insync/part";
+import type { DocPassthrough } from "@braccato/insync/passthrough";
+import type { EditedLyrics } from "@braccato/insync/project-edited-lyrics";
+import type { MetadataKey } from "@braccato/insync/project-imported-metadata";
+import type { TimingGranularity } from "@braccato/insync/project-timing-granularity";
 import type { SyllableSplitDefaults } from "@/domain/project/syllable-split-defaults";
 import type { ProjectTab } from "@/domain/project/tab";
-import type { TimingGranularity } from "insync/project-timing-granularity";
 import type { SnapPoint } from "@/domain/snap-point/model";
 import type { BeatGrid } from "@/domain/tempo/beat-grid";
+import type { AlignmentReviewActions, AlignmentReviewState } from "@/stores/project/alignment-review-slice";
 import type { HistoryActions, HistoryState } from "@/stores/project/history-types";
 import type { UnisonLinkActions, UnisonLinkState } from "@/stores/project/unison-link-slice";
 
@@ -183,24 +183,24 @@ type ProjectStore = ProjectState & ProjectActions;
 // -- Exports ------------------------------------------------------------------
 
 export type {
-  GranularityMode,
-  TtmlEditState,
-  MetadataState,
-  SongIdentity,
-  AgentsState,
-  LinesState,
-  GroupsState,
-  UiState,
-  DismissalsState,
-  SnapPointsState,
-  BeatGridState,
-  MetadataActions,
   AgentActions,
-  UiActions,
-  DismissalActions,
-  SnapPointActions,
+  AgentsState,
   BeatGridActions,
+  BeatGridState,
+  DismissalActions,
+  DismissalsState,
+  GranularityMode,
+  GroupsState,
   LineActions,
+  LinesState,
+  MetadataActions,
+  MetadataState,
   ProjectState,
   ProjectStore,
+  SnapPointActions,
+  SnapPointsState,
+  SongIdentity,
+  TtmlEditState,
+  UiActions,
+  UiState,
 };

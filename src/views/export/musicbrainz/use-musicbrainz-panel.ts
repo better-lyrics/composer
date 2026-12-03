@@ -1,17 +1,17 @@
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { useMemo, useState } from "react";
 import { type SongDetails, songDetailsFrom } from "@/domain/musicbrainz/song-details";
 import {
-  type MetadataSuggestions,
   fillPatch,
+  type MetadataSuggestions,
   metadataSuggestions,
   suggestionCount,
 } from "@/domain/musicbrainz/suggestion";
 import { type MusicBrainzMatch, useMusicBrainzMatch } from "@/hooks/useMusicBrainzMatch";
 import { useOpenProjectId } from "@/hooks/useOpenProjectId";
-import type { ProjectMetadata } from "insync/metadata";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useProjectStore } from "@/stores/project";
 import { showMusicBrainzFillToast } from "@/utils/musicbrainz-toast";
-import { useMemo, useState } from "react";
 
 // -- Types --------------------------------------------------------------------
 
@@ -126,5 +126,5 @@ function useMusicBrainzPanel(): MusicBrainzPanel {
 
 // -- Exports ------------------------------------------------------------------
 
-export { useMusicBrainzPanel };
 export type { MusicBrainzPanel };
+export { useMusicBrainzPanel };

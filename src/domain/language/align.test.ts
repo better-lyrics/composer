@@ -1,16 +1,17 @@
-import { describe, expect, it } from "vitest";
+import type { LineLanguage, TransliterationAlignmentStatus } from "@braccato/insync/language";
 import {
   alignTrackToLine,
   planTransliterationAlignment,
   withAlignedTransliteration,
   withAlignedWords,
-} from "insync/language-align";
-import type { LineLanguage, TransliterationAlignmentStatus } from "insync/language";
-import { mappedTransliteration } from "insync/language-pieces";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
-import { newWordId } from "insync/word-id";
+} from "@braccato/insync/language-align";
+import { mappedTransliteration } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
+import { describe, expect, it } from "vitest";
 import {
   type LegacyWord,
   legacyLanguages,
@@ -20,7 +21,6 @@ import {
   piecesOfLegacyWords,
   wordsWithPieces,
 } from "@/test/legacy-languages";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function planned(words: LegacyWord[], text: string, status?: TransliterationAlignmentStatus) {
   const { words: plain, pieces } = piecesOfLegacyWords(words);

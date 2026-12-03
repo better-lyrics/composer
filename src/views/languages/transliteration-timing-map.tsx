@@ -1,8 +1,8 @@
-import { type TransliterationSlice, timedTransliterationSlice } from "insync/language-transliteration-format";
-import type { WordTiming } from "insync/word-timing";
-import { cn } from "@/utils/cn";
+import { type TransliterationSlice, timedTransliterationSlice } from "@braccato/insync/language-transliteration-format";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { IconArrowRight } from "@tabler/icons-react";
 import { Fragment } from "react";
+import { cn } from "@/utils/cn";
 
 // -- Interfaces ---------------------------------------------------------------
 

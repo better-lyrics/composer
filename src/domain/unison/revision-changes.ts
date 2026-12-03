@@ -1,5 +1,5 @@
+import { pluralize } from "@braccato/insync/pluralize";
 import type { RevisionDiffRow } from "@/lib/unison/revision-types";
-import { pluralize } from "insync/pluralize";
 
 // -- Types ---------------------------------------------------------------------
 

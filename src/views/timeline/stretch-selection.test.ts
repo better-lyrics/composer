@@ -2,18 +2,18 @@
  * @vitest-environment node
  */
 
+import type { TimeRange } from "@braccato/insync/group-shared-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { stretchSelections } from "@braccato/insync/selection-stretch";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
+import { spacedText } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
-import type { TimeRange } from "insync/group-shared-timing";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { stretchSelections } from "insync/selection-stretch";
-import { newWordId } from "insync/word-id";
-import { spacedText } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
 import { patchOf, updatedLine } from "@/test/field-updates";
 import { planStretchDrag } from "./stretch-drag";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers --------------------------------------------------------------------
 

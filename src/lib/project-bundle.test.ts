@@ -1,7 +1,7 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import { PROJECT_BUNDLE_FORMAT, buildProjectBundle, projectBundleFileName } from "@/lib/project-bundle";
-import { SAVED_PROJECT_VERSION, type SavedProject } from "@/lib/saved-project";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
 import { describe, expect, it } from "vitest";
+import { buildProjectBundle, PROJECT_BUNDLE_FORMAT, projectBundleFileName } from "@/lib/project-bundle";
+import { SAVED_PROJECT_VERSION, type SavedProject } from "@/lib/saved-project";
 
 function storedProject(overrides: Partial<SavedProject> = {}): SavedProject {
   return {

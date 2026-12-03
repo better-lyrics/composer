@@ -1,6 +1,6 @@
+import { computeSyllableGroups } from "@braccato/insync/word-syllable-groups";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import type { WordInterval } from "@/domain/alignment/words";
-import { computeSyllableGroups } from "insync/word-syllable-groups";
-import type { WordTiming } from "insync/word-timing";
 
 // Times the syllables of a word the user just split, from the model, without
 // moving the word: only the boundaries inside it change.
@@ -58,5 +58,5 @@ function retimeInnerBoundaries(
 
 // -- Exports ------------------------------------------------------------------
 
-export { newSyllableGroups, retimeInnerBoundaries };
 export type { GroupRange };
+export { newSyllableGroups, retimeInnerBoundaries };

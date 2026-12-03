@@ -1,8 +1,8 @@
-import { removeGroup } from "insync/commands/group-edits";
+import { removeGroup } from "@braccato/insync/commands/group-edits";
+import { pluralize } from "@braccato/insync/pluralize";
 import { useConfirmStore } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
 import { showGroupActionToast } from "@/utils/group-toast";
-import { pluralize } from "insync/pluralize";
 
 // -- Types --------------------------------------------------------------------
 

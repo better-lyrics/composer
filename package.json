@@ -25,6 +25,7 @@
   "dependencies": {
     "@braccato/core": "2.0.0-beta.9",
     "@braccato/highlight": "^0.3.2",
+    "@braccato/insync": "^0.1.0",
     "@braccato/parsers": "^0.4.3",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
@@ -40,7 +41,6 @@
     "clsx": "^2.1.1",
     "diff": "^9.0.0",
     "driver.js": "^1.10.2",
-    "insync": "workspace:*",
     "lit": "^3.3.3",
     "motion": "^14.8.0",
     "music-metadata": "^12.3.2",

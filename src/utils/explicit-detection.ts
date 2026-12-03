@@ -1,11 +1,11 @@
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { splitIntoWordsWithMeta } from "@braccato/insync/lyric-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { englishDataset, englishRecommendedTransformers, RegExpMatcher } from "obscenity";
-import type { LinkGroup } from "insync/group";
-import type { LyricLine } from "insync/line";
-import type { WordTiming } from "insync/word-timing";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
 import { getSplitCharacter } from "@/utils/split-character";
-import { splitIntoWordsWithMeta } from "insync/lyric-words";
 
 // -- Types ---------------------------------------------------------------------
 
@@ -296,5 +296,5 @@ function findExplicitWords(lines: LyricLine[], groups: LinkGroup[] = []): Explic
 
 // -- Exports -------------------------------------------------------------------
 
-export { findExplicitWords };
 export type { ExplicitSuggestion };
+export { findExplicitWords };

@@ -1,6 +1,6 @@
-import { fnv1a } from "insync/fnv1a";
-import { ROOT_TT_TAG_REGEX } from "insync/ttml/read-helpers";
-import { escapeXmlAttribute } from "insync/xml-node";
+import { fnv1a } from "@braccato/insync/fnv1a";
+import { ROOT_TT_TAG_REGEX } from "@braccato/insync/ttml/read-helpers";
+import { escapeXmlAttribute } from "@braccato/insync/xml-node";
 
 // -- Types --------------------------------------------------------------------
 

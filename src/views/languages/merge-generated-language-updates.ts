@@ -1,10 +1,10 @@
-import { lineTranslations } from "insync/language-line-languages";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
+import { lineTranslations } from "@braccato/insync/language-line-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { getSplitCharacter } from "@/utils/split-character";
 import { generatedLanguageUpdates } from "@/views/languages/generated-language-updates";
 import type { GenerationEdits } from "@/views/languages/generation-edit-guard";
 import { sameTransliteration } from "@/views/languages/same-transliteration";
-import { getSplitCharacter } from "@/utils/split-character";
 
 function mergeGeneratedLanguageUpdates(
   startingLines: ReadonlyMap<string, LyricLine>,

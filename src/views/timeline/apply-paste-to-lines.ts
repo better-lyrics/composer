@@ -1,25 +1,30 @@
-import type { TimeRange } from "insync/group-shared-timing";
-import type { LanguagePiece } from "insync/language";
-import { withAddedPieces } from "insync/language-pieces";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { manualBackgroundWordEdit } from "insync/line-lane-word-edits";
-import type { LineTrack, LyricLine } from "insync/line";
+import type { TimeRange } from "@braccato/insync/group-shared-timing";
+import type { LanguagePiece } from "@braccato/insync/language";
+import { withAddedPieces } from "@braccato/insync/language-pieces";
+import type { LineTrack, LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { manualBackgroundWordEdit } from "@braccato/insync/line-lane-word-edits";
 import {
-  type WordTrack,
   backgroundTrack,
   isSpanTimed,
   mainTrack,
   timedSyllables,
   trackRole,
   untimedSyllablesOf,
-} from "insync/line-track";
-import { withBackgroundTrack, withEndedTrack, withMainTrack, withTrackSyllables } from "insync/line-track-writes";
-import { withNewId } from "insync/word-id";
-import { mergeWordsIntoTrack } from "insync/word-merge-track";
-import { boundsOverlap } from "insync/word-overlap";
-import type { WordTiming } from "insync/word-timing";
-import type { ClipboardData, ClipboardEntry } from "@/views/timeline/selection-types";
+  type WordTrack,
+} from "@braccato/insync/line-track";
+import {
+  withBackgroundTrack,
+  withEndedTrack,
+  withMainTrack,
+  withTrackSyllables,
+} from "@braccato/insync/line-track-writes";
+import { withNewId } from "@braccato/insync/word-id";
+import { mergeWordsIntoTrack } from "@braccato/insync/word-merge-track";
+import { boundsOverlap } from "@braccato/insync/word-overlap";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
+import type { ClipboardData, ClipboardEntry } from "@/views/timeline/selection-types";
 
 // -- Types --------------------------------------------------------------------
 

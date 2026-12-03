@@ -1,9 +1,9 @@
+import { hasTransliteration } from "@braccato/insync/language-has-transliteration";
+import { playingLineIndex } from "@braccato/insync/line-playing-line";
+import { isProjectFullySynced, syncProgress } from "@braccato/insync/line-sync-progress";
+import { SYNC_START } from "@braccato/insync/sync-address";
+import { previousSlot, slotBounds } from "@braccato/insync/sync-cursor";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { hasTransliteration } from "insync/language-has-transliteration";
-import { playingLineIndex } from "insync/line-playing-line";
-import { isProjectFullySynced, syncProgress } from "insync/line-sync-progress";
-import { SYNC_START } from "insync/sync-address";
-import { previousSlot, slotBounds } from "insync/sync-cursor";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { useSyncHandlers } from "@/hooks/useSyncHandlers";
 import { noteGuideSignal } from "@/lib/guide-signals";
@@ -16,6 +16,7 @@ import { setSyncEditMode, useSyncEditModeStore } from "@/stores/sync-edit-mode";
 import { EmptyState } from "@/ui/empty-state";
 import { runHistoryShortcut } from "@/utils/history-shortcut";
 import { findMatchingShortcut } from "@/utils/shortcut-matcher";
+import { getSplitCharacter } from "@/utils/split-character";
 import { getNudgeAmount, type SyncState } from "@/utils/sync-helpers";
 import { focusedControlOwnsKey, isTypingTarget } from "@/utils/typing-target";
 import { buildLaneRows } from "@/views/sync/lane-rows";
@@ -29,7 +30,6 @@ import { usePlacementPreroll } from "@/views/sync/use-placement-preroll";
 import { useSharedSyncView } from "@/views/sync/use-shared-sync-view";
 import { useSyncCountIn } from "@/views/sync/use-sync-count-in";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Components ---------------------------------------------------------------
 

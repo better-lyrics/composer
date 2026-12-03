@@ -1,7 +1,7 @@
-import type { ParseResult } from "insync/parse-result";
+import type { ParseResult } from "@braccato/insync/parse-result";
+import { create } from "zustand";
 import type { LyricsSearchQuery } from "@/utils/lyrics-search/types";
 import type { ImportSourceInfo } from "@/views/lyrics-import-modal/import-lyrics";
-import { create } from "zustand";
 
 // -- Types --------------------------------------------------------------------
 
@@ -108,5 +108,5 @@ function useLastImportResult(): LastImportResult | null {
 
 // -- Exports ------------------------------------------------------------------
 
-export { INITIAL_STATE, useImportModal, useImportModalState, useImportModalStore, useLastImportResult };
 export type { ImportModalSection, SearchInputs };
+export { INITIAL_STATE, useImportModal, useImportModalState, useImportModalStore, useLastImportResult };

@@ -1,10 +1,10 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { holdsEveryLine } from "@braccato/insync/line-edited-ttml-lines";
+import { lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { holdsEveryLine } from "insync/line-edited-ttml-lines";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
 import { mergeEditedExport, ownExportLines } from "@/test/edited-ttml";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Constants ----------------------------------------------------------------
 

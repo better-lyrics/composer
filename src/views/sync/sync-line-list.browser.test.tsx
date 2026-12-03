@@ -1,4 +1,8 @@
-import { mainTrack } from "insync/line-track";
+import { mainTrack } from "@braccato/insync/line-track";
+import { Activity } from "react";
+import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
+import { renderHook } from "vitest-browser-react";
 import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
@@ -6,15 +10,11 @@ import { useSettingsStore } from "@/stores/settings";
 import { createAudioFile } from "@/test/audio-fixtures";
 import { installUtilitiesUsedIn } from "@/test/browser-css";
 import { createLine } from "@/test/factories";
+import { stepFrames } from "@/test/frame-steps";
 import { render } from "@/test/render";
 import { key } from "@/test/shared-timing-sync";
-import { stepFrames } from "@/test/frame-steps";
 import { setCurrentTime, setIsPlaying } from "@/test/sync-gesture-helpers";
 import { SyncPanel } from "@/views/sync/sync-panel";
-import { Activity } from "react";
-import { describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
-import { renderHook } from "vitest-browser-react";
 
 // -- Helpers ------------------------------------------------------------------
 

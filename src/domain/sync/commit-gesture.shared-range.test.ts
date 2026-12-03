@@ -1,12 +1,12 @@
-import { changedFields, updatedLine } from "@/test/field-updates";
-import { roleWords } from "insync/line-track";
-import type { LinkGroup } from "insync/group";
-import type { LyricLine } from "insync/line";
-import { type SyncGesture, commitGesture } from "insync/sync-commit-gesture";
-import { wordFromSpaced } from "insync/word-spaced-words";
-import { type FactoryLineOptions, createGroup, createLine } from "@/test/factories";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { commitGesture, type SyncGesture } from "@braccato/insync/sync-commit-gesture";
+import { wordFromSpaced } from "@braccato/insync/word-spaced-words";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createGroup, createLine, type FactoryLineOptions } from "@/test/factories";
+import { changedFields, updatedLine } from "@/test/field-updates";
 
 const word = (text: string, begin: number, end: number) => wordFromSpaced({ text, begin, end });
 const sharing = [createGroup({ id: "g1", sharesTiming: true })];

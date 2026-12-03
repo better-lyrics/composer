@@ -2,19 +2,19 @@
  * @vitest-environment node
  */
 
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { fieldsOfLine, type LineFields, lineFromFields } from "insync/line-from-fields";
-import { lineText } from "insync/line-text";
-import type { LyricLine } from "insync/line";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { newWordId } from "insync/word-id";
 import { useAlignmentStore } from "@/stores/alignment";
 import { countAlignableLines } from "@/stores/alignment-plan";
 import { INITIAL_STATE, useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 import { createGroup, createWords } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const cached = vi.hoisted(() => ({ value: true }));
 const seen = vi.hoisted(() => ({

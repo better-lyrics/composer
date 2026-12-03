@@ -1,3 +1,4 @@
+import { formatTime } from "@braccato/insync/format-time";
 import { useMemo, useReducer, useState } from "react";
 import { artistCredit, displayArtists } from "@/domain/project/display-title";
 import { submitDurationSeconds } from "@/domain/unison/submit-checks";
@@ -14,7 +15,6 @@ import type { SongForSuggestions, SuggestedVideo } from "@/lib/unison/api-types"
 import { useProjectStore } from "@/stores/project";
 import type { MainVideo } from "@/ui/unison/video-picker";
 import { PENDING_NOTE } from "@/ui/unison/video-row";
-import { formatTime } from "insync/format-time";
 
 // -- Types ---------------------------------------------------------------------
 

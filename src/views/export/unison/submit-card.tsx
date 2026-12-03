@@ -1,3 +1,6 @@
+import { pluralize } from "@braccato/insync/pluralize";
+import { IconBolt, IconHourglassHigh, IconStack2 } from "@tabler/icons-react";
+import { useCallback, useId, useMemo } from "react";
 import { isOwnLyric } from "@/domain/unison/ownership";
 import { UNISON_VARIANT_CAP } from "@/domain/unison/submit-checks";
 import { playsUnlinkedVideo } from "@/domain/unison/video-links";
@@ -10,7 +13,6 @@ import { isUnisonSessionEnded } from "@/lib/unison/client";
 import type { RevisionFieldCheck, RevisionPreview } from "@/lib/unison/revision-types";
 import { useProjectStore } from "@/stores/project";
 import { cn } from "@/utils/cn";
-import { pluralize } from "insync/pluralize";
 import { ChangesSection } from "@/views/export/unison/changes-section";
 import {
   CHECKS_FAILED_REASON,
@@ -21,11 +23,9 @@ import {
   useSubmitChecks,
 } from "@/views/export/unison/submit-card-shell";
 import { submitFailure } from "@/views/export/unison/submit-errors";
-import { type SubmitIdentity, SubmitFooter } from "@/views/export/unison/submit-footer";
+import { SubmitFooter, type SubmitIdentity } from "@/views/export/unison/submit-footer";
 import { UNISON_CARD_TEXT_STYLES } from "@/views/export/unison/unison-card-styles";
 import { YourVersions } from "@/views/export/unison/your-versions";
-import { IconBolt, IconHourglassHigh, IconStack2 } from "@tabler/icons-react";
-import { useCallback, useId, useMemo } from "react";
 
 // -- Interfaces ----------------------------------------------------------------
 

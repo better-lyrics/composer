@@ -1,6 +1,6 @@
-import { isSectionTagLine, readGeniusLyrics, readsAsGeniusLyrics } from "insync/lyrics-file-genius-text";
-import { GENIUS_PAGE_COPY, TAGGED_LYRICS } from "@/test/genius-fixtures";
+import { isSectionTagLine, readGeniusLyrics, readsAsGeniusLyrics } from "@braccato/insync/lyrics-file-genius-text";
 import { describe, expect, it } from "vitest";
+import { GENIUS_PAGE_COPY, TAGGED_LYRICS } from "@/test/genius-fixtures";
 
 const texts = (content: string) => readGeniusLyrics(content).lines.map((line) => line.text);
 

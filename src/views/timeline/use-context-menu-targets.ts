@@ -1,24 +1,25 @@
-import { useMemo } from "react";
 import {
   instanceStart,
   isInstanceFullyTimed,
   isSharedLine,
   sharedInstancesInLineOrder,
-} from "insync/group-shared-timing";
-import { templateSourceInstance } from "insync/group-template-source";
-import { instanceIndicesOf } from "insync/instance-enumerate";
-import { isLinked } from "insync/instance-predicates";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { fieldWords, mainTrack, timedSyllables, trackField, trackWords } from "insync/line-track";
-import { isAddressed } from "insync/selection-identity";
-import { resolveAddress } from "insync/selection-resolve";
-import { hasIntraGroupGap, isInSyllableGroup } from "insync/word-syllable-groups";
+} from "@braccato/insync/group-shared-timing";
+import { templateSourceInstance } from "@braccato/insync/group-template-source";
+import { instanceIndicesOf } from "@braccato/insync/instance-enumerate";
+import { isLinked } from "@braccato/insync/instance-predicates";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineText } from "@braccato/insync/line-text";
+import { fieldWords, mainTrack, timedSyllables, trackField, trackWords } from "@braccato/insync/line-track";
+import { isAddressed } from "@braccato/insync/selection-identity";
+import { resolveAddress } from "@braccato/insync/selection-resolve";
+import { hasIntraGroupGap, isInSyllableGroup } from "@braccato/insync/word-syllable-groups";
+import { useMemo } from "react";
 import { isAutoAlignAvailable } from "@/stores/alignment";
 import { alignTargetsOf, countAlignableLines } from "@/stores/alignment-plan";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
+import { getSplitCharacter } from "@/utils/split-character";
 import {
   createGroupFromSelection,
   fillSelectionGaps,
@@ -36,7 +37,6 @@ import {
   syllableMergeTarget,
   wordMergeTarget,
 } from "@/views/timeline/word-commands";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Constants ----------------------------------------------------------------
 

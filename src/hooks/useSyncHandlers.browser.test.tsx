@@ -1,10 +1,10 @@
+import { type PositionalPieces, positionalPieces } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { type PositionalPieces, positionalPieces } from "insync/language-pieces";
-import { fieldsOfLine } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { DEFAULTS, useSettingsStore } from "@/stores/settings";
@@ -13,8 +13,8 @@ import { createGroup, createLine, createWord, createWords } from "@/test/factori
 import { type LegacyWord, legacyLine, legacyWords, piecesOfLegacyWords } from "@/test/legacy-languages";
 import { render } from "@/test/render";
 import { at, mountSyncHandlers, positionOf } from "@/test/sync-handlers-harness";
-import { SyncPanel } from "@/views/sync/sync-panel";
 import { getSplitCharacter } from "@/utils/split-character";
+import { SyncPanel } from "@/views/sync/sync-panel";
 
 // These tests cover gestures and holds after playback starts, not the count-in before it.
 beforeEach(() => {

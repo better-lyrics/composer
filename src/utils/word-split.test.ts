@@ -1,7 +1,7 @@
+import { splitWordIntoWordsKeepingTransliteration } from "@braccato/insync/language-reconcile-syllable-split";
+import { computeSyllableGroups, getSyllablePositions } from "@braccato/insync/word-syllable-groups";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
-import { splitWordIntoWordsKeepingTransliteration } from "insync/language-reconcile-syllable-split";
-import { computeSyllableGroups, getSyllablePositions } from "insync/word-syllable-groups";
-import type { WordTiming } from "insync/word-timing";
 import { type LegacyWord, legacyLine, legacyWords } from "@/test/legacy-languages";
 import { splitWordIntoWords } from "@/utils/word-split";
 

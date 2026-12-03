@@ -1,10 +1,10 @@
-import { roleWords } from "insync/line-track";
-import { backgroundText, lineText } from "insync/line-text";
-import { pieceOf, trackPieces } from "insync/language-pieces";
+import { pieceOf, trackPieces } from "@braccato/insync/language-pieces";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { describe, expect, it } from "vitest";
 import { linesFromSavedV3, type SavedLineV3 } from "@/lib/saved-project-v3";
 import { savedLinesV3 } from "@/test/saved-v3";
-import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("linesFromSavedV3", () => {
   it("gives loaded words new ids even when the file carries some", () => {

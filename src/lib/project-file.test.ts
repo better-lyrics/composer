@@ -1,8 +1,8 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { describe, expect, it } from "vitest";
 import { projectFileFrom, projectFileName } from "@/lib/project-file";
 import { readProjectFile, savedProjectFromFile } from "@/lib/project-file-read";
 import { SAVED_PROJECT_VERSION } from "@/lib/saved-project";
-import { describe, expect, it } from "vitest";
 
 describe("persistence: syllableSplitDefaults", () => {
   it("round-trips syllableSplitDefaults through readProjectFile", async () => {

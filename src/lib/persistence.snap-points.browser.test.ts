@@ -1,12 +1,12 @@
-import { lineFromFields } from "insync/line-from-fields";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { describe, expect, it } from "vitest";
 import type { SnapPoint } from "@/domain/snap-point/model";
 import { saveCurrentProject } from "@/lib/persistence";
 import { PROJECT_STORE_NAME, setInStore } from "@/lib/persistence-idb";
 import type { SavedProjectV3 } from "@/lib/saved-project";
 import { createProjectSaveInput, snapPoints } from "@/test/factories";
 import { loadOpenProjectRecord } from "@/test/projects";
-import { describe, expect, it } from "vitest";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers ------------------------------------------------------------------

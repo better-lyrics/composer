@@ -1,19 +1,20 @@
 /**
  * @vitest-environment node
  */
+
+import { editBackgroundText, typeLyrics } from "@braccato/insync/commands/edit-text";
+import { syncGesture } from "@braccato/insync/commands/sync";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { bgBounds } from "@braccato/insync/line-bounds";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { withBackgroundTrack, withTrackSpan } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import { editBackgroundText, typeLyrics } from "insync/commands/edit-text";
-import { syncGesture } from "insync/commands/sync";
-import { bgBounds } from "insync/line-bounds";
 import { decideEditTextAction } from "@/domain/edit-text/decide-edit-text-action";
-import { withSeededBackground } from "insync/line-background";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
-import { withBackgroundTrack, withTrackSpan } from "insync/line-track-writes";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 import { getSplitCharacter } from "@/utils/split-character";
 
 beforeEach(() => {

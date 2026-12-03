@@ -1,14 +1,14 @@
-import { fieldsOfLine } from "insync/line-from-fields";
-import type { LinkGroup } from "insync/group";
-import type { LyricLine } from "insync/line";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { Toaster } from "sonner";
+import { describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWord, createWords } from "@/test/factories";
 import { render } from "@/test/render";
 import { HeaderNotices } from "@/ui/notices/header-notices";
-import { useSharedTimingNotice } from "@/views/timeline/use-shared-timing-notice";
-import { Toaster } from "sonner";
-import { describe, expect, it } from "vitest";
 import { getSplitCharacter } from "@/utils/split-character";
+import { useSharedTimingNotice } from "@/views/timeline/use-shared-timing-notice";
 
 // -- Fixtures -----------------------------------------------------------------
 

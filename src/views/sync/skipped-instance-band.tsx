@@ -1,8 +1,8 @@
-import { setInstanceOwnTiming } from "insync/commands/instance-edits";
+import { setInstanceOwnTiming } from "@braccato/insync/commands/instance-edits";
+import { IconLink } from "@tabler/icons-react";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { Button } from "@/ui/button";
-import { IconLink } from "@tabler/icons-react";
 
 // -- Interfaces ---------------------------------------------------------------
 

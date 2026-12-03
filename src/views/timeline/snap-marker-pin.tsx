@@ -1,6 +1,7 @@
+import { formatTime } from "@braccato/insync/format-time";
 import {
-  FloatingPortal,
   autoUpdate,
+  FloatingPortal,
   flip,
   offset,
   safePolygon,
@@ -15,9 +16,8 @@ import { IconTrash } from "@tabler/icons-react";
 import { m, useIsPresent, useReducedMotion } from "motion/react";
 import { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { cn } from "@/utils/cn";
 import { pinDropInVariants, snapFlashVariants } from "@/utils/animationVariants";
-import { formatTime } from "insync/format-time";
+import { cn } from "@/utils/cn";
 
 // -- Types ---------------------------------------------------------------------
 

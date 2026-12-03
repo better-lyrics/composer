@@ -1,11 +1,11 @@
+import type { LinkGroup } from "@braccato/insync/group";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { LinkGroup } from "insync/group";
-import { lineFromFields } from "insync/line-from-fields";
-import { backgroundText, lineText } from "insync/line-text";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 import { ToolInputError } from "@/domain/mcp/tool-args";
-import { adoptOpenProjectId } from "@/lib/open-project-session";
 import { editLyricLines } from "@/lib/mcp/edit-tool";
+import { adoptOpenProjectId } from "@/lib/open-project-session";
 import { INITIAL_STATE, useProjectStore } from "@/stores/project";
 
 const chorus: LinkGroup = { id: "g1", label: "Chorus", color: "#f472b6", templateVersion: 1 };

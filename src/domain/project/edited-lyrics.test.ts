@@ -1,8 +1,8 @@
-import { withFields } from "@/test/field-updates";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import { changedParts, changesProject, editedLyricsWrite } from "insync/project-edited-lyrics";
-import { createGroup, createLine } from "@/test/factories";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { changedParts, changesProject, editedLyricsWrite } from "@braccato/insync/project-edited-lyrics";
 import { describe, expect, it } from "vitest";
+import { createGroup, createLine } from "@/test/factories";
+import { withFields } from "@/test/field-updates";
 
 // -- Fixtures -----------------------------------------------------------------
 

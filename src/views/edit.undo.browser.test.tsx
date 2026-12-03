@@ -1,7 +1,7 @@
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { mainTrack } from "@braccato/insync/line-track";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLines } from "insync/commands/instance-rows";
-import { backgroundText, lineText } from "insync/line-text";
-import { mainTrack } from "insync/line-track";
 import { useEscapeLayerStackStore } from "@/stores/escape-layer-stack";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -10,8 +10,8 @@ import { createLine } from "@/test/factories";
 import { fieldUpdates } from "@/test/field-updates";
 import { render } from "@/test/render";
 import { isMac } from "@/utils/platform";
-import { EditPanel } from "@/views/edit";
 import { getSplitCharacter } from "@/utils/split-character";
+import { EditPanel } from "@/views/edit";
 
 // -- Constants ----------------------------------------------------------------
 

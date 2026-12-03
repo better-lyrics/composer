@@ -2,11 +2,12 @@
  * @vitest-environment node
  */
 
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { beforeEach, describe, expect, it } from "vitest";
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { patchOf, updatedLine } from "@/test/field-updates";
 import { legacyLine, legacyWords } from "@/test/legacy-languages";
@@ -17,7 +18,6 @@ import {
   splitLinesIntoWords,
   splitTargetsForMenu,
 } from "./split-lines-into-words";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const lineSynced: LyricLine = lineFromFields(
   { id: "L1", text: "one two three", agentId: "v1", begin: 1, end: 4 },

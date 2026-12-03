@@ -1,8 +1,8 @@
-import { mergeSyllableGroup } from "insync/commands/word-edits";
-import { useProjectStore } from "@/stores/project";
-import { IconButton } from "@/ui/icon-button";
+import { mergeSyllableGroup } from "@braccato/insync/commands/word-edits";
 import { IconArrowMerge } from "@tabler/icons-react";
 import type { ReactNode } from "react";
+import { useProjectStore } from "@/stores/project";
+import { IconButton } from "@/ui/icon-button";
 
 // -- Interfaces ---------------------------------------------------------------
 

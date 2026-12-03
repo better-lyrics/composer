@@ -1,15 +1,15 @@
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
 import { Toaster } from "sonner";
 import { describe, expect, it } from "vitest";
-import { lineText } from "insync/line-text";
-import { mainTrack, timedSyllables } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { PROJECT_FILE_NAME, projectFileNamed } from "@/test/project-file-fixtures";
 import { WANDERLUST_QRC } from "@/test/qrc-fixtures";
 import { render } from "@/test/render";
 import { ChoiceModalHost } from "@/ui/choice-modal";
+import { getSplitCharacter } from "@/utils/split-character";
 import { EditPanel } from "@/views/edit";
 import { UNSUPPORTED_LYRICS_IMPORT_MESSAGE } from "@/views/lyrics-import-modal/accepted-files";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Helpers ------------------------------------------------------------------
 

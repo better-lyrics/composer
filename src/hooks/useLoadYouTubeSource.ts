@@ -1,19 +1,19 @@
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { useCallback } from "react";
+import { shallow } from "zustand/shallow";
 import { hasLyricLines } from "@/domain/project/lyrics-presence";
-import type { ProjectMetadata } from "insync/metadata";
 import { sourceSwapPatch, undoSourceSwap } from "@/domain/project/source-metadata";
 import { confirmClearImportedSongDetails } from "@/hooks/imported-song-details";
 import type { AudioLoadMode } from "@/hooks/useLoadAudioFile";
 import { adoptPrimingForNewAudio } from "@/lib/attach-audio-priming";
-import { deleteProject, openProject, startSongInNewProject } from "@/lib/open-project";
 import { noteGuideSignal } from "@/lib/guide-signals";
+import { deleteProject, openProject, startSongInNewProject } from "@/lib/open-project";
 import { openProjectIdSnapshot } from "@/lib/open-project-session";
 import { beginSourceSwap, settleSourceSwap, videoSourceMetadata } from "@/lib/source-metadata";
 import { type AudioSource, useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { showNewProjectToast } from "@/utils/project-toast";
 import { hasLoadedYouTubeSourceFor, isYouTubeSourceFor } from "@/utils/youtube-source";
-import { useCallback } from "react";
-import { shallow } from "zustand/shallow";
 
 // -- Constants ----------------------------------------------------------------
 
@@ -237,10 +237,10 @@ function waitForYouTubeLoad(videoId: string): Promise<void> {
 // -- Exports ------------------------------------------------------------------
 
 export {
-  useLoadYouTubeSource,
-  loadVideoWithRollback,
   isYouTubeLoadCancelled,
   isYouTubeLoadError,
   isYouTubeLoadFailure,
+  loadVideoWithRollback,
+  useLoadYouTubeSource,
   waitForYouTubeLoad,
 };

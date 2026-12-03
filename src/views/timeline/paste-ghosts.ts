@@ -1,14 +1,14 @@
-import { type TimeRange, wholeSongRange } from "insync/group-shared-timing";
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { trackRole } from "insync/line-track";
-import { boundsOverlap } from "insync/word-overlap";
+import { type TimeRange, wholeSongRange } from "@braccato/insync/group-shared-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { trackRole } from "@braccato/insync/line-track";
+import { boundsOverlap } from "@braccato/insync/word-overlap";
+import { getSplitCharacter } from "@/utils/split-character";
 import { pastedWordBounds } from "@/views/timeline/apply-paste-to-lines";
 import { bgTrackHeight, wordBlockWidth } from "@/views/timeline/row-geometry";
 import type { ClipboardData } from "@/views/timeline/selection-types";
 import { GUTTER_WIDTH } from "@/views/timeline/timeline-store";
 import type { RowLayout } from "@/views/timeline/utils";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ----------------------------------------------------------------
 

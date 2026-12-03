@@ -1,18 +1,19 @@
 /**
  * @vitest-environment node
  */
+
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { pressStepKey, retimeWord, setWordBoundary, stretchSelection } from "@braccato/insync/commands/word-timing";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { addressOf } from "@braccato/insync/selection-resolve";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { commitGesture } from "@braccato/insync/sync-commit-gesture";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { pressStepKey, retimeWord, setWordBoundary, stretchSelection } from "insync/commands/word-timing";
-import { commitGesture } from "insync/sync-commit-gesture";
-import { withSeededBackground } from "insync/line-background";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, timedSyllables } from "insync/line-track";
-import { addressOf } from "insync/selection-resolve";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine, createWord, createWords } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const ember = createWord({ text: "Ember ", begin: 1, end: 1.6 });
 const verse = (id: string) =>

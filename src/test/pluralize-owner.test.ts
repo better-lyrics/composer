@@ -3,8 +3,6 @@ import { findProductionMatches } from "@/test/source-files";
 
 // -- Rules --------------------------------------------------------------------
 
-const OWNER = "insync/pluralize.ts";
-
 const COUNT_IS_ONE = String.raw`(?:[!=]==|[<>]=?) 1 \? `;
 
 const HAND_WRITTEN_PLURALS = [
@@ -46,10 +44,10 @@ const HAND_WRITTEN_PLURALS = [
 
 // -- Tests --------------------------------------------------------------------
 
-describe("plurals go through insync/pluralize", () => {
+describe("plurals go through @braccato/insync/pluralize", () => {
   for (const rule of HAND_WRITTEN_PLURALS) {
     it(`has no ${rule.name} outside the owner`, () => {
-      expect(findProductionMatches(rule.pattern, (relPath) => relPath === OWNER)).toEqual([]);
+      expect(findProductionMatches(rule.pattern, () => false)).toEqual([]);
     });
 
     it(`recognises ${rule.name}`, () => {

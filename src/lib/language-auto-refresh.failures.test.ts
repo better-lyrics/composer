@@ -1,9 +1,9 @@
-import { fieldUpdates } from "@/test/field-updates";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useProjectStore } from "@/stores/project";
+import { fieldUpdates } from "@/test/field-updates";
 import { createRefresher, disposeRefreshers, gate, lineById, timedLine } from "@/test/generated-language-lines";
 import { stubGoogleLanguageFetch } from "@/test/google-language-fetch";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { lineEditCommand } from "insync/commands/line-edits";
 
 // -- Setup --------------------------------------------------------------------
 

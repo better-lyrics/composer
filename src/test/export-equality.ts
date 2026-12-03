@@ -1,14 +1,14 @@
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { parseTtmlTimestamp } from "@braccato/insync/ttml/timestamp";
+import { generateProjectTtml } from "@braccato/insync/ttml/write";
 import { matchAllLineHeaders, matchAllWordTags } from "@/domain/lyrics-file/qrc-syntax";
 import type { EditedTtmlProject } from "@/test/edited-ttml-projects";
 import { compareLrc, type LrcComparison } from "@/test/lrc-export-equality";
 import { SRT_CLOCK_REGEX } from "@/utils/lyrics-parsers/srt";
-import { parseTtmlTimestamp } from "insync/ttml/timestamp";
 import { writeLrc } from "@/utils/lyrics-writers/lrc";
 import { writeQrc } from "@/utils/lyrics-writers/qrc";
 import type { LyricsWriterInput } from "@/utils/lyrics-writers/shared";
 import { writeSrt } from "@/utils/lyrics-writers/srt";
-import { generateProjectTtml } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Types --------------------------------------------------------------------
 

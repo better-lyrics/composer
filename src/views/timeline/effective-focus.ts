@@ -1,11 +1,11 @@
-import type { LinkGroup } from "insync/group";
+import type { LinkGroup } from "@braccato/insync/group";
 import { useProjectStore } from "@/stores/project";
 import {
-  type GroupFocus,
-  type ScrollRange,
   effectiveFocus,
   focusBounds,
   focusScrollRange,
+  type GroupFocus,
+  type ScrollRange,
 } from "@/views/timeline/group-focus";
 import { GUTTER_WIDTH, useTimelineStore } from "@/views/timeline/timeline-store";
 import { scrollView } from "@/views/timeline/view-scroll";

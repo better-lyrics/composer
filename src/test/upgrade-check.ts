@@ -1,18 +1,18 @@
-import { validateLine } from "insync/validate-line";
+import { migrateLegacyTransliterationLine } from "@braccato/insync/language-migrate";
+import type { LyricLine } from "@braccato/insync/line";
+import { withSeededBackground, withSeededBackgroundWords } from "@braccato/insync/line-background";
+import { bgBounds } from "@braccato/insync/line-bounds";
+import { isLineSynced } from "@braccato/insync/line-predicates";
+import { backgroundTrack } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
+import { validateLine } from "@braccato/insync/validate-line";
 import { readAlignedTimings, timingFingerprint, v3TimingFingerprint } from "@/domain/alignment/fingerprint";
-import { migrateLegacyTransliterationLine } from "insync/language-migrate";
-import { withSeededBackground, withSeededBackgroundWords } from "insync/line-background";
-import { bgBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
-import { isLineSynced } from "insync/line-predicates";
-import { backgroundTrack } from "insync/line-track";
 import { linesFromSaved, type SavedProjectV3, upgradeSavedProject } from "@/lib/saved-project";
 import { linesFromSavedV3 } from "@/lib/saved-project-v3";
 import { compareExports, type ExportDifference } from "@/test/export-equality";
 import { withPositionIds, withTimesInWholeMs } from "@/test/saved-format-equality";
 import { type InstanceDrift, sharedInstanceDrift } from "@/test/shared-instance-drift";
-import { isStructurallyEqual } from "insync/structural-equal";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Types --------------------------------------------------------------------
 

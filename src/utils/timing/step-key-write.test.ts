@@ -1,13 +1,13 @@
+import { pressStepKey } from "@braccato/insync/commands/word-timing";
+import { UNBOUNDED_TIME_RANGE } from "@braccato/insync/group-shared-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables, type WordTrack } from "@braccato/insync/line-track";
+import { type ResolvedAddress, resolvedAt, toAddress } from "@braccato/insync/selection-resolve";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { planStepKey } from "@braccato/insync/timing-step-key-write";
 import { describe, expect, it } from "vitest";
-import { pressStepKey } from "insync/commands/word-timing";
-import { UNBOUNDED_TIME_RANGE } from "insync/group-shared-timing";
-import type { LyricLine } from "insync/line";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables, type WordTrack } from "insync/line-track";
-import { type ResolvedAddress, resolvedAt, toAddress } from "insync/selection-resolve";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine } from "@/test/factories";
-import { planStepKey } from "insync/timing-step-key-write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const word = (text: string, begin: number, end: number) => ({ text, begin, end });
 const chorus = (id: string, instanceIdx: number, begin: number): LyricLine =>

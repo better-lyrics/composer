@@ -1,20 +1,20 @@
-import { alignedPieceOf } from "insync/language-aligned-piece";
-import type { LanguagePiece } from "insync/language";
-import type { WordTiming } from "insync/word-timing";
+import { findIdenticalWords } from "@braccato/insync/identical-word-matcher";
+import type { LanguagePiece } from "@braccato/insync/language";
+import { alignedPieceOf } from "@braccato/insync/language-aligned-piece";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { IconScissors } from "@tabler/icons-react";
+import { useMemo } from "react";
 import { useProjectStore } from "@/stores/project";
 import { Button } from "@/ui/button";
 import { LazyPopover } from "@/ui/lazy-popover";
 import { Popover } from "@/ui/popover";
-import { findIdenticalWords } from "insync/identical-word-matcher";
+import { getSplitCharacter } from "@/utils/split-character";
 import { SplitModeContent } from "@/views/sync/split-mode-content";
 import {
   type SyllableSplitHandler,
   type UseSyllableSplitterStateResult,
   useSyllableSplitterState,
 } from "@/views/sync/use-syllable-splitter-state";
-import { IconScissors } from "@tabler/icons-react";
-import { useMemo } from "react";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ---------------------------------------------------------------
 

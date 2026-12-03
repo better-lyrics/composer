@@ -1,6 +1,6 @@
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { useSettingsStore } from "@/stores/settings";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { useSettingsStore } from "@/stores/settings";
 import { getSplitCharacter } from "@/utils/split-character";
 
 describe("languageSourceFingerprint", () => {

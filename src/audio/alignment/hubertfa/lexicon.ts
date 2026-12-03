@@ -1,8 +1,8 @@
+import { hasLatinLetter } from "@braccato/insync/language-script-detection";
+import { hasLetterOrDigit } from "@braccato/insync/letter-or-digit";
 import { lookupInflected } from "@/audio/alignment/hubertfa/inflection";
 import { guessPhones } from "@/audio/alignment/hubertfa/letter-to-sound";
 import { stripMarks } from "@/audio/alignment/hubertfa/romanization";
-import { hasLatinLetter } from "insync/language-script-detection";
-import { hasLetterOrDigit } from "insync/letter-or-digit";
 
 // Word → phone lookup against HubertFA's English dictionary (ds_cmudict-07b).
 // Mirrors the benchmark's normalisation so lyric spellings like "Don’t,",
@@ -144,5 +144,5 @@ function lookupWord(word: string, dictionary: Pronunciations): Lookup {
 
 // -- Exports ------------------------------------------------------------------
 
-export { lookupWord, parseDictionary };
 export type { Pronunciations };
+export { lookupWord, parseDictionary };

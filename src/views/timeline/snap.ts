@@ -1,9 +1,9 @@
-import { mainBounds } from "insync/line-bounds";
-import { drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { isLineSynced } from "insync/line-predicates";
-import { lineText } from "insync/line-text";
-import { mainTrack, timedSyllables } from "insync/line-track";
+import type { LyricLine } from "@braccato/insync/line";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { isLineSynced } from "@braccato/insync/line-predicates";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
 import { type GridPoint, gridPointLabel } from "@/domain/tempo/grid-points";
 import { SNAP_SWITCH_SETTING, type SnapSettings, type SnapSource, type SnapSwitchKey } from "@/stores/settings-snap";
 import { getSplitCharacter } from "@/utils/split-character";
@@ -217,5 +217,5 @@ function findSnapShift(args: FindSnapShiftArgs): SnapResult {
 
 // -- Exports -------------------------------------------------------------------
 
-export { activeSnapAnchors, beatAnchors, collectSnapAnchors, findSnapShift, selfKey, snapSourceOf, vocalOnsetAnchors };
 export type { SnapAnchor };
+export { activeSnapAnchors, beatAnchors, collectSnapAnchors, findSnapShift, selfKey, snapSourceOf, vocalOnsetAnchors };

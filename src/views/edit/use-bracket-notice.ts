@@ -1,13 +1,13 @@
-import type { BackgroundBracketRefusal } from "insync/background-vocal-refusals";
-import { removeSectionTagLines } from "insync/commands/edit-text";
-import { isSectionTagLine } from "insync/lyrics-file-genius-text";
-import { useProjectStore } from "@/stores/project";
-import type { NoticeAction, NoticeKind } from "@/ui/notices/notice-model";
-import { pluralWord, pluralize } from "insync/pluralize";
-import { linesKeepingBracketsAsText } from "@/views/edit/brackets-status";
-import type { ParsedLine } from "@/views/edit/parse-lyrics";
+import type { BackgroundBracketRefusal } from "@braccato/insync/background-vocal-refusals";
+import { removeSectionTagLines } from "@braccato/insync/commands/edit-text";
+import { isSectionTagLine } from "@braccato/insync/lyrics-file-genius-text";
+import { pluralize, pluralWord } from "@braccato/insync/pluralize";
 import { IconAlertTriangle, IconTrash } from "@tabler/icons-react";
 import { useMemo } from "react";
+import { useProjectStore } from "@/stores/project";
+import type { NoticeAction, NoticeKind } from "@/ui/notices/notice-model";
+import { linesKeepingBracketsAsText } from "@/views/edit/brackets-status";
+import type { ParsedLine } from "@/views/edit/parse-lyrics";
 
 // -- Constants ----------------------------------------------------------------
 

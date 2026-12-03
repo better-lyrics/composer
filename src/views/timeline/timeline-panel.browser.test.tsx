@@ -1,14 +1,14 @@
+import type { SyllableAddress } from "@braccato/insync/selection-model";
 import { describe, expect, it, vi } from "vitest";
-import type { SyllableAddress } from "insync/selection-model";
-import { TimelinePanel } from "@/views/timeline/timeline-panel";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { createAudioFile } from "@/test/audio-fixtures";
 import { createLine, createWord, createWords } from "@/test/factories";
 import { render } from "@/test/render";
 import { storedWordAddress } from "@/test/word-address";
+import { TimelinePanel } from "@/views/timeline/timeline-panel";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 
 // -- Helpers ------------------------------------------------------------------
 

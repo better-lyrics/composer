@@ -1,5 +1,5 @@
-import { placeLineAt } from "insync/commands/line-timing";
-import { bgBounds } from "insync/line-bounds";
+import { placeLineAt } from "@braccato/insync/commands/line-timing";
+import { bgBounds } from "@braccato/insync/line-bounds";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";

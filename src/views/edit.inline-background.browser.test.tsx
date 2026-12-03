@@ -1,12 +1,12 @@
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, timedSyllables } from "@braccato/insync/line-track";
 import { beforeEach, describe, expect, it } from "vitest";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, timedSyllables } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { createLine } from "@/test/factories";
 import { render } from "@/test/render";
-import { EditPanel } from "@/views/edit";
 import { getSplitCharacter } from "@/utils/split-character";
+import { EditPanel } from "@/views/edit";
 
 // -- Helpers ------------------------------------------------------------------
 

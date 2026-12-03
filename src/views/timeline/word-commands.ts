@@ -1,18 +1,18 @@
-import { markWordsExplicit, mergeSyllableGroup } from "insync/commands/word-edits";
-import type { LyricLine } from "insync/line";
-import { type TrackField, trackField, trackWords } from "insync/line-track";
-import { contiguousSelectionRun, type SelectionRun } from "insync/selection-contiguous";
-import type { SyllableAddress } from "insync/selection-model";
-import { resolveAddresses } from "insync/selection-resolve";
-import { isInSyllableGroup } from "insync/word-syllable-groups";
+import { markWordsExplicit, mergeSyllableGroup } from "@braccato/insync/commands/word-edits";
+import type { LyricLine } from "@braccato/insync/line";
+import { type TrackField, trackField, trackWords } from "@braccato/insync/line-track";
+import { contiguousSelectionRun, type SelectionRun } from "@braccato/insync/selection-contiguous";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import { resolveAddresses } from "@braccato/insync/selection-resolve";
+import { isInSyllableGroup } from "@braccato/insync/word-syllable-groups";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useProjectStore } from "@/stores/project";
+import { getSplitCharacter } from "@/utils/split-character";
 import {
   type ExplicitToggleResolution,
   resolveExplicitSelectionToggle,
 } from "@/views/timeline/explicit-selection-toggle";
 import { isPartialSyllableSelection, mergeRunKind, mergeSelectedWords } from "@/views/timeline/merge-selected-words";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 

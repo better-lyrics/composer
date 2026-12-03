@@ -1,13 +1,13 @@
-import { withFields } from "@/test/field-updates";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import {
   keptReRecording,
   reRecordingAt,
   skippedSharedInstances,
   syncPositionPastSkipped,
-} from "insync/sync-skipped-instances";
-import { createGroup, createLine } from "@/test/factories";
+} from "@braccato/insync/sync-skipped-instances";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createGroup, createLine } from "@/test/factories";
+import { withFields } from "@/test/field-updates";
 
 const chorus = (instanceIdx: number, templateLineIdx: number, begin?: number) =>
   createLine({

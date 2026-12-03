@@ -1,10 +1,10 @@
-import type { Agent } from "insync/agent";
-import type { ProjectMetadata } from "insync/metadata";
+import type { Agent } from "@braccato/insync/agent";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML } from "@braccato/insync/ttml/write";
+import { describe, expect, it } from "vitest";
 import { createGroup } from "@/test/factories";
 import { parseLyricsFile } from "@/utils/lyrics-parsers";
-import { generateTTML } from "insync/ttml/write";
-import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const metadata: ProjectMetadata = { title: "Test", artists: [], album: "", duration: 60 };
 const agents: Agent[] = [{ id: "v1", type: "person", name: "Lead" }];

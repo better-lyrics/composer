@@ -1,25 +1,26 @@
 /**
  * @vitest-environment node
  */
-import { withSeededBackground } from "insync/line-background";
-import { drawnSyllables } from "insync/line-drawn-track";
-import { mainBounds } from "insync/line-bounds";
-import { isLineSynced } from "insync/line-predicates";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, untimedSyllable } from "insync/line-track";
-import { withMainTrack, withTrackSyllables } from "insync/line-track-writes";
-import { deleteWords, insertWord, splitWord, typeWordText } from "insync/commands/word-structure";
-import { splitWordIntoSyllables } from "insync/single-word-syllable-split";
-import { splitWordIntoWords } from "@/utils/word-split";
-import { syncClosingTap, syncGesture } from "insync/commands/sync";
-import { withAlignedTransliteration } from "insync/language-align";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { trackPieces } from "insync/language-pieces";
-import { addressOf } from "insync/selection-resolve";
+
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { syncClosingTap, syncGesture } from "@braccato/insync/commands/sync";
+import { deleteWords, insertWord, splitWord, typeWordText } from "@braccato/insync/commands/word-structure";
+import { withAlignedTransliteration } from "@braccato/insync/language-align";
+import { trackPieces } from "@braccato/insync/language-pieces";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { isLineSynced } from "@braccato/insync/line-predicates";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, untimedSyllable } from "@braccato/insync/line-track";
+import { withMainTrack, withTrackSyllables } from "@braccato/insync/line-track-writes";
+import { addressOf } from "@braccato/insync/selection-resolve";
+import { splitWordIntoSyllables } from "@braccato/insync/single-word-syllable-split";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createLine, createWord } from "@/test/factories";
-import { beforeEach, describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { splitWordIntoWords } from "@/utils/word-split";
 
 const tide = createWord({ text: "tide ", begin: 4, end: 4.5 });
 const tideAddress = addressOf({ id: "l1" }, "word", tide);

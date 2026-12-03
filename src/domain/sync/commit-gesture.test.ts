@@ -1,24 +1,24 @@
-import { withSeededBackground } from "insync/line-background";
-import { withBackgroundTrack, withTrackSpan } from "insync/line-track-writes";
-import { fieldsOfLine } from "insync/line-from-fields";
-import { mainBounds } from "insync/line-bounds";
-import { changedFields, updatedLine } from "@/test/field-updates";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { lineText } from "insync/line-text";
-import { describe, expect, it } from "vitest";
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import { withSeededBackground } from "@braccato/insync/line-background";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { withBackgroundTrack, withTrackSpan } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import {
+  commitGesture,
   type GestureCommit,
   type GestureContext,
-  type SyncGesture,
-  commitGesture,
   planGesture,
-} from "insync/sync-commit-gesture";
-import { isSyncComplete } from "insync/sync-slot-close";
-import { wordFromSpaced } from "insync/word-spaced-words";
+  type SyncGesture,
+} from "@braccato/insync/sync-commit-gesture";
+import { isSyncComplete } from "@braccato/insync/sync-slot-close";
+import { wordFromSpaced } from "@braccato/insync/word-spaced-words";
+import { describe, expect, it } from "vitest";
 import { linesFromSavedV3 } from "@/lib/saved-project-v3";
 import { createLine } from "@/test/factories";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { changedFields, updatedLine } from "@/test/field-updates";
 
 const word = (text: string, begin: number, end: number) => wordFromSpaced({ text, begin, end });
 const DUR = 0.3;

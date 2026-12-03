@@ -1,6 +1,6 @@
-import { type TimeRange, timeRangeResolver } from "insync/group-shared-timing";
-import type { LyricLine } from "insync/line";
-import type { WordTrack } from "insync/line-track";
+import { type TimeRange, timeRangeResolver } from "@braccato/insync/group-shared-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import type { WordTrack } from "@braccato/insync/line-track";
 import { snapPointTimes } from "@/domain/snap-point/model";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";

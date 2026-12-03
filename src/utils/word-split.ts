@@ -1,6 +1,6 @@
-import { withSplitIds } from "insync/word-id";
-import type { WordTiming } from "insync/word-timing";
-import { distributeTiming } from "insync/syllable-utils";
+import { distributeTiming } from "@braccato/insync/syllable-utils";
+import { withSplitIds } from "@braccato/insync/word-id";
+import type { WordTiming } from "@braccato/insync/word-timing";
 
 // -- Functions -----------------------------------------------------------------
 

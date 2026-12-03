@@ -1,7 +1,7 @@
+import { type ShownEditText, shownEditText } from "@braccato/insync/edit-text-shown-row";
+import type { LyricLine } from "@braccato/insync/line";
 import { useCallback, useState } from "react";
 import { remapBackgroundRanges } from "@/domain/edit-text/background-ranges";
-import { type ShownEditText, shownEditText } from "insync/edit-text-shown-row";
-import type { LyricLine } from "insync/line";
 import { useSettingsStore } from "@/stores/settings";
 import { getSplitCharacter } from "@/utils/split-character";
 

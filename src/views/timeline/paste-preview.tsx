@@ -1,6 +1,6 @@
+import { type TimeRange, timeRangeResolver } from "@braccato/insync/group-shared-timing";
+import type { LyricLine } from "@braccato/insync/line";
 import { type RefObject, useEffect, useMemo, useReducer, useState } from "react";
-import { type TimeRange, timeRangeResolver } from "insync/group-shared-timing";
-import type { LyricLine } from "insync/line";
 import { useAudioStore } from "@/stores/audio";
 import { isAnyModalOpen, openModalCount, useEscapeLayerStackStore } from "@/stores/escape-layer-stack";
 import { useProjectStore } from "@/stores/project";

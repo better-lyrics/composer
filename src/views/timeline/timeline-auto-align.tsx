@@ -1,5 +1,7 @@
-import { bgBounds, mainBounds } from "insync/line-bounds";
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import { bgBounds, mainBounds } from "@braccato/insync/line-bounds";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useAutoAlign } from "@/hooks/use-auto-align";
 import { isAutoAlignAvailable, useAlignmentStore } from "@/stores/alignment";
 import { type AlignTarget, alignTargetsOf, countAlignableLines } from "@/stores/alignment-plan";
@@ -12,8 +14,6 @@ import { AutoAlignPanel } from "@/views/sync/auto-align-panel";
 import { AutoAlignStatus } from "@/views/sync/auto-align-status";
 import { HeaderAction } from "@/views/timeline/header-action";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
 
 // -- Constants -----------------------------------------------------------------
 

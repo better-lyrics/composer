@@ -1,13 +1,13 @@
-import { fieldUpdates } from "@/test/field-updates";
-import { mainTrack } from "insync/line-track";
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { mainTrack } from "@braccato/insync/line-track";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { useShortcutBindingsStore } from "@/stores/shortcut-bindings";
 import { createLine } from "@/test/factories";
+import { fieldUpdates } from "@/test/field-updates";
 import { render } from "@/test/render";
 import { isMac } from "@/utils/platform";
 import { EditPanel } from "@/views/edit";
-import { pasteLines } from "insync/commands/instance-rows";
 
 // -- Constants ----------------------------------------------------------------
 

@@ -1,12 +1,15 @@
+import { formatTime } from "@braccato/insync/format-time";
+import { lineTranslations } from "@braccato/insync/language-line-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
+import { isLineTimed } from "@braccato/insync/line-sync-progress";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { timingGranularityOf } from "@braccato/insync/project-timing-granularity";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { keyedExportLines } from "@braccato/insync/ttml/line-keys";
 import { expect } from "vitest";
-import { lineTranslations } from "insync/language-line-languages";
-import { fieldsOfLine } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { isLineSynced, isWordSynced } from "insync/line-predicates";
-import { isLineTimed } from "insync/line-sync-progress";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { timingGranularityOf } from "insync/project-timing-granularity";
 import { useProjectStore } from "@/stores/project";
 import {
   type EditOperation,
@@ -21,9 +24,6 @@ import {
   timedAt,
 } from "@/test/edited-ttml-edits";
 import type { EditedTtmlProject } from "@/test/edited-ttml-projects";
-import { formatTime } from "insync/format-time";
-import { keyedExportLines } from "insync/ttml/line-keys";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Operations ---------------------------------------------------------------
 

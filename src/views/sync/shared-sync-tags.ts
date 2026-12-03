@@ -1,11 +1,11 @@
-import { instanceStart, instancesInLineOrder, keepsOwnTiming } from "insync/group-shared-timing";
-import type { LinkGroup } from "insync/group";
-import { attachedLineIndices } from "insync/instance-enumerate";
-import { instanceName } from "insync/instance-name";
-import type { LyricLine } from "insync/line";
-import { isSyncableLine } from "insync/line-sync-progress";
-import type { SyncCursor } from "insync/sync-cursor";
-import { sharedAnchorAt } from "insync/sync-shared-anchor";
+import type { LinkGroup } from "@braccato/insync/group";
+import { instanceStart, instancesInLineOrder, keepsOwnTiming } from "@braccato/insync/group-shared-timing";
+import { attachedLineIndices } from "@braccato/insync/instance-enumerate";
+import { instanceName } from "@braccato/insync/instance-name";
+import type { LyricLine } from "@braccato/insync/line";
+import { isSyncableLine } from "@braccato/insync/line-sync-progress";
+import type { SyncCursor } from "@braccato/insync/sync-cursor";
+import { sharedAnchorAt } from "@braccato/insync/sync-shared-anchor";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
@@ -57,5 +57,5 @@ function placingInstanceName(lines: readonly LyricLine[], groups: readonly LinkG
 
 // -- Exports ------------------------------------------------------------------
 
-export { laneGroupTags, placingInstanceName };
 export type { LaneGroupTag };
+export { laneGroupTags, placingInstanceName };

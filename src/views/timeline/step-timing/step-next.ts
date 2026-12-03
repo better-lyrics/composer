@@ -1,15 +1,15 @@
-import type { LyricLine } from "insync/line";
+import type { LyricLine } from "@braccato/insync/line";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
+import type { ResolvedAddress } from "@braccato/insync/selection-resolve";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
-import type { SyllableAddress } from "insync/selection-model";
-import type { ResolvedAddress } from "insync/selection-resolve";
 import { nextCursorSlot } from "@/domain/step-timing/step-cursor";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { effectiveFocus, isInFocus } from "@/views/timeline/group-focus";
-import { type StepSkipView, stepSkipView } from "@/views/timeline/step-timing/step-skip-view";
-import { liveStepSelection } from "@/views/timeline/step-timing/step-selection";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { getSplitCharacter } from "@/utils/split-character";
+import { effectiveFocus, isInFocus } from "@/views/timeline/group-focus";
+import { liveStepSelection } from "@/views/timeline/step-timing/step-selection";
+import { type StepSkipView, stepSkipView } from "@/views/timeline/step-timing/step-skip-view";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 
 // -- Types --------------------------------------------------------------------
 

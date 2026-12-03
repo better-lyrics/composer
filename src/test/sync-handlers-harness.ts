@@ -1,10 +1,10 @@
-import { SYNC_START, type SyncAddress, syncAddressAt, syncAddressPosition } from "insync/sync-address";
-import type { SyncCursor } from "insync/sync-cursor";
+import { SYNC_START, type SyncAddress, syncAddressAt, syncAddressPosition } from "@braccato/insync/sync-address";
+import type { SyncCursor } from "@braccato/insync/sync-cursor";
+import { renderHook } from "vitest-browser-react";
 import { useSyncHandlers } from "@/hooks/useSyncHandlers";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import type { SyncState } from "@/utils/sync-helpers";
-import { renderHook } from "vitest-browser-react";
 
 // -- Interfaces ----------------------------------------------------------------
 

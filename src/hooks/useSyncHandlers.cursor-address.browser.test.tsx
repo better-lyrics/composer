@@ -1,6 +1,6 @@
+import { splitWord } from "@braccato/insync/commands/word-structure";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { beforeEach, describe, expect, it } from "vitest";
-import { splitWord } from "insync/commands/word-structure";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { createLine } from "@/test/factories";

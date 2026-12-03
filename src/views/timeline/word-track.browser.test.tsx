@@ -1,8 +1,9 @@
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { applyWordPatch } from "@braccato/insync/word-patch";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -11,7 +12,6 @@ import { fieldUpdates } from "@/test/field-updates";
 import { stepFrames } from "@/test/frame-steps";
 import { render } from "@/test/render";
 import { wordAddress } from "@/test/word-address";
-import { applyWordPatch } from "insync/word-patch";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { WordTrack } from "@/views/timeline/word-track";
 

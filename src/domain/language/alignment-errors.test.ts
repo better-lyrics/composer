@@ -1,9 +1,9 @@
-import { lineFromFields } from "insync/line-from-fields";
-import { getLanguageAlignmentErrorItems } from "insync/language-alignment-errors";
-import type { LyricLine } from "insync/line";
-import { legacyLine } from "@/test/legacy-languages";
+import { getLanguageAlignmentErrorItems } from "@braccato/insync/language-alignment-errors";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { legacyLine } from "@/test/legacy-languages";
 
 describe("getLanguageAlignmentErrorItems", () => {
   it("reports main and background transliteration errors by line", () => {

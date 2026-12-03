@@ -1,11 +1,11 @@
-import type { V3Piece } from "insync/language-v3-languages";
-import { v3Languages, v3WordPieces } from "insync/language-v3-languages";
-import { fieldsOfLine } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { spacedFromWords } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
+import type { V3Piece } from "@braccato/insync/language-v3-languages";
+import { v3Languages, v3WordPieces } from "@braccato/insync/language-v3-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { spacedFromWords } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import type { SavedLineV3 } from "@/lib/saved-project-v3";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Writing ------------------------------------------------------------------
 

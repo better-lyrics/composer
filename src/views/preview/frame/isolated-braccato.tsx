@@ -1,8 +1,8 @@
-import type { Bounds } from "insync/word-bounds";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { useState } from "react";
 import { BraccatoRenderer } from "@/views/preview/braccato-renderer";
 import { BraccatoFrame } from "@/views/preview/frame/braccato-frame";
 import { previewFrameOrigin } from "@/views/preview/frame/preview-frame-protocol";
-import { useState } from "react";
 
 // -- Interfaces ----------------------------------------------------------------
 

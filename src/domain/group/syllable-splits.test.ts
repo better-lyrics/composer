@@ -1,18 +1,18 @@
-import { describe, expect, it } from "vitest";
-import { withEvenSyllableSplits } from "insync/group-syllable-splits";
+import { withEvenSyllableSplits } from "@braccato/insync/group-syllable-splits";
+import type { LyricLine } from "@braccato/insync/line";
 /**
  * @vitest-environment node
  */
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { newWordId } from "insync/word-id";
-import type { WordTiming } from "insync/word-timing";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { describe, expect, it } from "vitest";
 import { createWords } from "@/test/factories";
 import type { FieldPatch } from "@/test/field-updates";
 import { legacyLine, legacyWords } from "@/test/legacy-languages";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 function line(id: string, text: string, words?: Partial<WordTiming>[], extra: FieldPatch = {}): LyricLine {
   return lineFromFields(

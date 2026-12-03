@@ -1,6 +1,6 @@
-import { withNewInstance } from "insync/group-own-timing";
-import { createGroup } from "@/test/factories";
+import { withNewInstance } from "@braccato/insync/group-own-timing";
 import { describe, expect, it } from "vitest";
+import { createGroup } from "@/test/factories";
 
 describe("withNewInstance", () => {
   it("shares a new instance that reuses the index of a removed own-timing instance", () => {

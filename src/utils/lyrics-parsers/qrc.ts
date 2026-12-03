@@ -1,25 +1,25 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import type { Agent } from "insync/agent";
-import { agentIdAt, createPerformerAgents } from "insync/agent-performer-agents";
-import { type LineFields, lineFromFields } from "insync/line-from-fields";
-import { hasAnyTiming } from "insync/line-predicates";
-import { syllablesText } from "insync/line-text";
+import type { Agent } from "@braccato/insync/agent";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { agentIdAt, createPerformerAgents } from "@braccato/insync/agent-performer-agents";
+import { type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { hasAnyTiming } from "@braccato/insync/line-predicates";
+import { syllablesText } from "@braccato/insync/line-text";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import { generateLineId, type ParseResult } from "@braccato/insync/parse-result";
+import { type SpacedWord, spacedText, wordsFromSpaced } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { matchAllLineHeaders, matchAllWordTags, rawLyricContent, stripWordTags } from "@/domain/lyrics-file/qrc-syntax";
-import type { ProjectMetadata } from "insync/metadata";
-import { type SpacedWord, spacedText, wordsFromSpaced } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
 import {
-  MS_PER_SECOND,
   creditExtraKey,
   creditValue,
   decodeCredits,
   isCreditLine,
   isQrcTitleLine,
   isWritingCreditKey,
+  MS_PER_SECOND,
   parseHeaderTags,
   readSingerMarker,
 } from "@/utils/lyrics-parsers/qrc-metadata";
-import { type ParseResult, generateLineId } from "insync/parse-result";
 import { getSplitCharacter } from "@/utils/split-character";
 import { parseXmlDocument } from "@/utils/xml-document";
 

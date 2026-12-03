@@ -1,14 +1,14 @@
-import { drawnSyllables, drawnUntimedSyllables } from "insync/line-drawn-track";
-import type { Agent } from "insync/agent";
-import type { LyricLine, TrackRole } from "insync/line";
-import { exportedBounds } from "insync/line-export";
-import { isWordSynced } from "insync/line-predicates";
-import { backgroundTrack, mainTrack } from "insync/line-track";
-import type { ProjectMetadata } from "insync/metadata";
-import type { Bounds } from "insync/word-bounds";
-import { spacedText } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
-import { withTrailingSpace } from "insync/word-spaces";
+import type { Agent } from "@braccato/insync/agent";
+import type { LyricLine, TrackRole } from "@braccato/insync/line";
+import { drawnSyllables, drawnUntimedSyllables } from "@braccato/insync/line-drawn-track";
+import { exportedBounds } from "@braccato/insync/line-export";
+import { isWordSynced } from "@braccato/insync/line-predicates";
+import { backgroundTrack, mainTrack } from "@braccato/insync/line-track";
+import type { ProjectMetadata } from "@braccato/insync/metadata";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { spacedText } from "@braccato/insync/word-spaced-words";
+import { withTrailingSpace } from "@braccato/insync/word-spaces";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
@@ -115,5 +115,5 @@ function songTags(metadata: ProjectMetadata): string[] {
 
 // -- Exports ------------------------------------------------------------------
 
-export { leadBefore, songTags, writableLines };
 export type { LyricsWriterInput, WritableLine };
+export { leadBefore, songTags, writableLines };

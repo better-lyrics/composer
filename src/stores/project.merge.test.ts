@@ -2,23 +2,23 @@
  * @vitest-environment node
  */
 
+import { pasteLyrics } from "@braccato/insync/commands/edit-text";
+import { addGroup } from "@braccato/insync/commands/group-edits";
+import { mergeSyllableGroup, snapSyllablesFlush } from "@braccato/insync/commands/word-edits";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, type LineFields, lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { splitSyllablePieces, splitWordIntoSyllables } from "@braccato/insync/single-word-syllable-split";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { newWordId } from "@braccato/insync/word-id";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { beforeEach, describe, expect, it } from "vitest";
-import { pasteLyrics } from "insync/commands/edit-text";
-import { addGroup } from "insync/commands/group-edits";
-import { mergeSyllableGroup, snapSyllablesFlush } from "insync/commands/word-edits";
-import { fieldsOfLine, type LineFields, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import { newWordId } from "insync/word-id";
-import type { WordTiming } from "insync/word-timing";
 import { useChoiceStore } from "@/stores/choice-store";
 import { useProjectStore } from "@/stores/project";
 import { createWords } from "@/test/factories";
 import { legacyLine, legacyWords } from "@/test/legacy-languages";
-import { splitSyllablePieces, splitWordIntoSyllables } from "insync/single-word-syllable-split";
 import { mergeSelectedWords } from "@/views/timeline/merge-selected-words";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 beforeEach(() => {
   useProjectStore.getState().reset();

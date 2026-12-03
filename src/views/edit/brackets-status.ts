@@ -1,4 +1,4 @@
-import { pluralWord, pluralize } from "insync/pluralize";
+import { pluralize, pluralWord } from "@braccato/insync/pluralize";
 import type { ParsedLine } from "@/views/edit/parse-lyrics";
 
 // -- Functions ----------------------------------------------------------------

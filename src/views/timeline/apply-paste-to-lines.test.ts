@@ -1,19 +1,19 @@
+import { timeRangeResolver } from "@braccato/insync/group-shared-timing";
+import { pieceOf } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords } from "@braccato/insync/line-track";
+import { withMainTrack, withTrackSpan, withTrackSyllables } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { lineTimingWordId, newWordId } from "@braccato/insync/word-id";
+import { wordFromSpaced } from "@braccato/insync/word-spaced-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
-import { timeRangeResolver } from "insync/group-shared-timing";
-import { pieceOf } from "insync/language-pieces";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText, lineText } from "insync/line-text";
-import { mainTrack, roleWords } from "insync/line-track";
-import { withMainTrack, withTrackSpan, withTrackSyllables } from "insync/line-track-writes";
-import { lineTimingWordId, newWordId } from "insync/word-id";
-import { wordFromSpaced } from "insync/word-spaced-words";
-import type { WordTiming } from "insync/word-timing";
 import { createGroup, createLine, createWords } from "@/test/factories";
 import { patchOf, updatedLine } from "@/test/field-updates";
 import { applyPasteToLines, clipboardInLane, pasteOverlaps } from "@/views/timeline/apply-paste-to-lines";
 import type { ClipboardData } from "@/views/timeline/selection-types";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

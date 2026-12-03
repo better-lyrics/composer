@@ -1,13 +1,13 @@
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import { setWordBoundary } from "@braccato/insync/commands/word-timing";
+import type { LyricLine } from "@braccato/insync/line";
+import { backgroundText } from "@braccato/insync/line-text";
+import { mainTrack } from "@braccato/insync/line-track";
+import { type ResolvedAddress, resolveAddress, toAddress } from "@braccato/insync/selection-resolve";
+import type { BoundaryEdge } from "@braccato/insync/word-boundary";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { IconBracketsContainEnd, IconBracketsContainStart, IconLink } from "@tabler/icons-react";
 import { useCallback, useMemo } from "react";
-import { getAgentColor } from "insync/agent-colors";
-import { setWordBoundary } from "insync/commands/word-timing";
-import type { LyricLine } from "insync/line";
-import { backgroundText } from "insync/line-text";
-import { mainTrack } from "insync/line-track";
-import { type ResolvedAddress, resolveAddress, toAddress } from "insync/selection-resolve";
-import type { BoundaryEdge } from "insync/word-boundary";
-import type { WordTiming } from "insync/word-timing";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { livePlaybackTime, useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
@@ -16,6 +16,7 @@ import { getEffectiveKeysArray, useShortcutBindingsStore } from "@/stores/shortc
 import { Button } from "@/ui/button";
 import { SingerTag } from "@/ui/singer-tag";
 import { formatShortcut } from "@/utils/format-key";
+import { getSplitCharacter } from "@/utils/split-character";
 import { BackgroundTextEditor } from "@/views/timeline/background-text-editor";
 import {
   type GroupHighlight,
@@ -28,7 +29,6 @@ import {
 import { useTimelineDrawnLines } from "@/views/timeline/timeline-drawn-lines";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { formatTime } from "@/views/timeline/utils";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Components ----------------------------------------------------------------
 

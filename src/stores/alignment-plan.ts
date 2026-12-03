@@ -1,21 +1,28 @@
+import type { LineTrack, LyricLine } from "@braccato/insync/line";
+import { bgBounds, mainBounds } from "@braccato/insync/line-bounds";
+import { isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
+import { backgroundText, lineText } from "@braccato/insync/line-text";
+import {
+  backgroundTrack,
+  isSpanTimed,
+  mainTrack,
+  roleWords,
+  timedSyllables,
+  type WordTrack,
+} from "@braccato/insync/line-track";
+import { splitIntoWordsWithMeta } from "@braccato/insync/lyric-words";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import type { AlignmentSegment } from "@/audio/alignment/types";
 import type { LineReading } from "@/domain/alignment/language";
 import { sungTransliteration } from "@/domain/alignment/transliteration";
 import { alignmentWindow, sliceWindow } from "@/domain/alignment/window";
 import {
+  type AlignmentWord,
   alignmentWordParts,
   groupAlignmentWords,
   groupTimedWords,
-  type AlignmentWord,
   type WordInterval,
 } from "@/domain/alignment/words";
-import { bgBounds, mainBounds } from "insync/line-bounds";
-import type { LineTrack, LyricLine } from "insync/line";
-import { isLineSynced, isWordSynced } from "insync/line-predicates";
-import { backgroundText, lineText } from "insync/line-text";
-import { backgroundTrack, isSpanTimed, mainTrack, roleWords, timedSyllables, type WordTrack } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
-import { splitIntoWordsWithMeta } from "insync/lyric-words";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // Which lines a run aligns, and what each one is aligned against.

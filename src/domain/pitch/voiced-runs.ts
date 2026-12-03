@@ -1,5 +1,5 @@
-import { type PitchPoint, type PitchTrack, frameAt, frameTime, isVoicedFrame, semitonesOf } from "@/domain/pitch/track";
-import type { Bounds } from "insync/word-bounds";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { frameAt, frameTime, isVoicedFrame, type PitchPoint, type PitchTrack, semitonesOf } from "@/domain/pitch/track";
 
 // -- Constants ----------------------------------------------------------------
 

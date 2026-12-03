@@ -1,8 +1,8 @@
-import { DEFAULT_AGENTS } from "insync/agent-colors";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { describe, expect, it, vi } from "vitest";
 import { buildProjectBundle } from "@/lib/project-bundle";
 import { parseProjectFileContents } from "@/lib/project-file-read";
 import { SAVED_PROJECT_VERSION, type SavedProject } from "@/lib/saved-project";
-import { describe, expect, it, vi } from "vitest";
 
 // -- Helpers ------------------------------------------------------------------
 

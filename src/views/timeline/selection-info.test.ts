@@ -1,5 +1,5 @@
+import type { SyllableAddress } from "@braccato/insync/selection-model";
 import { describe, expect, it } from "vitest";
-import type { SyllableAddress } from "insync/selection-model";
 import { createGroup, createLine, createWord, createWords } from "@/test/factories";
 import { wordAddress } from "@/test/word-address";
 import {

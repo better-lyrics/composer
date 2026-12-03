@@ -1,10 +1,10 @@
+import type { Agent } from "@braccato/insync/agent";
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import type { LyricLine } from "@braccato/insync/line";
+import { fieldsOfLine, type LineFields } from "@braccato/insync/line-from-fields";
+import { lineText, syllablesText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
-import type { Agent } from "insync/agent";
-import { fieldsOfLine, type LineFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineText, syllablesText } from "insync/line-text";
-import { mainTrack, roleWords, timedSyllables } from "insync/line-track";
 import { useSettingsStore } from "@/stores/settings";
 import { SICKO_MODE_QRC, SICKO_MODE_WRITERS, WANDERLUST_QRC } from "@/test/qrc-fixtures";
 import { parseQrc } from "@/utils/lyrics-parsers/qrc";

@@ -1,18 +1,18 @@
-import { describe, expect, it } from "vitest";
+import type { LyricLine } from "@braccato/insync/line";
 import {
   type BackgroundParams,
   withBackground,
   withManualBackgroundWords,
-  withSeededBackground,
   withoutBackground,
-} from "insync/line-background";
-import { fieldsOfLine, lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { backgroundText } from "insync/line-text";
-import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
+  withSeededBackground,
+} from "@braccato/insync/line-background";
+import { fieldsOfLine, lineFromFields } from "@braccato/insync/line-from-fields";
+import { backgroundText } from "@braccato/insync/line-text";
+import { backgroundTrack, mainTrack, roleWords, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { describe, expect, it } from "vitest";
 import { withFields } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 const line: LyricLine = lineFromFields({ id: "a", text: "hello", agentId: "v1" }, DEFAULT_SPLIT_CHARACTER);
 

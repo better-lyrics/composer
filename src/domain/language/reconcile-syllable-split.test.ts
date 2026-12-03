@@ -1,22 +1,24 @@
-import { withFields } from "@/test/field-updates";
-import { fieldsOfLine } from "insync/line-from-fields";
-import { describe, expect, it } from "vitest";
-import { planTransliterationAlignment } from "insync/language-align";
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { positionalPieces } from "insync/language-pieces";
-import { withoutPieces } from "insync/language-side-pieces";
+import { planTransliterationAlignment } from "@braccato/insync/language-align";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import { positionalPieces } from "@braccato/insync/language-pieces";
 import {
   splitWordIntoWordsKeepingTransliteration,
   splitWordsKeepingTransliteration,
   type WordSplitResult,
-} from "insync/language-reconcile-syllable-split";
-import type { V3TransliterationTrack } from "insync/language-v3-languages";
-import { drawnLanguages, drawnSyllables } from "insync/line-drawn-track";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack, timedSyllables, type WordTrack } from "insync/line-track";
-import { newWordId } from "insync/word-id";
+} from "@braccato/insync/language-reconcile-syllable-split";
+import { withoutPieces } from "@braccato/insync/language-side-pieces";
+import type { V3TransliterationTrack } from "@braccato/insync/language-v3-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnLanguages, drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { fieldsOfLine } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables, type WordTrack } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { isStructurallyEqual } from "@braccato/insync/structural-equal";
+import { newWordId } from "@braccato/insync/word-id";
+import { describe, expect, it } from "vitest";
 import { createWords } from "@/test/factories";
+import { withFields } from "@/test/field-updates";
 import {
   type LegacyWord,
   legacyLanguages,
@@ -24,8 +26,6 @@ import {
   legacyWords,
   piecesOfLegacyWords,
 } from "@/test/legacy-languages";
-import { isStructurallyEqual } from "insync/structural-equal";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

@@ -1,13 +1,13 @@
-import { backgroundTrack, roleWords } from "insync/line-track";
-import { backgroundText } from "insync/line-text";
-import { updatedLine, patchOf } from "@/test/field-updates";
+import type { LineUpdate, LyricLine } from "@braccato/insync/line";
+import { backgroundText } from "@braccato/insync/line-text";
+import { backgroundTrack, roleWords } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { bgWordBoundaryEdit, bgWordRetimeEdit } from "@braccato/insync/timing-bg-word-ops";
+import type { BoundaryEdge } from "@braccato/insync/word-boundary";
 import { describe, expect, it } from "vitest";
-import type { LineUpdate, LyricLine } from "insync/line";
-import type { BoundaryEdge } from "insync/word-boundary";
 import { createLine } from "@/test/factories";
-import { bgOps, retimeInto, makeLine, wordsOps } from "@/test/word-timing-harness";
-import { bgWordBoundaryEdit, bgWordRetimeEdit } from "insync/timing-bg-word-ops";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { patchOf, updatedLine } from "@/test/field-updates";
+import { bgOps, makeLine, retimeInto, wordsOps } from "@/test/word-timing-harness";
 
 describe("createWordTimingOps: setBoundary", () => {
   interface BoundaryCase {

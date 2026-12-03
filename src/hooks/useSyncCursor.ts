@@ -1,22 +1,22 @@
-import type { LyricLine } from "insync/line";
-import type { SyncGranularity } from "insync/line-sync-progress";
-import { syncAddressPosition } from "insync/sync-address";
-import { storedSyncPosition } from "insync/sync-anchor-gesture";
-import { resolveSyncCursor } from "insync/sync-cursor";
-import type { SyncCursor } from "insync/sync-cursor";
+import type { LyricLine } from "@braccato/insync/line";
+import type { SyncGranularity } from "@braccato/insync/line-sync-progress";
+import { syncAddressPosition } from "@braccato/insync/sync-address";
+import { storedSyncPosition } from "@braccato/insync/sync-anchor-gesture";
+import type { SyncCursor } from "@braccato/insync/sync-cursor";
+import { resolveSyncCursor } from "@braccato/insync/sync-cursor";
 import {
-  type SkippedInstance,
   keptReRecording,
   reRecordingAt,
+  type SkippedInstance,
   skippedSharedInstances,
   syncPositionPastSkipped,
-} from "insync/sync-skipped-instances";
+} from "@braccato/insync/sync-skipped-instances";
+import { useMemo } from "react";
 import { useOpenProjectId } from "@/hooks/useOpenProjectId";
 import { openProjectIdSnapshot } from "@/lib/open-project-session";
 import { useProjectStore } from "@/stores/project";
-import type { SyncReRecording, SyncState } from "@/utils/sync-helpers";
-import { useMemo } from "react";
 import { getSplitCharacter } from "@/utils/split-character";
+import type { SyncReRecording, SyncState } from "@/utils/sync-helpers";
 
 // -- Re-recording -------------------------------------------------------------
 

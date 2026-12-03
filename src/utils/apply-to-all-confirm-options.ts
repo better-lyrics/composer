@@ -1,5 +1,5 @@
+import { pluralize } from "@braccato/insync/pluralize";
 import type { ConfirmOptions } from "@/stores/confirm-store";
-import { pluralize } from "insync/pluralize";
 
 // -- Types --------------------------------------------------------------------
 

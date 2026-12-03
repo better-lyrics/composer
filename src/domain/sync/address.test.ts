@@ -1,12 +1,12 @@
-import { decideEditTextAction } from "@/domain/edit-text/decide-edit-text-action";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import { convertLineToWord } from "insync/line-span-to-words";
-import type { LyricLine } from "insync/line";
-import { withRoleWords } from "insync/line-track-writes";
-import { syncAddressAt, syncAddressPosition } from "insync/sync-address";
-import { createLine } from "@/test/factories";
+import type { LyricLine } from "@braccato/insync/line";
+import { convertLineToWord } from "@braccato/insync/line-span-to-words";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { withRoleWords } from "@braccato/insync/line-track-writes";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { syncAddressAt, syncAddressPosition } from "@braccato/insync/sync-address";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { decideEditTextAction } from "@/domain/edit-text/decide-edit-text-action";
+import { createLine } from "@/test/factories";
 
 const SLOW = { id: "y1", text: "Slow ", begin: 1, end: 2 };
 const TIDE = { id: "y2", text: "tide ", begin: 2, end: 3 };

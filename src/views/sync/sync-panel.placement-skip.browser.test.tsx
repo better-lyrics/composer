@@ -1,11 +1,11 @@
-import { roleWords } from "insync/line-track";
+import { roleWords } from "@braccato/insync/line-track";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useAudioStore } from "@/stores/audio";
 import { useSettingsStore } from "@/stores/settings";
 import { render } from "@/test/render";
 import { firstBegin, jumpToRow, key, lineById, load, song, tapAt, undo } from "@/test/shared-timing-sync";
 import { setCurrentTime, setIsPlaying } from "@/test/sync-gesture-helpers";
 import { SyncPanel } from "@/views/sync/sync-panel";
-import { beforeEach, describe, expect, it } from "vitest";
 
 // These tests cover gestures after playback starts, not the count-in before it.
 beforeEach(() => {

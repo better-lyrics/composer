@@ -1,5 +1,7 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { generateTTML } from "@braccato/insync/ttml/write";
 import { describe, expect, it } from "vitest";
-import type { LyricLine } from "insync/line";
 import { linesFromSaved } from "@/lib/saved-project";
 import type { UnisonLyric } from "@/lib/unison/api-types";
 import { matchesLiveLyric } from "@/lib/unison/live-lyric-match";
@@ -8,8 +10,6 @@ import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
 import { FOREIGN_TTML_FIXTURES } from "@/test/ttml-foreign-fixtures";
 import { missingUnmodelledNodes } from "@/test/ttml-unmodelled";
-import { generateTTML } from "insync/ttml/write";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 // -- Helpers ------------------------------------------------------------------
 

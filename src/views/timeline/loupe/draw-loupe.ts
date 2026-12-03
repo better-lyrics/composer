@@ -1,11 +1,11 @@
+import { formatTime } from "@braccato/insync/format-time";
+import type { Bounds } from "@braccato/insync/word-bounds";
 import { pitchRangeBetween } from "@/domain/pitch/line-range";
 import type { PitchTrack } from "@/domain/pitch/track";
 import { voicedRuns } from "@/domain/pitch/voiced-runs";
 import { LOUPE_FIXED, type LoupeSize } from "@/domain/spectrum/loupe-size";
 import type { BeatGrid } from "@/domain/tempo/beat-grid";
 import { type GridLines, gridPoints } from "@/domain/tempo/grid-points";
-import type { Bounds } from "insync/word-bounds";
-import { formatTime } from "insync/format-time";
 import { CANVAS_MONO_LABEL_FONT } from "@/views/timeline/canvas-fonts";
 
 // -- Types --------------------------------------------------------------------
@@ -158,15 +158,15 @@ function drawLoupeEdge(frame: LoupeFrame, seconds: number): void {
 
 // -- Exports ------------------------------------------------------------------
 
+export type { LoupeCanvas, LoupeFrame };
 export {
-  LOUPE_ZOOM,
   colour,
   drawLoupeBeats,
   drawLoupeEdge,
   drawLoupePitch,
   drawLoupePlayhead,
   drawLoupeRuler,
+  LOUPE_ZOOM,
   loupeCanvas,
   xOf,
 };
-export type { LoupeCanvas, LoupeFrame };

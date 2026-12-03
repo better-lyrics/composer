@@ -1,15 +1,15 @@
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, roleWords } from "@braccato/insync/line-track";
 import { useEffect, useRef, useState } from "react";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { lineText } from "insync/line-text";
-import { mainTrack, roleWords } from "insync/line-track";
 import { useProjectStore } from "@/stores/project";
 import { createLine, createWord } from "@/test/factories";
 import { render } from "@/test/render";
 import { wordAddress } from "@/test/word-address";
+import { getSplitCharacter } from "@/utils/split-character";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { WordEditOverlay } from "@/views/timeline/word-edit-overlay";
-import { getSplitCharacter } from "@/utils/split-character";
 
 function firstWordId(lineId: string): string {
   const line = useProjectStore.getState().lines.find((candidate) => candidate.id === lineId);

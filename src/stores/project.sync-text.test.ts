@@ -1,12 +1,12 @@
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, timedSyllables } from "@braccato/insync/line-track";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { commitGesture } from "@braccato/insync/sync-commit-gesture";
 import { beforeEach, describe, expect, it } from "vitest";
-import { lineEditCommand } from "insync/commands/line-edits";
-import { lineText } from "insync/line-text";
-import { mainTrack, timedSyllables } from "insync/line-track";
-import { commitGesture } from "insync/sync-commit-gesture";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
 import { fieldUpdates } from "@/test/field-updates";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
 
 describe("sync incremental tap preserves line.text", () => {
   beforeEach(() => {

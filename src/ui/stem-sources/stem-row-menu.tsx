@@ -1,3 +1,6 @@
+import { formatTime } from "@braccato/insync/format-time";
+import { IconDots, IconReplace, IconTrash, IconUpload } from "@tabler/icons-react";
+import { useState } from "react";
 import type { StemOrigin, StemSlot } from "@/domain/stems/stem-slot";
 import { useConfirm } from "@/stores/confirm-store";
 import { useSeparationStore } from "@/stores/separation";
@@ -7,9 +10,6 @@ import { Menu, type MenuAnchor, MenuHeader, MenuItem } from "@/ui/menu";
 import { menuTriggerProps } from "@/ui/menu-trigger-props";
 import { STEM_LABELS } from "@/ui/stem-labels";
 import { formatFileSize } from "@/utils/format-file-size";
-import { formatTime } from "insync/format-time";
-import { IconDots, IconReplace, IconTrash, IconUpload } from "@tabler/icons-react";
-import { useState } from "react";
 
 // -- Types --------------------------------------------------------------------
 

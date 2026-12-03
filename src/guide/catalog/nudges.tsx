@@ -1,26 +1,26 @@
+import { lineHasInlineParens } from "@braccato/insync/background-vocal-extraction";
+import {
+  IconAbc,
+  IconBrain,
+  IconGauge,
+  IconKeyboard,
+  IconMicrophone,
+  IconRepeat,
+  IconRotateClockwise,
+  IconUnlink,
+  IconUsers,
+  IconZoomIn,
+} from "@tabler/icons-react";
+import { keyBadge, keys } from "@/guide/catalog/keys";
 import { MOVING_OVER_NUDGE_COPY } from "@/guide/catalog/nudge-copy-moving-over";
 import { TIMELINE_NUDGE_COPY } from "@/guide/catalog/nudge-copy-timeline";
 import { TRANSPORT_NUDGE_COPY } from "@/guide/catalog/nudge-copy-transport";
 import { GUIDE_NUDGE_TRIGGERS } from "@/guide/catalog/nudge-triggers";
-import { keyBadge, keys } from "@/guide/catalog/keys";
 import { NudgeAmount } from "@/guide/catalog/setting-values";
 import type { GuideNudge, GuideNudgeCopy } from "@/guide/catalog/types";
 import { isAutoAlignAvailable } from "@/stores/alignment";
 import { slowerPlaybackRate, useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
-import { lineHasInlineParens } from "insync/background-vocal-extraction";
-import {
-  IconAbc,
-  IconBrain,
-  IconKeyboard,
-  IconMicrophone,
-  IconRepeat,
-  IconRotateClockwise,
-  IconGauge,
-  IconUnlink,
-  IconUsers,
-  IconZoomIn,
-} from "@tabler/icons-react";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Copy ---------------------------------------------------------------------

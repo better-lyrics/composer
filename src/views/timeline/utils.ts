@@ -1,15 +1,15 @@
-import { drawnSyllables } from "insync/line-drawn-track";
-import { lineInstanceKey } from "insync/instance-key";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { mainTrack, trackRole } from "insync/line-track";
-import { withMainTrack, withTrackSyllables } from "insync/line-track-writes";
-import type { ResolvedAddress } from "insync/selection-resolve";
-import { formatTime as formatTimeBase } from "insync/format-time";
-import { distributeWordsInLine } from "insync/lyric-words";
-import { type GroupFocus, effectiveFocus, isInFocus } from "@/views/timeline/group-focus";
-import { lineRowHeight } from "@/views/timeline/row-geometry";
+import { formatTime as formatTimeBase } from "@braccato/insync/format-time";
+import { lineInstanceKey } from "@braccato/insync/instance-key";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { lineText } from "@braccato/insync/line-text";
+import { mainTrack, trackRole } from "@braccato/insync/line-track";
+import { withMainTrack, withTrackSyllables } from "@braccato/insync/line-track-writes";
+import { distributeWordsInLine } from "@braccato/insync/lyric-words";
+import type { ResolvedAddress } from "@braccato/insync/selection-resolve";
 import { getSplitCharacter } from "@/utils/split-character";
+import { effectiveFocus, type GroupFocus, isInFocus } from "@/views/timeline/group-focus";
+import { lineRowHeight } from "@/views/timeline/row-geometry";
 
 // -- Functions -----------------------------------------------------------------
 

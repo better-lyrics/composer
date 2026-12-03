@@ -1,10 +1,10 @@
 /**
  * @vitest-environment node
  */
-import { insertEmptyLine } from "insync/commands/line-edits";
+import { insertEmptyLine } from "@braccato/insync/commands/line-edits";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { createLine } from "@/test/factories";
-import { beforeEach, describe, expect, it } from "vitest";
 
 beforeEach(() => {
   useProjectStore.getState().reset();

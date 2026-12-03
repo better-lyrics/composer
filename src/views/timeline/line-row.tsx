@@ -1,20 +1,20 @@
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import { belongsToInstance } from "@braccato/insync/instance-predicates";
+import type { LyricLine } from "@braccato/insync/line";
+import { drawnPieces, drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { mainTrack } from "@braccato/insync/line-track";
+import type { WordTiming } from "@braccato/insync/word-timing";
 import { memo, useCallback } from "react";
-import { getAgentColor } from "insync/agent-colors";
-import { belongsToInstance } from "insync/instance-predicates";
-import type { LyricLine } from "insync/line";
-import { drawnPieces, drawnSyllables } from "insync/line-drawn-track";
-import { mainTrack } from "insync/line-track";
-import type { WordTiming } from "insync/word-timing";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
 import { cn } from "@/utils/cn";
+import { getSplitCharacter } from "@/utils/split-character";
 import { GutterAgentPicker } from "@/views/timeline/gutter-agent-picker";
 import { EmptyBgTrack, EmptyWordTrack } from "@/views/timeline/line-row-empty-tracks";
 import { PitchLane } from "@/views/timeline/pitch/pitch-lane";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useRowResize } from "@/views/timeline/use-row-resize";
 import { WordTrack } from "@/views/timeline/word-track";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types ---------------------------------------------------------------------
 
@@ -173,5 +173,6 @@ const LineRow: React.FC<LineRowProps> = ({ line, lineIndex, duration, onUpdateWo
 // -- Exports -------------------------------------------------------------------
 
 const MemoizedLineRow = memo(LineRow);
+
 export type { LineWordUpdate };
 export { MemoizedLineRow as LineRow };

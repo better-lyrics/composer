@@ -1,18 +1,18 @@
-import type { Bounds } from "insync/word-bounds";
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { frameTime } from "@/lib/frame-loop";
 import { noteGuideSignal } from "@/lib/guide-signals";
 import { useAudioStore } from "@/stores/audio";
-import { AUDIO_STORE_PLAYBACK } from "@/views/preview/renderer-playback";
 import { cn } from "@/utils/cn";
 import {
   type FrameClock,
   type FromFrameMessage,
-  type ToFrameMessage,
   messageKind,
   previewFrameUrl,
+  type ToFrameMessage,
 } from "@/views/preview/frame/preview-frame-protocol";
-import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
+import { AUDIO_STORE_PLAYBACK } from "@/views/preview/renderer-playback";
 
 // -- Interfaces ----------------------------------------------------------------
 

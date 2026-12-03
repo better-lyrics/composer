@@ -1,5 +1,5 @@
+import { languageName } from "@braccato/insync/project-language";
 import { coversLanguage, isLongCoverage } from "@/domain/alignment/language";
-import { languageName } from "insync/project-language";
 import { cn } from "@/utils/cn";
 
 // -- Interfaces ----------------------------------------------------------------

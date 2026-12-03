@@ -1,9 +1,9 @@
-import { exportProgress } from "insync/line-export";
+import { exportProgress } from "@braccato/insync/line-export";
 import type { ProjectTab } from "@/domain/project/tab";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { getSplitCharacter } from "@/utils/split-character";
+import { useTimelineStore } from "@/views/timeline/timeline-store";
 
 // -- Types --------------------------------------------------------------------
 

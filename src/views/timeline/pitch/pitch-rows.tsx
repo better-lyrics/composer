@@ -1,7 +1,9 @@
+import type { Bounds } from "@braccato/insync/word-bounds";
+import { useReducedMotion } from "motion/react";
+import { createContext, type RefObject, useContext, useEffect, useMemo, useRef } from "react";
 import type { PitchLineMode } from "@/domain/pitch/pitch-line-mode";
 import { songWordCoverage } from "@/domain/pitch/spill";
 import type { PitchTrack } from "@/domain/pitch/track";
-import type { Bounds } from "insync/word-bounds";
 import { cancelNextFrame, nextFrame } from "@/lib/frame-loop";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
@@ -10,8 +12,6 @@ import { claimArrival, forgetArrival, playPitchArrival } from "@/views/timeline/
 import { pitchSession } from "@/views/timeline/pitch/pitch-session";
 import { SIZED_ROWS_PROPS } from "@/views/timeline/scroll-size-mutation";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
-import { useReducedMotion } from "motion/react";
-import { type RefObject, createContext, useContext, useEffect, useMemo, useRef } from "react";
 
 // -- Types ---------------------------------------------------------------------
 
@@ -91,5 +91,5 @@ function usePitchRows(): PitchRows | null {
 
 // -- Exports -------------------------------------------------------------------
 
-export { PitchRowsScope, usePitchRows };
 export type { PitchRows };
+export { PitchRowsScope, usePitchRows };

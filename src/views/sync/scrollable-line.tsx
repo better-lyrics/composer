@@ -1,19 +1,19 @@
-import { getAgentColor } from "insync/agent-colors";
-import { computeSyllableGroups } from "insync/word-syllable-groups";
-import type { Syllable } from "insync/line";
-import type { WordTiming } from "insync/word-timing";
+import { getAgentColor } from "@braccato/insync/agent-colors";
+import type { Syllable } from "@braccato/insync/line";
+import { splitIntoWords } from "@braccato/insync/lyric-words";
+import { withoutSplitCharacter } from "@braccato/insync/split-character-text";
+import { computeSyllableGroups } from "@braccato/insync/word-syllable-groups";
+import type { WordTiming } from "@braccato/insync/word-timing";
+import { IconLink } from "@tabler/icons-react";
+import { memo, useMemo } from "react";
 import { useSettingsStore } from "@/stores/settings";
-import { withoutSplitCharacter } from "insync/split-character-text";
-import { splitIntoWords } from "insync/lyric-words";
+import { cn } from "@/utils/cn";
+import { getSplitCharacter } from "@/utils/split-character";
 import { focusedControlOwnsKey } from "@/utils/typing-target";
 import { SyllableGroup } from "@/views/sync/syllable-group";
 import { TimeNudgeInput } from "@/views/sync/time-nudge-input";
 import type { SyllableSplitHandler } from "@/views/sync/use-syllable-splitter-state";
 import { type WordHandlers, WordRenderer } from "@/views/sync/word-renderer";
-import { IconLink } from "@tabler/icons-react";
-import { memo, useMemo } from "react";
-import { cn } from "@/utils/cn";
-import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Interfaces ---------------------------------------------------------------
 
@@ -373,5 +373,5 @@ const ScrollableLine = memo(ScrollableLineInner, (prev, next) => {
 
 // -- Exports ------------------------------------------------------------------
 
-export { ScrollableLine };
 export type { ScrollableLineLinkInfo };
+export { ScrollableLine };

@@ -1,5 +1,5 @@
+import { formatTime } from "@braccato/insync/format-time";
 import type { RankedMatch } from "@/domain/musicbrainz/rank-matches";
-import { formatTime } from "insync/format-time";
 
 // -- Labels -------------------------------------------------------------------
 

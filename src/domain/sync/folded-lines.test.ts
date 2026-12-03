@@ -1,10 +1,10 @@
-import { withFields } from "@/test/field-updates";
-import type { LinkGroup } from "insync/group";
-import type { LyricLine } from "insync/line";
-import { foldedLineIds } from "insync/sync-folded-lines";
-import { createGroup, createLine } from "@/test/factories";
+import type { LinkGroup } from "@braccato/insync/group";
+import type { LyricLine } from "@braccato/insync/line";
+import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
+import { foldedLineIds } from "@braccato/insync/sync-folded-lines";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SPLIT_CHARACTER } from "insync/split-character-text";
+import { createGroup, createLine } from "@/test/factories";
+import { withFields } from "@/test/field-updates";
 
 const chorus = (instanceIdx: number, templateLineIdx: number, begin?: number) =>
   createLine({

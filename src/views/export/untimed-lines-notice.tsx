@@ -1,8 +1,8 @@
-import { exportProgress } from "insync/line-export";
+import { exportProgress } from "@braccato/insync/line-export";
+import { pluralize } from "@braccato/insync/pluralize";
+import { IconClockExclamation, IconHandClick } from "@tabler/icons-react";
 import { useProjectStore } from "@/stores/project";
 import { Button } from "@/ui/button";
-import { pluralize } from "insync/pluralize";
-import { IconClockExclamation, IconHandClick } from "@tabler/icons-react";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Component ----------------------------------------------------------------

@@ -1,28 +1,28 @@
+import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
+import { describe, expect, it } from "vitest";
 import { listStemJobs, putStem } from "@/audio/separation/stem-store";
-import { DEFAULT_AGENTS } from "insync/agent-colors";
 import {
   APP_STATE_STORE_NAME,
+  getFromStore,
   PROJECT_INDEX_STORE_NAME,
   PROJECT_RECORD_STORE_NAME,
   PROJECT_STORE_NAME,
-  getFromStore,
   setInStore,
 } from "@/lib/persistence-idb";
 import { removeProjectData, saveProjectRecord } from "@/lib/project-repository";
 import {
-  LEGACY_PROJECT_KEY,
-  OPEN_PROJECT_KEY,
   clearAllProjects,
   getOpenProjectId,
+  LEGACY_PROJECT_KEY,
   listProjectRecords,
   loadProjectRecord,
+  OPEN_PROJECT_KEY,
   onProjectsCleared,
 } from "@/lib/project-storage";
-import { ProjectDeletedError, isProjectDeleted } from "@/lib/project-tombstones";
+import { isProjectDeleted, ProjectDeletedError } from "@/lib/project-tombstones";
 import type { SavedProjectV3 } from "@/lib/saved-project";
 import { allowConsole } from "@/test/console-guard";
 import { seedStoredProject, songTitled } from "@/test/projects";
-import { describe, expect, it } from "vitest";
 
 function project(): SavedProjectV3 {
   return {

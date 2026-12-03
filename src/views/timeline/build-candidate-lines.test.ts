@@ -2,17 +2,17 @@
  * @vitest-environment node
  */
 
-import { languageSourceFingerprint } from "insync/language-fingerprint";
-import { trackPieces } from "insync/language-pieces";
-import { lineFromFields } from "insync/line-from-fields";
-import type { LyricLine } from "insync/line";
-import { lineText } from "insync/line-text";
-import { useSettingsStore } from "@/stores/settings";
-import type { SyllableAddress } from "insync/selection-model";
+import { languageSourceFingerprint } from "@braccato/insync/language-fingerprint";
+import { trackPieces } from "@braccato/insync/language-pieces";
+import type { LyricLine } from "@braccato/insync/line";
+import { lineFromFields } from "@braccato/insync/line-from-fields";
+import { lineText } from "@braccato/insync/line-text";
+import { lineWordSelections } from "@braccato/insync/selection-line-selections";
+import type { SyllableAddress } from "@braccato/insync/selection-model";
 import { describe, expect, it } from "vitest";
-import { buildCandidateLines } from "./build-candidate-lines";
-import { lineWordSelections } from "insync/selection-line-selections";
+import { useSettingsStore } from "@/stores/settings";
 import { getSplitCharacter } from "@/utils/split-character";
+import { buildCandidateLines } from "./build-candidate-lines";
 
 const lineA: LyricLine = lineFromFields(
   {

@@ -1,9 +1,9 @@
-import { pitchLineKeyframes, pitchLineMotion } from "@/utils/animationVariants";
+import type { Bounds } from "@braccato/insync/word-bounds";
 import type { PitchRange } from "@/domain/pitch/line-range";
 import type { PitchPoint, PitchTrack } from "@/domain/pitch/track";
 import { backgroundLaneRuns, voicedRuns } from "@/domain/pitch/voiced-runs";
 import type { Rgb } from "@/domain/spectrum/palettes";
-import type { Bounds } from "insync/word-bounds";
+import { pitchLineKeyframes, pitchLineMotion } from "@/utils/animationVariants";
 import { wordBlockWidth } from "@/views/timeline/row-geometry";
 
 // -- Types ---------------------------------------------------------------------
@@ -203,5 +203,5 @@ function fadeOutSnapshot(canvas: HTMLCanvasElement, ghost: HTMLCanvasElement, du
 
 // -- Exports -------------------------------------------------------------------
 
-export { drawPitchLane, drawSungLane, fadeOutSnapshot, laneRuns, laneWindow };
 export type { LaneWord, PitchLaneKind };
+export { drawPitchLane, drawSungLane, fadeOutSnapshot, laneRuns, laneWindow };
