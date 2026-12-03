@@ -6,11 +6,13 @@ import { downloadUrl, sanitizeFileName } from "@/lib/download-file";
 import { useConfirm } from "@/stores/confirm-store";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
+import type { ImportedStemDetails } from "@/stores/stem-sources";
 import { IconButton } from "@/ui/icon-button";
 import { KEEPS_POPOVERS_OPEN_PROPS } from "@/ui/keeps-popovers-open";
 import { Menu, type MenuAnchor, MenuHeader, MenuItem } from "@/ui/menu";
 import { menuTriggerProps } from "@/ui/menu-trigger-props";
 import { STEM_LABELS } from "@/ui/stem-labels";
+import { fileExtensionLabel, fileNameWithoutExtension } from "@/utils/file-name";
 import { formatFileSize } from "@/utils/format-file-size";
 
 // -- Types --------------------------------------------------------------------
@@ -19,6 +21,14 @@ interface StemRowMenuProps {
   slot: StemSlot;
   origin: StemOrigin;
   onImportFile: (slot: StemSlot) => void;
+}
+
+// -- Functions ----------------------------------------------------------------
+
+// MP3 and raw AAC imports are stored as WAV, so the name must not promise the original format.
+function importedFileName({ name, type }: ImportedStemDetails): string {
+  if (type !== "audio/wav" || fileExtensionLabel(name, "") === "WAV") return name;
+  return `${fileNameWithoutExtension(name)}.wav`;
 }
 
 // -- Components ---------------------------------------------------------------
@@ -56,8 +66,7 @@ const StemRowMenu: React.FC<StemRowMenuProps> = ({ slot, origin, onImportFile })
     const url = useSeparationStore.getState().stemUrls[slot];
     if (!url) return;
     const songTitle = sanitizeFileName(useProjectStore.getState().metadata.title, "song");
-    const separatedName = `${songTitle} (${lowerLabel}).wav`;
-    downloadUrl(url, origin === "imported" && details ? details.name : separatedName);
+    downloadUrl(url, origin === "imported" && details ? importedFileName(details) : `${songTitle} (${lowerLabel}).wav`);
   };
 
   const downloadItem = <MenuItem icon={IconDownload} label={`Download ${lowerLabel}`} onSelect={downloadStem} />;

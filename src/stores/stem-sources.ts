@@ -1,7 +1,7 @@
 import { projectStemJobKey } from "@/audio/separation/stem-job-liveness";
 import { getStem, hasStems, stemJobKey, stemLookupOrder } from "@/audio/separation/stem-store";
-import { storedDataBytes } from "@/domain/storage/stored-data";
 import { STEM_SLOTS, type StemOrigin, type StemSlot } from "@/domain/stems/stem-slot";
+import { storedDataBytes } from "@/domain/storage/stored-data";
 import { loadProjectStems, stemFile } from "@/lib/project-stems";
 import type { AudioSource } from "@/stores/audio";
 import type { VocalModelVariant } from "@/stores/settings";
@@ -10,6 +10,7 @@ import type { VocalModelVariant } from "@/stores/settings";
 
 interface ImportedStemDetails {
   name: string;
+  type: string;
   durationSeconds: number;
   bytes: number;
 }
@@ -73,7 +74,12 @@ async function resolveStems(
       file: stemFile(stem),
       origin: stem.origin,
       key: `${projectId}|${slot}|r${stem.revision}`,
-      details: { name: stem.name, durationSeconds: stem.durationSeconds, bytes: storedDataBytes(stem.data) },
+      details: {
+        name: stem.name,
+        type: stem.type,
+        durationSeconds: stem.durationSeconds,
+        bytes: storedDataBytes(stem.data),
+      },
     };
   }
   return { jobKey: projectStemJobKey(projectId, stems.slots.vocals?.revision ?? 0), slots };
@@ -81,5 +87,5 @@ async function resolveStems(
 
 // -- Exports ------------------------------------------------------------------
 
-export { resolveStems, songKeyFor };
 export type { ImportedStemDetails, ResolvedStem };
+export { resolveStems, songKeyFor };
