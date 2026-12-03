@@ -23,7 +23,7 @@
     "doctor": "npx --yes react-doctor@latest ."
   },
   "dependencies": {
-    "@braccato/core": "2.0.0-beta.9",
+    "@braccato/core": "2.0.0-beta.15",
     "@braccato/highlight": "^0.3.2",
     "@braccato/insync": "^0.1.0",
     "@braccato/parsers": "^0.4.3",
