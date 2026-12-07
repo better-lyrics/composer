@@ -129,7 +129,7 @@ const MineRowContent: React.FC<MineRowProps> = ({ now, ...props }) => {
           {item.artist} ・ {unisonSyncLabel(item.syncType)}
         </p>
       </div>
-      <ScoreLabel score={item.score} voteCount={item.voteCount} />
+      <ScoreLabel score={item.effectiveScore} voteCount={item.voteCount} />
       <ConfidenceMeter confidence={item.confidence} label="short" />
       <div className="grid justify-items-end items-center *:[grid-area:1/1]">
         <span

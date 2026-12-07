@@ -71,7 +71,7 @@ function useLibraryUnison(entries: readonly ProjectIndexEntry[], sortsByUnison: 
           const item = entry.unisonLyricId ? lyrics?.byId.get(entry.unisonLyricId) : undefined;
           if (!item) return [];
           const standing: UnisonStanding = {
-            score: item.score,
+            score: item.effectiveScore,
             voteCount: item.voteCount,
             changedAt: item.revision.updatedAt,
             sentAt: item.createdAt,

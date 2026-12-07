@@ -5,7 +5,7 @@ import { type UnisonLyricSnapshot, type UnisonStatus, unisonStatus } from "@/dom
 // -- Types ---------------------------------------------------------------------
 
 interface UnisonLibraryLyric extends UnisonLyricSnapshot {
-  score: number;
+  effectiveScore: number;
   voteCount: number;
 }
 
@@ -30,7 +30,8 @@ type ProjectUnisonFields = Pick<ProjectIndexEntry, "unisonLyricId" | "lineCount"
 function projectUnisonState(project: ProjectUnisonFields, lyrics: UnisonLibraryLyrics | null): ProjectUnisonState {
   if (!project.unisonLyricId) return projectStage(project) === "synced" ? { kind: "ready" } : { kind: "not-submitted" };
   const lyric = lyrics?.byId.get(project.unisonLyricId);
-  if (lyric) return { kind: "linked", status: unisonStatus(lyric), score: lyric.score, voteCount: lyric.voteCount };
+  if (lyric)
+    return { kind: "linked", status: unisonStatus(lyric), score: lyric.effectiveScore, voteCount: lyric.voteCount };
   if (lyrics?.suggestionIds.has(project.unisonLyricId)) return { kind: "suggestion" };
   if (lyrics?.complete && !lyrics.unresolvedIds.has(project.unisonLyricId))
     return { kind: "linked", status: "removed", score: null, voteCount: 0 };

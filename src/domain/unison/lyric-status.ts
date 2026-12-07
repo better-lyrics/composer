@@ -24,7 +24,8 @@ function unisonStatus(lyric: UnisonLyricSnapshot | null): UnisonStatus {
 }
 
 function formatScore(score: number): string {
-  return score > 0 ? `+${score}` : String(score);
+  const rounded = Number(score.toFixed(2)) || 0;
+  return rounded > 0 ? `+${rounded}` : String(rounded);
 }
 
 // -- Exports -------------------------------------------------------------------
