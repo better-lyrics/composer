@@ -11,7 +11,7 @@ import { fetchMinePages } from "@/lib/unison/endpoints";
 
 type LibraryLyric = Pick<
   UnisonMineItem,
-  "id" | "videoId" | "score" | "voteCount" | "hidden" | "marks" | "revision" | "createdAt"
+  "id" | "videoId" | "effectiveScore" | "voteCount" | "hidden" | "marks" | "revision" | "createdAt"
 >;
 
 type LinkedLookup = { found: "own"; lyric: LibraryLyric } | { found: "suggestion" | "removed" | "unresolved" };

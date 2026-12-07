@@ -36,7 +36,7 @@ interface VersionRowProps {
 const VersionRow: React.FC<VersionRowProps> = ({ version, now, onLink }) => (
   <li className="flex items-center gap-3 h-10 pl-3 pr-1.5 rounded-[10px] bg-(--layer-1)">
     <span className="flex-1 min-w-0 truncate text-[13px] text-(--label)">{versionLabel(version, now)}</span>
-    <ScoreLabel score={version.score} voteCount={version.voteCount} />
+    <ScoreLabel score={version.effectiveScore} voteCount={version.voteCount} />
     <Button size="sm" variant="secondary" onClick={() => onLink(version.id)} className="shrink-0">
       Link
     </Button>

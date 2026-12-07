@@ -28,7 +28,7 @@ const COLLATOR = new Intl.Collator(undefined, { sensitivity: "base", numeric: tr
 
 function compareMine(key: MineSortKey, a: UnisonMineItem, b: UnisonMineItem): number {
   if (key === "song") return COLLATOR.compare(a.song, b.song) || COLLATOR.compare(a.artist, b.artist);
-  if (key === "score") return a.score - b.score || a.voteCount - b.voteCount;
+  if (key === "score") return a.effectiveScore - b.effectiveScore || a.voteCount - b.voteCount;
   if (key === "updated") return a.revision.updatedAt - b.revision.updatedAt;
   return CONFIDENCE_ORDER[a.confidence] - CONFIDENCE_ORDER[b.confidence];
 }

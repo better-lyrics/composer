@@ -119,7 +119,7 @@ const FoundCard: React.FC<FoundCardProps> = ({ lyric, status, keyId, videos }) =
     >
       {owned && <ActionHint status={status} />}
       <div className="flex items-center justify-between gap-3">
-        <ScoreLabel score={lyric.score} voteCount={lyric.voteCount} />
+        <ScoreLabel score={lyric.effectiveScore} voteCount={lyric.voteCount} />
         <ConfidenceMeter confidence={lyric.confidence} label="long" />
       </div>
       {videos}

@@ -47,7 +47,7 @@ const SearchRow: React.FC<SearchRowProps> = ({ result, own, opening, onOpen }) =
         {result.submitter && ` ・ by ${result.submitter.displayName}`}
       </p>
     </div>
-    <ScoreLabel score={result.score} voteCount={result.voteCount} />
+    <ScoreLabel score={result.effectiveScore} voteCount={result.voteCount} />
     <ConfidenceMeter confidence={result.confidence} label="short" />
     <div className="grid justify-items-end items-center *:[grid-area:1/1]">
       <span className={cn("text-[13px] text-(--muted) whitespace-nowrap", ROW_AT_REST)}>
