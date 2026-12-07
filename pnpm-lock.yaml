@@ -14,8 +14,8 @@ importers:
   .:
     dependencies:
       '@braccato/core':
-        specifier: 2.0.0-beta.15
-        version: 2.0.0-beta.15
+        specifier: 2.0.0-beta.16
+        version: 2.0.0-beta.16
       '@braccato/highlight':
         specifier: ^0.3.2
         version: 0.3.2
@@ -383,8 +383,8 @@ packages:
   '@borewit/text-codec@0.2.3':
     resolution: {integrity: sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==}
 
-  '@braccato/core@2.0.0-beta.15':
-    resolution: {integrity: sha512-ZMI5GLJ6Y1kSWBFDzIN7dpvwHIKNj6gAMb4O9d+b6X/kkld5h26bYQzpp/6/8uWsXnGRH0t5kB4b/VwXPGEfdw==}
+  '@braccato/core@2.0.0-beta.16':
+    resolution: {integrity: sha512-PvpE5mIkX/xVVoNVigKTmLQlRc0Ti4yVqAJX1ZRip6K18Y5HXa4nkAcXnkdoVszIMkVGyvLmYV2yYT+o2QPPnA==}
 
   '@braccato/highlight@0.3.2':
     resolution: {integrity: sha512-1ZbgvqOhp3jsNnFbduyZdJRGMy78qv8JJyu64Zq//vld7aE4pk9HssAhitrh9eK8ByItM1U0RGOAroN+AxWIjg==}
@@ -3039,7 +3039,7 @@ snapshots:
 
   '@borewit/text-codec@0.2.3': {}
 
-  '@braccato/core@2.0.0-beta.15':
+  '@braccato/core@2.0.0-beta.16':
     dependencies:
       '@braccato/types': 1.1.0
 
