@@ -47,7 +47,7 @@ describe("audioTagsToMetadata", () => {
   describe("edge cases", () => {
     it("omits absent fields", () => expect(audioTagsToMetadata({})).toEqual({}));
 
-    it("drops an invalid isrc", () => expect(audioTagsToMetadata({ isrc: ["nope"] })).toEqual({}));
+    it("drops an invalid isrc", () => expect(audioTagsToMetadata({ isrcs: ["nope"] })).toEqual({}));
 
     it("prefers common.artists over common.artist", () => {
       expect(audioTagsToMetadata({ artists: ["A", "B"], artist: "A; B" }).artists).toEqual(["A", "B"]);
@@ -66,11 +66,11 @@ describe("audioTagsToMetadata", () => {
     });
 
     it("normalizes a lowercase isrc to uppercase", () => {
-      expect(audioTagsToMetadata({ isrc: ["usqx91700001"] }).isrc).toBe("USQX91700001");
+      expect(audioTagsToMetadata({ isrcs: ["usqx91700001"] }).isrc).toBe("USQX91700001");
     });
 
     it("picks the first valid isrc when multiple are present", () => {
-      expect(audioTagsToMetadata({ isrc: ["nope", "USQX91700001", "USQX91700002"] }).isrc).toBe("USQX91700001");
+      expect(audioTagsToMetadata({ isrcs: ["nope", "USQX91700001", "USQX91700002"] }).isrc).toBe("USQX91700001");
     });
   });
 
@@ -80,9 +80,9 @@ describe("audioTagsToMetadata", () => {
     });
 
     it("does not mutate the input common object", () => {
-      const common = { artists: ["A", ""], isrc: ["usqx91700001"] };
+      const common = { artists: ["A", ""], isrcs: ["usqx91700001"] };
       audioTagsToMetadata(common);
-      expect(common).toEqual({ artists: ["A", ""], isrc: ["usqx91700001"] });
+      expect(common).toEqual({ artists: ["A", ""], isrcs: ["usqx91700001"] });
     });
   });
 });

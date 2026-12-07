@@ -10,7 +10,7 @@ function audioTagsToMetadata(common: Partial<ICommonTagsResult>): Partial<Projec
   const artists = common.artists?.filter(Boolean) ?? (common.artist ? [common.artist] : []);
   if (artists.length) out.artists = artists;
   if (common.album) out.album = common.album;
-  const isrc = common.isrc?.map(normalizeIsrc).find(Boolean);
+  const isrc = common.isrcs?.map(normalizeIsrc).find(Boolean);
   if (isrc) out.isrc = isrc;
   return out;
 }
