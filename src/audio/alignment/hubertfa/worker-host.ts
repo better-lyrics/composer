@@ -6,7 +6,7 @@ import type {
   LineRequest,
   OutboundMessage,
 } from "@/audio/alignment/hubertfa/worker-protocol";
-import { noticeCpuFallback } from "@/audio/cpu-fallback-notice";
+import { noticeCpuFallback, resetCpuFallback } from "@/audio/cpu-fallback-notice";
 import { endWorkerCleanly } from "@/audio/end-worker";
 import type { Backend } from "@/audio/ort-runtime";
 
@@ -108,6 +108,7 @@ class AlignmentWorker {
     onProgress?: (loaded: number, total: number) => void,
     japanese = false,
   ): Promise<{ backend: Backend; findsLines: boolean }> {
+    resetCpuFallback("alignment");
     const promise = this.request({ type: "init", assets, japanese }, [], onProgress);
     this.armInitTimeout();
     const msg = await promise;

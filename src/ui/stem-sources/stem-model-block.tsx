@@ -1,7 +1,7 @@
 import { VOCAL_MODEL_APPROX_BYTES } from "@/audio/separation/model-registry";
 import type { SeparationError, UnloadingModel } from "@/audio/separation/types";
 import { STEM_SLOTS } from "@/domain/stems/stem-slot";
-import { useRoformerSupport } from "@/hooks/useRoformerSupport";
+import { useRoformerSupport } from "@/hooks/useGpuChoice";
 import { useSeparationStore } from "@/stores/separation";
 import { useSettingsStore } from "@/stores/settings";
 import { Button } from "@/ui/button";
@@ -68,6 +68,7 @@ const StemProgress: React.FC<{ downloading: boolean; fills: string; approxBytes:
         meta={downloading ? formatMegabytesOf(progress.loaded, progress.total || approxBytes) : `${pct}%`}
         pct={pct}
         note={keepsImported && "Your imported stems stay as they are."}
+        device={downloading ? undefined : "separation"}
         onCancel={onCancel}
       />
     </div>

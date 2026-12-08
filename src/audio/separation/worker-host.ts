@@ -1,4 +1,4 @@
-import { noticeCpuFallback } from "@/audio/cpu-fallback-notice";
+import { noticeCpuFallback, resetCpuFallback } from "@/audio/cpu-fallback-notice";
 import { endWorkerCleanly } from "@/audio/end-worker";
 import type { HtdemucsVariant } from "@/audio/separation/model-registry";
 import type { ProcessOptions, ProcessResult } from "@/audio/separation/vocal-separator";
@@ -131,6 +131,7 @@ class SeparationWorker {
   }
 
   async init(opts: InitOptions): Promise<void> {
+    resetCpuFallback("separation");
     await new Promise<unknown>((resolve, reject) => {
       this.currentResolve = resolve;
       this.currentReject = reject;

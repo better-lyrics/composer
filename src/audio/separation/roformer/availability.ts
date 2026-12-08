@@ -1,16 +1,9 @@
-import { type BackendChoice, chooseBackend } from "@/audio/separation/backend-selection";
+import { probeGpu } from "@/audio/gpu-probe";
+import type { BackendChoice } from "@/audio/separation/backend-selection";
 
 // -- Types --------------------------------------------------------------------
 
 type RoformerSupport = { supported: true } | { supported: false; reason: string };
-
-// -- Constants ----------------------------------------------------------------
-
-const LOG_PREFIX = "[roformer]";
-
-// -- State --------------------------------------------------------------------
-
-let supportPromise: Promise<RoformerSupport> | null = null;
 
 // -- Functions ----------------------------------------------------------------
 
@@ -24,16 +17,10 @@ function roformerSupport(choice: BackendChoice): RoformerSupport {
 
 /** Whether this browser and GPU can run the model, probed once per page load. */
 function probeRoformerSupport(): Promise<RoformerSupport> {
-  supportPromise ??= chooseBackend(false)
-    .then(roformerSupport)
-    .catch((err: unknown) => {
-      console.warn(LOG_PREFIX, "could not probe WebGPU", err);
-      return { supported: false, reason: "Couldn't check this GPU for WebGPU support." } as const;
-    });
-  return supportPromise;
+  return probeGpu().then(roformerSupport);
 }
 
 // -- Exports ------------------------------------------------------------------
 
-export { probeRoformerSupport };
+export { probeRoformerSupport, roformerSupport };
 export type { RoformerSupport };

@@ -17,6 +17,7 @@ import {
   BeatModelFilesSetting,
   VocalModelFilesSetting,
 } from "@/ui/settings/models/model-file-list";
+import { GpuSetting } from "@/ui/settings/models/gpu-setting";
 import { ResetAllSettingsSetting, ResetGuideSetting, UnmuteGuideHintsSetting } from "@/ui/settings/reset-settings";
 import type { SelectOption } from "@/ui/select";
 import type { SliderAction } from "@/ui/settings/setting-controls";
@@ -100,6 +101,7 @@ const SETTING_CONTROLS: Record<SettingId, SettingControl> = {
   rememberVolume: TOGGLE,
   audioScrubPreview: TOGGLE,
   showLevelMeters: TOGGLE,
+  gpu: { kind: "custom", Component: GpuSetting },
   vocalModelFiles: { kind: "custom", Component: VocalModelFilesSetting },
   autoSeparateOnImport: TOGGLE,
   vocalModelVariant: { kind: "custom", Component: VocalModelSetting },
