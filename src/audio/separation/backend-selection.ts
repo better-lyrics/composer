@@ -32,11 +32,13 @@ const VENDOR_NAMES: Record<string, string> = {
 };
 
 // Chrome leaves `description` empty unless its WebGPU developer features are on, so the vendor and architecture name it.
-function gpuAdapterLabel(info: GpuAdapterInfoLike | undefined): string {
-  const description = info?.description?.trim();
+function gpuAdapterLabel(adapterInfo: GpuAdapterInfoLike | undefined): string {
+  const description = adapterInfo?.description?.trim();
   if (description) return description;
-  const vendor = info?.vendor ? (VENDOR_NAMES[info.vendor.toLowerCase()] ?? info.vendor) : undefined;
-  return [vendor, info?.architecture].filter(Boolean).join(" ") || "unknown GPU";
+  const vendor = adapterInfo?.vendor
+    ? (VENDOR_NAMES[adapterInfo.vendor.toLowerCase()] ?? adapterInfo.vendor)
+    : undefined;
+  return [vendor, adapterInfo?.architecture].filter(Boolean).join(" ") || "unknown GPU";
 }
 
 // A software adapter (e.g. Linux Chrome without Vulkan) stalls HTDemucs for minutes, so use WASM.
@@ -58,9 +60,9 @@ async function chooseBackend(forceWasm: boolean | undefined): Promise<BackendCho
     };
   }
 
-  const info = adapter.info ?? (await adapter.requestAdapterInfo?.().catch(() => undefined));
-  const adapterLabel = gpuAdapterLabel(info);
-  if (adapter.isFallbackAdapter ?? info?.isFallbackAdapter) {
+  const adapterInfo = adapter.info ?? (await adapter.requestAdapterInfo?.().catch(() => undefined));
+  const adapterLabel = gpuAdapterLabel(adapterInfo);
+  if (adapter.isFallbackAdapter ?? adapterInfo?.isFallbackAdapter) {
     return {
       backend: "wasm",
       reason: `WebGPU only offers a software adapter (${adapterLabel}), which runs on the CPU and is too slow for this model (on Linux Chrome, try enabling chrome://flags/#enable-vulkan)`,

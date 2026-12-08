@@ -1,3 +1,4 @@
+import { resetCpuFallback } from "@/audio/cpu-fallback-notice";
 import { endWorkerCleanly } from "@/audio/end-worker";
 import type { InboundMessage, OutboundMessage } from "@/audio/separation/roformer/worker";
 import type { ProcessOptions, ProcessResult, VocalSeparator } from "@/audio/separation/vocal-separator";
@@ -62,6 +63,8 @@ class RoformerWorker implements VocalSeparator {
   }
 
   async init(onProgress?: (loaded: number, total: number) => void): Promise<void> {
+    // The RoFormer runs only on WebGPU, so an earlier HTDemucs fallback says nothing about this run.
+    resetCpuFallback("separation");
     if (!this.worker) await this.settled();
     this.armInitTimeout();
     try {
