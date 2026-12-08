@@ -21,6 +21,24 @@ interface GpuAdapterLike {
   requestAdapterInfo?: () => Promise<GpuAdapterInfoLike>;
 }
 
+const VENDOR_NAMES: Record<string, string> = {
+  amd: "AMD",
+  apple: "Apple",
+  arm: "Arm",
+  intel: "Intel",
+  microsoft: "Microsoft",
+  nvidia: "NVIDIA",
+  qualcomm: "Qualcomm",
+};
+
+// Chrome leaves `description` empty unless its WebGPU developer features are on, so the vendor and architecture name it.
+function gpuAdapterLabel(info: GpuAdapterInfoLike | undefined): string {
+  const description = info?.description?.trim();
+  if (description) return description;
+  const vendor = info?.vendor ? (VENDOR_NAMES[info.vendor.toLowerCase()] ?? info.vendor) : undefined;
+  return [vendor, info?.architecture].filter(Boolean).join(" ") || "unknown GPU";
+}
+
 // A software adapter (e.g. Linux Chrome without Vulkan) stalls HTDemucs for minutes, so use WASM.
 async function chooseBackend(forceWasm: boolean | undefined): Promise<BackendChoice> {
   if (forceWasm) return { backend: "wasm", reason: "WASM was requested explicitly", requested: true };
@@ -41,7 +59,7 @@ async function chooseBackend(forceWasm: boolean | undefined): Promise<BackendCho
   }
 
   const info = adapter.info ?? (await adapter.requestAdapterInfo?.().catch(() => undefined));
-  const adapterLabel = [info?.vendor, info?.architecture, info?.description].filter(Boolean).join(" ") || "unknown GPU";
+  const adapterLabel = gpuAdapterLabel(info);
   if (adapter.isFallbackAdapter ?? info?.isFallbackAdapter) {
     return {
       backend: "wasm",

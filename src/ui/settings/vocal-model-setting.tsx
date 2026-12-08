@@ -2,7 +2,7 @@ import { VOCAL_MODEL_APPROX_BYTES, getModelBaseUrl } from "@/audio/separation/mo
 import type { RoformerSupport } from "@/audio/separation/roformer/availability";
 import { roformerTerms } from "@/audio/separation/roformer/model-parts";
 import { releaseIdleRoformer } from "@/audio/separation/shared-separation-worker";
-import { useRoformerSupport } from "@/hooks/useRoformerSupport";
+import { useRoformerSupport } from "@/hooks/useGpuChoice";
 import { useSeparationStore } from "@/stores/separation";
 import { settingEntry } from "@/stores/settings-catalog";
 import { type VocalModelVariant, useSettingsStore } from "@/stores/settings";

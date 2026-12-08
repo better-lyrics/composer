@@ -3,6 +3,13 @@ import type { SettingEntry } from "@/stores/settings-catalog";
 // -- Catalog ------------------------------------------------------------------
 
 const MODELS_CATALOG_ENTRIES = {
+  gpu: {
+    section: "models",
+    label: "GPU",
+    description:
+      "The graphics card the models run on. If your computer has two and this names the built-in one, often Intel, set your browser to High performance in your system's graphics settings and restart it.",
+    keywords: ["webgpu", "graphics", "adapter", "integrated", "discrete", "dedicated", "igpu", "dgpu", "nvidia", "amd"],
+  },
   vocalModelFiles: {
     section: "models",
     group: "Vocal separation",
