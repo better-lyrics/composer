@@ -56,7 +56,7 @@ const AutoAlignProgress: React.FC<{ onCancel: () => void }> = ({ onCancel }) => 
       meta={`${progress.done} / ${progress.total}`}
       pct={pct}
       note="You can keep working while it runs."
-      showDevice
+      device="alignment"
       onCancel={onCancel}
     />
   );

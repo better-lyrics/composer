@@ -1,6 +1,6 @@
 import { BEAT_SAMPLE_RATE } from "@/audio/beat/beat-features";
 import type { BeatDetectionErrorCode, BeatWorkerEvent, BeatWorkerRequest } from "@/audio/beat/beat-worker-messages";
-import { noticeCpuFallback } from "@/audio/cpu-fallback-notice";
+import { noticeCpuFallback, resetCpuFallback } from "@/audio/cpu-fallback-notice";
 import { decodeFileToFloat32 } from "@/audio/separation/audio-codec";
 import type { DetectedBeats } from "@/domain/tempo/beat-grid";
 
@@ -46,6 +46,7 @@ async function detectBeats(options: DetectBeatsOptions): Promise<DetectedBeats> 
   signal.throwIfAborted();
   const mono = await decodeMono(source);
   signal.throwIfAborted();
+  resetCpuFallback("beats");
   const worker = new Worker(new URL("./beat-worker.ts", import.meta.url), { type: "module" });
   try {
     return await new Promise<DetectedBeats>((resolve, reject) => {

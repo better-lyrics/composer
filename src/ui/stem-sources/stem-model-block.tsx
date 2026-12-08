@@ -68,7 +68,7 @@ const StemProgress: React.FC<{ downloading: boolean; fills: string; approxBytes:
         meta={downloading ? formatMegabytesOf(progress.loaded, progress.total || approxBytes) : `${pct}%`}
         pct={pct}
         note={keepsImported && "Your imported stems stay as they are."}
-        showDevice={!downloading}
+        device={downloading ? undefined : "separation"}
         onCancel={onCancel}
       />
     </div>

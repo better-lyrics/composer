@@ -18,7 +18,7 @@ const BeatGridProgress: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
       meta={downloading ? formatMegabytesOf(loaded, total || BEAT_MODEL.approxBytes) : `${percent}%`}
       pct={percent}
       note="You can keep working while it runs."
-      showDevice={!downloading}
+      device={downloading ? undefined : "beats"}
       onCancel={() => useBeatDetectionStore.getState().cancel()}
       onBack={onBack}
     />

@@ -1,7 +1,8 @@
+import { type CpuFallbackTask, isOnCpu, subscribeCpuFallback } from "@/audio/cpu-fallback-notice";
 import { probeGpu } from "@/audio/gpu-probe";
 import type { BackendChoice } from "@/audio/separation/backend-selection";
 import { type RoformerSupport, roformerSupport } from "@/audio/separation/roformer/availability";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 /** Where the models run in this browser; null until probed. */
 function useGpuChoice(): BackendChoice | null {
@@ -22,4 +23,12 @@ function useRoformerSupport(): RoformerSupport | null {
   return choice && roformerSupport(choice);
 }
 
-export { useGpuChoice, useRoformerSupport };
+/** The GPU `task` runs on, or null when it runs on the CPU or the probe hasn't answered. */
+function useTaskGpu(task: CpuFallbackTask): { name: string | null; probed: boolean } {
+  const choice = useGpuChoice();
+  const fellBack = useSyncExternalStore(subscribeCpuFallback, () => isOnCpu(task));
+  const name = choice?.backend === "webgpu" && !fellBack ? choice.adapterLabel : null;
+  return { name, probed: choice !== null || fellBack };
+}
+
+export { useGpuChoice, useRoformerSupport, useTaskGpu };
