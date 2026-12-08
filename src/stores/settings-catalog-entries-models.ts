@@ -6,8 +6,7 @@ const MODELS_CATALOG_ENTRIES = {
   gpu: {
     section: "models",
     label: "GPU",
-    description:
-      "The graphics card the models run on. If your computer has two and this names the built-in one, often Intel, set your browser to High performance in your system's graphics settings and restart it.",
+    description: "The graphics card the models run on, and how to switch your browser to a faster one.",
     keywords: ["webgpu", "graphics", "adapter", "integrated", "discrete", "dedicated", "igpu", "dgpu", "nvidia", "amd"],
   },
   vocalModelFiles: {
