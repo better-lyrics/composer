@@ -7,6 +7,7 @@ import type { DocPassthrough } from "@braccato/insync/passthrough";
 import type { MetadataKey } from "@braccato/insync/project-imported-metadata";
 import type { TimingGranularity } from "@braccato/insync/project-timing-granularity";
 import type { Stem } from "@/audio/separation/types";
+import type { AlignedRuns } from "@/domain/alignment/aligned-runs";
 import type { AlignedTimings } from "@/domain/alignment/fingerprint";
 import type { PlayedRange } from "@/domain/alignment/played-ranges";
 import type { SavedAudioSource } from "@/domain/project/audio-source";
@@ -47,6 +48,7 @@ interface ProjectSaveInput {
   ttmlEditState: TtmlEditState;
   alignedTimings: AlignedTimings;
   alignedWith: string[];
+  alignedRuns: AlignedRuns;
   alignmentNoticeDismissed: boolean;
   unisonLyricId: string | null;
   playedRanges: PlayedRange[];

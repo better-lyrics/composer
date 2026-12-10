@@ -26,21 +26,36 @@ const URL_BASE = "https://composer-alignment-telemetry.example.workers.dev/v1/ti
 
 function payload(): Record<string, unknown> {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     app: { version: "3.6.2", commit: "abc1234" },
     unison: { lyricId: 4242, kind: "new" },
     ttmlSha256: "b".repeat(64),
     aligners: ["3.6.2 hubertfa-v007 sha256:abc"],
+    audio: { seconds: 201.4, source: "youtube" },
     lines: [
       {
         state: "f",
         text: "hello",
         aligned: { word: [[1, 1.4]], bg: [] },
+        runs: { word: { aligner: 0, given: [0.9, 1.6], fellBack: false }, bg: null },
         final: { word: [{ text: "hello", begin: 1.05, end: 1.4 }], bg: [] },
       },
-      { state: "h", text: "tapped", aligned: null, final: { word: [{ text: "tapped", begin: 2, end: 3 }], bg: [] } },
+      {
+        state: "h",
+        text: "tapped",
+        aligned: null,
+        runs: { word: null, bg: null },
+        final: { word: [{ text: "tapped", begin: 2, end: 3 }], bg: [] },
+      },
     ],
   };
+}
+
+// What Composer sent before the audio and run fields.
+function payloadV2(): Record<string, unknown> {
+  const { audio: _audio, ...rest } = payload();
+  const lines = (rest.lines as Record<string, unknown>[]).map(({ runs: _runs, ...line }) => line);
+  return { ...rest, schemaVersion: 2, lines };
 }
 
 function post(body: string, origin: string | null = ORIGIN): Request {
@@ -60,6 +75,13 @@ describe("alignment timing worker", () => {
     const [[key, value]] = [...e.bucket.objects];
     expect(key).toMatch(/^lyric\/4242\/\d{4}-\d{2}-\d{2}T[\d:.]+Z_[0-9a-f-]{36}\.json$/);
     expect(JSON.parse(value).payload).toEqual(payload());
+  });
+
+  it("still takes version 2 from a client that has not updated, without the newer fields", async () => {
+    const e = env();
+    expect((await handle(post(JSON.stringify(payloadV2())), e)).status).toBe(204);
+    expect((await handle(post(JSON.stringify({ ...payloadV2(), audio: null })), e)).status).toBe(400);
+    expect(e.bucket.objects.size).toBe(1);
   });
 
   it("rejects fields outside the schema, such as audio", async () => {

@@ -81,7 +81,7 @@ function readAlignedWith(value: unknown): string[] {
 
 // -- Exports ------------------------------------------------------------------
 
-export type { AlignedTimings, FingerprintSpans };
+export type { AlignedTimings, FingerprintSpans, TimingSpan };
 export {
   fingerprintChanged,
   fingerprintSpans,

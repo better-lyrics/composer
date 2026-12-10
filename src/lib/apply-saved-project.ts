@@ -2,6 +2,7 @@ import { DEFAULT_AGENTS } from "@braccato/insync/agent-colors";
 import { isMetadataKey } from "@braccato/insync/project-imported-metadata";
 import { normalizeLoadedMetadata } from "@braccato/insync/project-normalize-metadata";
 import { restorePlayedRanges } from "@/audio/playback-ranges";
+import { readAlignedRuns } from "@/domain/alignment/aligned-runs";
 import { readAlignedTimings, readAlignedWith } from "@/domain/alignment/fingerprint";
 import { readPlayedRanges } from "@/domain/alignment/played-ranges";
 import { savedExportTiming } from "@/domain/project/export-timing";
@@ -56,9 +57,12 @@ function applySavedProject(project: SavedProject, origin: SavedProjectOrigin): s
   state.setTtmlEditState(project.ttmlEditState ?? null);
   state.restoreUnisonLink(readUnisonLyricId(project.unisonLyricId));
   state.restoreAlignmentReview(
-    readAlignedTimings(project.alignedTimings),
+    {
+      alignedTimings: readAlignedTimings(project.alignedTimings),
+      alignedWith: readAlignedWith(project.alignedWith),
+      alignedRuns: readAlignedRuns(project.alignedRuns),
+    },
     project.alignmentNoticeDismissed === true,
-    readAlignedWith(project.alignedWith),
   );
   restorePlayedRanges(readPlayedRanges(project.playedRanges));
   if (origin === "file") state.clearHistory();

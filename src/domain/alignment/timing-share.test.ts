@@ -4,7 +4,7 @@ import { timingShareLines } from "@/domain/alignment/timing-share";
 import { createLine } from "@/test/factories";
 
 describe("timingShareLines", () => {
-  it("pairs what auto-align gave a line with the timing the user fixed it to", () => {
+  it("pairs what auto-align gave a line, and was given, with the timing the user fixed it to", () => {
     const [first, ...rest] = [
       { text: "Is ", begin: 12.41, end: 12.77 },
       { text: "this ", begin: 12.77, end: 13.02 },
@@ -20,7 +20,10 @@ describe("timingShareLines", () => {
     });
     const tapped = createLine({ id: "L2", text: "Tapped", begin: 20, end: 21 });
 
-    const lines = timingShareLines([fixed, tapped], { L1: timingFingerprint(aligned) }, []);
+    const run = { aligner: 0, given: [12.2, 14] as [number, number], fellBack: false };
+    const review = { alignedTimings: { L1: timingFingerprint(aligned) }, alignedRuns: { L1: { word: run } } };
+
+    const lines = timingShareLines([fixed, tapped], review, []);
 
     expect(lines).toEqual([
       {
@@ -34,6 +37,7 @@ describe("timingShareLines", () => {
           ],
           bg: [[14.005, 14.5]],
         },
+        runs: { word: run, bg: null },
         final: {
           word: [
             { text: "Is ", begin: 12.3, end: 12.77 },
@@ -43,7 +47,13 @@ describe("timingShareLines", () => {
           bg: [{ text: "(real)", begin: 14.005, end: 14.5 }],
         },
       },
-      { state: "h", text: "Tapped", aligned: null, final: { word: [{ text: "Tapped", begin: 20, end: 21 }], bg: [] } },
+      {
+        state: "h",
+        text: "Tapped",
+        aligned: null,
+        runs: { word: null, bg: null },
+        final: { word: [{ text: "Tapped", begin: 20, end: 21 }], bg: [] },
+      },
     ]);
   });
 
