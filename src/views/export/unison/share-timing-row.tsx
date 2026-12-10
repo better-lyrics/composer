@@ -27,15 +27,16 @@ const WhatsShared: React.FC = () => (
         <b>Why:</b> only to train and test future auto-align models. Nothing else.
       </p>
       <p>
-        <b>What:</b> for every line, its text, the timing auto-align gave it, the timing you're submitting, and whether
-        you changed it. With it, the Unison lyric ID, the Composer version, which auto-align models were used, and a
-        SHA-256 hash of the TTML you're submitting.
+        <b>What:</b> for every line, its text, the rough timing auto-align started from, the timing it gave, the timing
+        you're submitting, and whether you changed it. With it, the Unison lyric ID, the Composer version, which
+        auto-align models were used, how long your audio is and whether it's a file or from YouTube, and a SHA-256 hash
+        of the TTML you're submitting.
       </p>
       <p>
         <b>When:</b> once, after Unison accepts this submission. Nothing is sent if you uncheck this first.
       </p>
       <p>
-        <b>Never:</b> audio or your email. The lyric ID links to your public Unison submission.
+        <b>Never:</b> the audio, its file name or your email. The lyric ID links to your public Unison submission.
       </p>
     </div>
   </Popover>

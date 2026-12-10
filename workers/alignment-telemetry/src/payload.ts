@@ -1,4 +1,4 @@
-// The one payload shape the worker stores. Anything else is rejected, so a
+// The payload shapes the worker stores. Anything else is rejected, so a
 // client bug can never smuggle extra fields (audio above all) into the bucket.
 // Mirrors `TimingSharePayload` in Composer's src/domain/alignment/timing-share.ts.
 
@@ -13,7 +13,8 @@ interface Check {
 
 // -- Constants ----------------------------------------------------------------
 
-const SCHEMA_VERSION = 2;
+// Version 2 clients (Composer before the audio and run fields) keep sending until they update.
+const SCHEMA_VERSIONS = new Set([2, 3]);
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 const MAX_LINES = 2000;
 const MAX_WORDS = 400;
@@ -21,8 +22,15 @@ const MAX_TEXT = 2000;
 const MAX_SHORT = 200;
 const MAX_SECONDS = 24 * 60 * 60;
 
+const MAX_ALIGNERS = 20;
+
 const TOP_KEYS = new Set(["schemaVersion", "app", "unison", "ttmlSha256", "aligners", "lines"]);
+const TOP_KEYS_V3 = new Set([...TOP_KEYS, "audio"]);
 const LINE_KEYS = new Set(["state", "text", "aligned", "final"]);
+const LINE_KEYS_V3 = new Set([...LINE_KEYS, "runs"]);
+const RUN_KEYS = new Set(["aligner", "given", "fellBack"]);
+const AUDIO_KEYS = new Set(["seconds", "source"]);
+const AUDIO_SOURCES = new Set(["file", "youtube"]);
 const TRACK_KEYS = new Set(["word", "bg"]);
 const WORD_KEYS = new Set(["text", "begin", "end"]);
 const APP_KEYS = new Set(["version", "commit"]);
@@ -75,11 +83,32 @@ function isTracks(value: Json | undefined, item: (entry: Json) => boolean): bool
   );
 }
 
-function lineError(line: Json): string | null {
-  if (!isObject(line) || !hasOnly(line, LINE_KEYS)) return "line has unknown fields";
+function isRun(value: Json | undefined): boolean {
+  if (value === null) return true;
+  if (!isObject(value) || !hasOnly(value, RUN_KEYS) || typeof value.fellBack !== "boolean") return false;
+  const { aligner } = value;
+  const stamped = typeof aligner === "number" && Number.isInteger(aligner) && aligner >= 0 && aligner < MAX_ALIGNERS;
+  return (aligner === null || stamped) && value.given !== undefined && isSpan(value.given);
+}
+
+function isRuns(value: Json | undefined): boolean {
+  return isObject(value) && hasOnly(value, TRACK_KEYS) && isRun(value.word) && isRun(value.bg);
+}
+
+// The audio's length and where it came from; `hasOnly` keeps the audio itself out.
+function isAudio(value: Json | undefined): boolean {
+  if (value === null) return true;
+  if (!isObject(value) || !hasOnly(value, AUDIO_KEYS)) return false;
+  if (!isSeconds(value.seconds) || value.seconds <= 0) return false;
+  return typeof value.source === "string" && AUDIO_SOURCES.has(value.source);
+}
+
+function lineError(line: Json, v3: boolean): string | null {
+  if (!isObject(line) || !hasOnly(line, v3 ? LINE_KEYS_V3 : LINE_KEYS)) return "line has unknown fields";
   if (typeof line.state !== "string" || !LINE_STATES.has(line.state)) return "line state";
   if (!isText(line.text, MAX_TEXT)) return "line text";
   if (line.aligned !== null && !isTracks(line.aligned, isSpan)) return "line aligned";
+  if (v3 && !isRuns(line.runs)) return "line runs";
   if (!isTracks(line.final, isWord)) return "line final";
   return null;
 }
@@ -87,8 +116,11 @@ function lineError(line: Json): string | null {
 // -- Validation ---------------------------------------------------------------
 
 function checkPayload(body: Json): Check {
-  if (!isObject(body) || !hasOnly(body, TOP_KEYS)) return { ok: false, error: "unknown top-level fields" };
-  if (body.schemaVersion !== SCHEMA_VERSION) return { ok: false, error: "schemaVersion" };
+  if (!isObject(body)) return { ok: false, error: "unknown top-level fields" };
+  if (typeof body.schemaVersion !== "number" || !SCHEMA_VERSIONS.has(body.schemaVersion))
+    return { ok: false, error: "schemaVersion" };
+  const v3 = body.schemaVersion === 3;
+  if (!hasOnly(body, v3 ? TOP_KEYS_V3 : TOP_KEYS)) return { ok: false, error: "unknown top-level fields" };
   const { app, unison } = body;
   if (!isObject(app) || !hasOnly(app, APP_KEYS)) return { ok: false, error: "app" };
   if (!isText(app.version, MAX_SHORT) || !isText(app.commit, MAX_SHORT)) return { ok: false, error: "app" };
@@ -97,11 +129,13 @@ function checkPayload(body: Json): Check {
     return { ok: false, error: "unison lyricId" };
   if (typeof unison.kind !== "string" || !SEND_KINDS.has(unison.kind)) return { ok: false, error: "unison kind" };
   if (!isText(body.ttmlSha256, 64) || !SHA256_HEX.test(body.ttmlSha256)) return { ok: false, error: "ttmlSha256" };
-  if (!isList(body.aligners, 20, (entry) => isText(entry, MAX_SHORT))) return { ok: false, error: "aligners" };
+  if (!isList(body.aligners, MAX_ALIGNERS, (entry) => isText(entry, MAX_SHORT)))
+    return { ok: false, error: "aligners" };
+  if (v3 && !isAudio(body.audio)) return { ok: false, error: "audio" };
   const lines = body.lines;
   if (!Array.isArray(lines) || lines.length === 0 || lines.length > MAX_LINES) return { ok: false, error: "lines" };
   for (const line of lines) {
-    const error = lineError(line);
+    const error = lineError(line, v3);
     if (error) return { ok: false, error };
   }
   return { ok: true };

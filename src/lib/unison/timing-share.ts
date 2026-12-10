@@ -1,10 +1,12 @@
 import { playedRanges } from "@/audio/playback-ranges";
 import {
+  type SharedAudio,
   type SharedLine,
   type TimingSharePayload,
   timingShareLines,
   type UnisonSendKind,
 } from "@/domain/alignment/timing-share";
+import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import type { ProjectState } from "@/stores/project/types";
 import { useSettingsStore } from "@/stores/settings";
@@ -18,6 +20,7 @@ import { useSettingsStore } from "@/stores/settings";
 /** The project's timing, taken when the submission started, so a project switch mid-request can't swap it. */
 interface CapturedTiming {
   aligners: string[];
+  audio: SharedAudio | null;
   lines: SharedLine[];
 }
 
@@ -52,18 +55,23 @@ function captureTimingShare(): CapturedTiming | null {
     !submitsProjectTiming(useProjectStore.getState())
   )
     return null;
-  const { lines, alignedTimings, alignedWith } = useProjectStore.getState();
-  const shared = timingShareLines(lines, alignedTimings, playedRanges());
-  return shared.some((line) => line.aligned !== null) ? { aligners: alignedWith, lines: shared } : null;
+  const project = useProjectStore.getState();
+  const shared = timingShareLines(project.lines, project, playedRanges());
+  if (!shared.some((line) => line.aligned !== null)) return null;
+  const { duration, source } = useAudioStore.getState();
+  const loaded = source !== null && Number.isFinite(duration) && duration > 0;
+  const audio = loaded ? { seconds: duration, source: source.type } : null;
+  return { aligners: project.alignedWith, audio, lines: shared };
 }
 
 async function post(captured: CapturedTiming, accepted: AcceptedSubmission): Promise<void> {
   const payload: TimingSharePayload = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     app: { version: __APP_VERSION__, commit: __APP_COMMIT__ },
     unison: { lyricId: accepted.lyricId, kind: accepted.kind },
     ttmlSha256: await sha256Hex(accepted.ttml),
     aligners: captured.aligners,
+    audio: captured.audio,
     lines: captured.lines,
   };
   const response = await fetch(TIMING_SHARE_URL, {

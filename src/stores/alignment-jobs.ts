@@ -16,6 +16,8 @@ import { getSplitCharacter } from "@/utils/split-character";
 interface AlignedJob {
   plan: PlannedLine;
   words: WordTiming[];
+  /** True when the model couldn't place the track and the words are an even split. */
+  fellBack: boolean;
 }
 
 // -- Functions ----------------------------------------------------------------
@@ -40,21 +42,28 @@ function alignedLineCount(jobs: readonly AlignedJob[]): number {
   return new Set(jobs.map((job) => job.plan.line.id)).size;
 }
 
-/**
- * Aligned words land on the line as it is now, and only from jobs whose line is
- * unchanged since the plan and that the caller keeps. One update per line, so
- * its lyrics and background vocals land together.
- */
-function alignedUpdates(
+/** The jobs whose timing lands: their line is unchanged since the plan, and the caller keeps them. */
+function appliedJobs(
   jobs: readonly AlignedJob[],
   currentById: ReadonlyMap<string, LyricLine>,
   keeps: (planned: PlannedLine, words: readonly WordTiming[]) => boolean = () => true,
-): LineUpdate[] {
-  const byId = new Map<string, LyricLine>();
-  for (const { plan, words } of jobs) {
+): AlignedJob[] {
+  return jobs.filter(({ plan, words }) => {
     const current = currentById.get(plan.line.id);
-    if (!current || !keeps(plan, words) || !isUnchanged(current, plan)) continue;
-    byId.set(plan.line.id, withRoleWords(byId.get(plan.line.id) ?? current, trackRole(plan.track), words));
+    return current !== undefined && keeps(plan, words) && isUnchanged(current, plan);
+  });
+}
+
+/**
+ * Aligned words land on the line as it is now, from the jobs that apply
+ * (`appliedJobs`). One update per line, so its lyrics and background vocals
+ * land together.
+ */
+function alignedUpdates(applied: readonly AlignedJob[], currentById: ReadonlyMap<string, LyricLine>): LineUpdate[] {
+  const byId = new Map<string, LyricLine>();
+  for (const { plan, words } of applied) {
+    const current = byId.get(plan.line.id) ?? currentById.get(plan.line.id);
+    if (current) byId.set(plan.line.id, withRoleWords(current, trackRole(plan.track), words));
   }
   return [...byId].map(([id, line]) => ({ id, updates: { tracks: line.tracks } }));
 }
@@ -62,4 +71,4 @@ function alignedUpdates(
 // -- Exports ------------------------------------------------------------------
 
 export type { AlignedJob };
-export { alignedLineCount, alignedUpdates, readingsFor };
+export { alignedLineCount, alignedUpdates, appliedJobs, readingsFor };
