@@ -14,7 +14,7 @@ interface RunResult {
   fellBack: boolean;
 }
 
-/** A track's latest run. */
+/** The run that gave a track the timing its line's fingerprint records. */
 interface AlignedRun extends RunResult {
   /** Index into the project's `alignedWith`; null when the aligner had no model to stamp. */
   aligner: number | null;

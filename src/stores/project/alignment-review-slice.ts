@@ -9,7 +9,7 @@ interface AlignmentReviewState {
   alignedTimings: AlignedTimings;
   /** Every distinct aligner stamp (`alignerStamp`) that timed lines of this project, in order of first use. */
   alignedWith: string[];
-  /** What the latest run was given for each track of a line, for lines timed since runs were kept. */
+  /** What the run behind each line's fingerprint was given, per track, for lines timed since runs were kept. */
   alignedRuns: AlignedRuns;
   alignmentNoticeDismissed: boolean;
 }

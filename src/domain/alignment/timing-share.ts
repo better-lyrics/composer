@@ -29,9 +29,9 @@ interface SharedLine {
   /** What auto-align gave the line, or null when it was timed by hand. */
   aligned: FingerprintSpans | null;
   /**
-   * Each track's latest run: the span the aligner was given, whether it fell back to an even split, and its model
-   * as an index into the payload's `aligners`. Null for a track no run is kept for: timed by hand, taken from a
-   * linked line, or aligned before runs were kept.
+   * The run that gave each track its `aligned` timing: the span the aligner was given, whether it fell back to an
+   * even split, and its model as an index into the payload's `aligners`. Null for a track no run is kept for: timed
+   * by hand, taken from a linked line, or aligned before runs were kept.
    */
   runs: { word: AlignedRun | null; bg: AlignedRun | null };
   final: { word: SharedWord[]; bg: SharedWord[] };

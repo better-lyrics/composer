@@ -99,7 +99,8 @@ function isRuns(value: Json | undefined): boolean {
 function isAudio(value: Json | undefined): boolean {
   if (value === null) return true;
   if (!isObject(value) || !hasOnly(value, AUDIO_KEYS)) return false;
-  return isSeconds(value.seconds) && typeof value.source === "string" && AUDIO_SOURCES.has(value.source);
+  if (!isSeconds(value.seconds) || value.seconds <= 0) return false;
+  return typeof value.source === "string" && AUDIO_SOURCES.has(value.source);
 }
 
 function lineError(line: Json, v3: boolean): string | null {
