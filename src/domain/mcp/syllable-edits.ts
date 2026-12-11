@@ -113,5 +113,5 @@ function planSyllableEdits(
 
 // -- Exports ------------------------------------------------------------------
 
-export type { SyllableEdit };
+export type { PlannedSyllable, SyllableEdit };
 export { planSyllableEdits };

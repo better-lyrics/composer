@@ -1,4 +1,6 @@
+import type { LyricLine } from "@braccato/insync/line";
 import type { WordTrack } from "@braccato/insync/line-track";
+import { fingerprintChanged, timingFingerprint } from "@/domain/alignment/fingerprint";
 import {
   optionalBoolean,
   optionalString,
@@ -62,10 +64,16 @@ function alignTargets(lineIds: readonly string[] | undefined, background: boolea
   return ids.flatMap((lineId) => tracks.map((track) => ({ lineId, track })));
 }
 
-// The lines the run applied: auto-align records each one's new fingerprint.
-function alignedLineIds(before: Readonly<Record<string, string>>): string[] {
-  const { alignedTimings } = useProjectStore.getState();
-  return Object.keys(alignedTimings).filter((id) => alignedTimings[id] !== before[id]);
+// The lines the run applied: their timing changed, and auto-align recorded the new timing as its own. A line a
+// person edited meanwhile is skipped by the run, so its timing doesn't match the record.
+function alignedLineIds(before: readonly LyricLine[]): string[] {
+  const byId = new Map(before.map((line) => [line.id, line]));
+  const { lines, alignedTimings } = useProjectStore.getState();
+  return lines
+    .filter(
+      (line) => fingerprintChanged(byId.get(line.id), line) && alignedTimings[line.id] === timingFingerprint(line),
+    )
+    .map((line) => line.id);
 }
 
 async function runAutoAlign(
@@ -73,7 +81,7 @@ async function runAutoAlign(
   realign: boolean,
   agent: string,
 ): Promise<unknown> {
-  const before = useProjectStore.getState().alignedTimings;
+  const before = useProjectStore.getState().lines;
   const result = await useAlignmentStore.getState().alignLines(targets, { allowDownload: true, realign });
   if (!result) {
     const error = useAlignmentStore.getState().error;
@@ -92,7 +100,7 @@ async function runAutoAlign(
 // -- Tools --------------------------------------------------------------------
 
 function separateVocals(args: ToolArgs): unknown {
-  requireOpenProject(optionalString(args, "projectId"));
+  const projectId = requireOpenProject(optionalString(args, "projectId"));
   const separation = useSeparationStore.getState();
   if (!separation.hostingConfigured) throw new ToolInputError("Vocal separation isn't available on this deployment.");
   requireAudioFile();
@@ -100,6 +108,7 @@ function separateVocals(args: ToolArgs): unknown {
     return { status: "done", result: { vocals: true, instrumental: separation.stemUrls.instrumental !== undefined } };
   }
   const job = startJob("separate-vocals", runSeparation, {
+    scope: projectId,
     progress: () => {
       const { status, progress } = useSeparationStore.getState();
       return { status, loaded: progress.loaded, total: progress.total };
@@ -110,7 +119,7 @@ function separateVocals(args: ToolArgs): unknown {
 }
 
 function autoAlign(args: ToolArgs): unknown {
-  requireOpenProject(optionalString(args, "projectId"));
+  const projectId = requireOpenProject(optionalString(args, "projectId"));
   const lines = requireEditableLines();
   const agent = requireAgentIdentity();
   if (!isAutoAlignAvailable()) throw new ToolInputError("Auto-align isn't available on this deployment.");
@@ -123,6 +132,7 @@ function autoAlign(args: ToolArgs): unknown {
   const targets = alignTargets(lineIds, args.background !== false);
   const realign = optionalBoolean(args, "realign");
   const job = startJob("auto-align", () => runAutoAlign(targets, realign, agent), {
+    scope: projectId,
     progress: () => {
       const { status: phase, progress } = useAlignmentStore.getState();
       return { phase, done: progress.done, total: progress.total };

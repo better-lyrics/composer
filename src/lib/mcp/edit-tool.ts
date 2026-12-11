@@ -9,7 +9,7 @@ import { decideEditTextAction } from "@/domain/edit-text/decide-edit-text-action
 import { lineView } from "@/domain/mcp/line-view";
 import { lineIdChanges } from "@/domain/mcp/line-id-changes";
 import { type EditedLineArg, editedLines, optionalString, type ToolArgs, ToolInputError } from "@/domain/mcp/tool-args";
-import { markAgentTimingChanges } from "@/lib/mcp/agent-commit";
+import { markAgentTimingChanges, undoStep } from "@/lib/mcp/agent-commit";
 import { agentIdentityOrUnknown } from "@/lib/mcp/agent-identity";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useAudioStore } from "@/stores/audio";
@@ -85,7 +85,7 @@ function retypeLines(input: readonly EditedLineArg[], amend: boolean): unknown {
   const mainById = new Map(input.flatMap(({ lineId, text }) => (text === undefined ? [] : [[lineId, text.trim()]])));
   const edited = new Set(input.map(({ lineId }) => indexById.get(lineId) ?? -1));
   const store = useProjectStore.getState();
-  let mode: "step" | "amend" = amend ? "amend" : "step";
+  const commit = undoStep(amend);
   let detachedIds: readonly string[] = [];
 
   if (mainById.size > 0) {
@@ -110,8 +110,7 @@ function retypeLines(input: readonly EditedLineArg[], amend: boolean): unknown {
           `This edit would detach ${labels.join(", ") || "linked instances"} from their link. Ask the user to make it in Composer's Edit tab.`,
         );
       }
-      store.commit(typeLyrics(lines, action.finalLines), mode);
-      mode = "amend";
+      commit(typeLyrics(lines, action.finalLines));
       detachedIds = action.detachedIds;
     }
   }
@@ -121,8 +120,7 @@ function retypeLines(input: readonly EditedLineArg[], amend: boolean): unknown {
   for (const { lineId, backgroundText } of input) {
     const row = retyped[indexById.get(lineId) ?? -1];
     if (backgroundText === undefined || !row) continue;
-    useProjectStore.getState().commit(editBackgroundText(row.id, backgroundText.trim()), mode);
-    mode = "amend";
+    commit(editBackgroundText(row.id, backgroundText.trim()));
   }
 
   markAgentTimingChanges(lines, agentIdentityOrUnknown());

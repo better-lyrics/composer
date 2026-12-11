@@ -26,9 +26,9 @@ function lineIdChanges(
   const removedLineIds = before.flatMap((line) => (afterIds.has(line.id) ? [] : [line.id]));
   const moved: Record<string, string> = {};
   if (before.length === after.length) {
+    const rowOf = new Map(before.map((line, row) => [line.id, row]));
     for (const lineId of asked) {
-      const row = before.findIndex((line) => line.id === lineId);
-      const now = after[row]?.id;
+      const now = after[rowOf.get(lineId) ?? -1]?.id;
       if (now !== undefined && now !== lineId) moved[lineId] = now;
     }
   }

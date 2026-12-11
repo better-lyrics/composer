@@ -53,7 +53,7 @@ async function pitchTrack(): Promise<PitchAccess> {
       detected = { vocalsUrl: url, track };
       return { pitch: "ready" };
     },
-    { cancel: () => controller.abort() },
+    { scope: url, cancel: () => controller.abort() },
   );
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([job.settled, new Promise((resolve) => (timer = setTimeout(resolve, WAIT_SECONDS * 1000)))]);

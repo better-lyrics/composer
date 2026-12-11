@@ -8,6 +8,8 @@ import { optionalNumber, requiredString, type ToolArgs, ToolInputError } from "@
 type JobStatus = "running" | "done" | "failed" | "cancelled";
 
 interface JobHooks {
+  /** What the job works on (a stem, a project): a running job is only reused for the same one. */
+  scope?: string;
   /** What the job has done so far, read each time it is reported. */
   progress?: () => unknown;
   cancel?: () => void;
@@ -43,13 +45,18 @@ function forgetOldJobs(): void {
   for (const job of finished.slice(0, Math.max(0, jobs.size - KEPT_JOBS))) jobs.delete(job.id);
 }
 
-function runningJob(kind: string): ToolJob | null {
-  return [...jobs.values()].find((job) => job.kind === kind && job.status === "running") ?? null;
+function runningJob(kind: string, scope?: string): ToolJob | null {
+  return (
+    [...jobs.values()].find(
+      (job) =>
+        job.kind === kind && job.status === "running" && (scope === undefined || (job.hooks.scope ?? "") === scope),
+    ) ?? null
+  );
 }
 
 /** Starts `run` as a job, or returns the job of this kind already running. */
 function startJob(kind: string, run: () => Promise<unknown>, hooks: JobHooks = {}): ToolJob {
-  const running = runningJob(kind);
+  const running = runningJob(kind, hooks.scope ?? "");
   if (running) return running;
   forgetOldJobs();
   const job: ToolJob = {

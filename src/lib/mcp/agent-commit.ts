@@ -7,7 +7,29 @@ import { requireAgentIdentity } from "@/lib/mcp/agent-identity";
 import { timingVersion } from "@/domain/mcp/line-view";
 import { useProjectStore } from "@/stores/project";
 
+// -- Constants ----------------------------------------------------------------
+
+const LOG_PREFIX = "[McpBridge]";
+
 // -- Functions ----------------------------------------------------------------
+
+/**
+ * Commits commands into one undo step: the first that changes the lyrics opens it (or, with `join`, joins the step
+ * already open), and the rest amend it. A command that changes nothing never opens one, so nothing joins the user's
+ * own last step by accident.
+ */
+function undoStep(join: boolean): (command: LyricCommand) => void {
+  let open = join;
+  return (command) => {
+    const before = useProjectStore.getState().lines;
+    const outcome = useProjectStore.getState().commit(command, open ? "amend" : "step");
+    if (isRefused(outcome)) {
+      console.warn(LOG_PREFIX, "agent edit refused", outcome.refused);
+      return;
+    }
+    if (useProjectStore.getState().lines !== before) open = true;
+  };
+}
 
 /** Refuses the call when a line's timing changed after the agent read it. */
 function requireTimingVersions(expected: ReadonlyMap<string, string>): void {
@@ -39,18 +61,11 @@ function markAgentTimingChanges(before: readonly LyricLine[], agent: string): st
 function commitAsAgent(commands: readonly LyricCommand[]): string[] {
   const agent = requireAgentIdentity();
   const before = useProjectStore.getState().lines;
-  let first = true;
-  for (const command of commands) {
-    const outcome = useProjectStore.getState().commit(command, first ? "step" : "amend");
-    if (isRefused(outcome)) {
-      console.warn("[McpBridge]", "agent timing edit refused", outcome.refused);
-      continue;
-    }
-    first = false;
-  }
+  const commit = undoStep(false);
+  for (const command of commands) commit(command);
   return markAgentTimingChanges(before, agent);
 }
 
 // -- Exports ------------------------------------------------------------------
 
-export { commitAsAgent, markAgentTimingChanges, requireTimingVersions };
+export { commitAsAgent, markAgentTimingChanges, requireTimingVersions, undoStep };

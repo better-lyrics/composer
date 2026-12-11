@@ -1,7 +1,6 @@
 import type { LyricCommand } from "@braccato/insync/commands/command";
 import { convertToWordTiming, placeLineAt } from "@braccato/insync/commands/line-timing";
 import { shiftSyncLine } from "@braccato/insync/commands/sync";
-import { retimeWord } from "@braccato/insync/commands/word-timing";
 import type { LyricLine } from "@braccato/insync/line";
 import { isWordSynced } from "@braccato/insync/line-predicates";
 import { convertMainToWord } from "@braccato/insync/line-span-to-words";
@@ -19,6 +18,7 @@ import {
   ToolInputError,
 } from "@/domain/mcp/tool-args";
 import { commitAsAgent, requireTimingVersions } from "@/lib/mcp/agent-commit";
+import { retimeTracks } from "@/lib/mcp/retime-command";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
@@ -182,7 +182,7 @@ function setWordTiming(args: ToolArgs): unknown {
   );
   requireTimingVersions(expectedVersions(records(args, "edits")));
   const limits = { minDuration: useSettingsStore.getState().minWordDuration, songEnd: songEnd() };
-  const commands: LyricCommand[] = [];
+  const retimes: Parameters<typeof retimeTracks>[0][number][] = [];
   const tracks = new Map<string, typeof edits>();
   for (const edit of edits) {
     const key = `${edit.lineId}:${edit.track}`;
@@ -199,12 +199,9 @@ function setWordTiming(args: ToolArgs): unknown {
     }
     const plan = planSyllableEdits(words, trackEdits, limits);
     if (!plan.ok) throw new ToolInputError(`${lineId}: ${plan.error}`);
-    for (const word of plan.words) {
-      const address = { lineId, type: track, syllableId: words[word.index].id };
-      commands.push(retimeWord({ address, updates: { begin: word.begin, end: word.end } }));
-    }
+    retimes.push({ lineId, track, words: plan.words });
   }
-  const changed = commitAsAgent(commands);
+  const changed = commitAsAgent([retimeTracks(retimes)]);
   return { changedLineIds: changed, lines: changedLinesView([...new Set(edits.map((edit) => edit.lineId))]) };
 }
 

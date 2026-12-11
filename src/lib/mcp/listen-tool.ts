@@ -5,7 +5,7 @@ import { clipSource, sliceSeconds, sourcePcm } from "@/lib/mcp/clip-audio";
 import { clipRange } from "@/lib/mcp/clip-range";
 import { slowedClip } from "@/lib/mcp/slowed-clip";
 import { base64Of, MediaResult, textContent } from "@/lib/mcp/tool-content";
-import { requireOpenProject } from "@/lib/mcp/tool-project";
+import { requireOpenProject, requireStillOpen } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
 import { getSplitCharacter } from "@/utils/split-character";
 
@@ -37,13 +37,14 @@ function round(seconds: number): number {
 
 /** Plays part of the song to the agent, off the user's player, with a click wherever a syllable starts. */
 async function listen(args: ToolArgs): Promise<MediaResult> {
-  requireOpenProject(optionalString(args, "projectId"));
+  const projectId = requireOpenProject(optionalString(args, "projectId"));
   const speed = speedOf(args.speed);
   // The clip itself stays at most a minute long, so a slowed one covers less of the song.
   const { from, to } = clipRange(args, MAX_CLIP_SECONDS * speed);
   const source = clipSource(args.source);
   const kind = cueKind(args.cues);
   const pcm = await sourcePcm(source);
+  requireStillOpen(projectId);
   const cues = clipCues(useProjectStore.getState().lines, from, to, kind, getSplitCharacter());
   const slowed = await slowedClip(sliceSeconds(pcm, from, to), pcm.sampleRate, speed);
   const samples = withClicks(slowed, pcm.sampleRate, from, cues, speed);

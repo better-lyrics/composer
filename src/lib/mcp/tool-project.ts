@@ -19,6 +19,12 @@ function requireOpenProject(projectId: string | undefined): string {
   return openId;
 }
 
+/** After a long wait (a decode, a detection): refuses a reply built from one project's audio and another's lyrics. */
+function requireStillOpen(projectId: string): void {
+  if (openProjectIdSnapshot() === projectId) return;
+  throw new ToolInputError("The project changed in Composer while this ran. Call list_projects, then try again.");
+}
+
 function requireEditableLines(): LyricLine[] {
   const { lines } = useProjectStore.getState();
   if (isTransientLines(lines)) {
@@ -38,4 +44,4 @@ function linesById(lines: LyricLine[], ids: readonly string[]): Map<string, Lyri
 
 // -- Exports ------------------------------------------------------------------
 
-export { linesById, requireEditableLines, requireOpenProject };
+export { linesById, requireEditableLines, requireOpenProject, requireStillOpen };
