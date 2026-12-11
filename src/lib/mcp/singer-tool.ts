@@ -1,6 +1,7 @@
 import type { Agent, AgentType } from "@braccato/insync/agent";
 import { agentDisplayName } from "@braccato/insync/agent-display-name";
 import { nextAgentId } from "@braccato/insync/agent-next-agent-id";
+import type { LyricCommand } from "@braccato/insync/commands/command";
 import { isRefused } from "@braccato/insync/commands/outcome";
 import { assignSinger } from "@braccato/insync/commands/singer";
 import { optionalString, stringList, type ToolArgs, ToolInputError } from "@/domain/mcp/tool-args";
@@ -42,6 +43,11 @@ function namedSinger(agents: readonly Agent[], value: unknown): { agent: Agent; 
   return { agent: { id: nextAgentId([...agents]), type: type as AgentType, name: name.trim() }, created: true };
 }
 
+// The new singer joins the project inside the assignment's own step, so one undo takes back the whole call.
+function withNewSinger(command: LyricCommand, agent: Agent): LyricCommand {
+  return { ...command, run: (root, ctx) => command.run({ ...root, agents: [...root.agents, agent] }, ctx) };
+}
+
 // -- Tool ---------------------------------------------------------------------
 
 /** Sets who sings lines, as one undo step. */
@@ -60,8 +66,8 @@ function setSinger(args: ToolArgs): unknown {
     singerId === undefined
       ? namedSinger(store.agents, args.newSinger)
       : { agent: existingSinger(store.agents, singerId), created: false };
-  if (created) store.addAgent(agent);
-  const outcome = useProjectStore.getState().commit(assignSinger(lineIds, agent.id));
+  const assign = assignSinger(lineIds, agent.id);
+  const outcome = store.commit(created ? withNewSinger(assign, agent) : assign);
   if (isRefused(outcome)) throw new ToolInputError(`Composer refused the change: ${JSON.stringify(outcome.refused)}.`);
   return { singer: singerView(agent), created, lineIds };
 }
