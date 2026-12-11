@@ -102,4 +102,4 @@ function getLines(args: ToolArgs): unknown {
 
 // -- Exports ------------------------------------------------------------------
 
-export { getLines, getProject };
+export { getLines, getProject, overlaps };

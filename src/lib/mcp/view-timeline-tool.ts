@@ -1,13 +1,26 @@
+import type { LyricLine } from "@braccato/insync/line";
 import { optionalInteger, optionalString, type ToolArgs } from "@/domain/mcp/tool-args";
-import { clipSource, sliceSeconds, sourcePcm } from "@/lib/mcp/clip-audio";
+import { clipSource, type SourcePcm, sliceSeconds, sourcePcm } from "@/lib/mcp/clip-audio";
 import { clipRange } from "@/lib/mcp/clip-range";
-import { pitchTrack } from "@/lib/mcp/pitch-access";
+import { type PitchAccess, pitchTrack } from "@/lib/mcp/pitch-access";
 import { IMAGE_LAYOUT, renderTimelineImage } from "@/lib/mcp/timeline-image";
-import { base64Of, MediaResult, textContent } from "@/lib/mcp/tool-content";
+import { base64Of, MediaResult, type ToolContent, textContent } from "@/lib/mcp/tool-content";
 import { openSong, requireOpenProject, requireSameSong } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 import { getSplitCharacter } from "@/utils/split-character";
+
+// -- Types --------------------------------------------------------------------
+
+interface TimelineViewInput {
+  from: number;
+  to: number;
+  width: number;
+  pcm: SourcePcm;
+  lines: readonly LyricLine[];
+  /** Null when there is no vocal stem to read pitch from. */
+  pitch: PitchAccess | null;
+}
 
 // -- Constants ----------------------------------------------------------------
 
@@ -18,6 +31,35 @@ const DEFAULT_WIDTH = 1600;
 
 function round(seconds: number): number {
   return Math.round(seconds * 1000) / 1000;
+}
+
+/** A Timeline window drawn off screen, with the numbers that map its pixels back to song time. */
+async function timelineView(
+  input: TimelineViewInput,
+): Promise<{ image: ToolContent; details: Record<string, unknown> }> {
+  const { from, to, width, pcm, pitch } = input;
+  const { png, legend, pitchScale } = await renderTimelineImage({
+    from,
+    to,
+    width,
+    samples: sliceSeconds(pcm, from, to),
+    sampleRate: pcm.sampleRate,
+    lines: input.lines,
+    splitChar: getSplitCharacter(),
+    pitch: pitch && "track" in pitch ? pitch.track : null,
+  });
+  return {
+    image: { type: "image", data: await base64Of(png), mimeType: "image/png" },
+    details: {
+      size: { width, height: IMAGE_LAYOUT.height },
+      xToSeconds: `songTime = ${from} + x / ${round(width / (to - from))}`,
+      bands: IMAGE_LAYOUT.bands,
+      pitchScale,
+      ...(pitch && "pending" in pitch ? { pitch: "still analysing; the pitch lane is empty", job: pitch.pending } : {}),
+      ...(pitch === null ? { pitch: "needs the vocal stem; call separate_vocals" } : {}),
+      blocks: legend.map((block) => ({ ...block, begin: round(block.begin), end: round(block.end) })),
+    },
+  };
 }
 
 // -- Tool ---------------------------------------------------------------------
@@ -32,30 +74,15 @@ async function viewTimeline(args: ToolArgs): Promise<MediaResult> {
   const pcm = await sourcePcm(source);
   const pitch = hasVocals ? await pitchTrack() : null;
   requireSameSong(song);
-  const { png, legend, pitchScale } = await renderTimelineImage({
-    from,
-    to,
-    width,
-    samples: sliceSeconds(pcm, from, to),
-    sampleRate: pcm.sampleRate,
-    lines: useProjectStore.getState().lines,
-    splitChar: getSplitCharacter(),
-    pitch: pitch && "track" in pitch ? pitch.track : null,
-  });
-  const pixelsPerSecond = width / (to - from);
+  const lines = useProjectStore.getState().lines;
+  const { image, details } = await timelineView({ from, to, width, pcm, lines, pitch });
   return new MediaResult([
-    { type: "image", data: await base64Of(png), mimeType: "image/png" },
+    image,
     textContent({
       from,
       to,
       source,
-      size: { width, height: IMAGE_LAYOUT.height },
-      xToSeconds: `songTime = ${from} + x / ${round(pixelsPerSecond)}`,
-      bands: IMAGE_LAYOUT.bands,
-      pitchScale,
-      ...(pitch && "pending" in pitch ? { pitch: "still analysing; the pitch lane is empty", job: pitch.pending } : {}),
-      ...(!hasVocals ? { pitch: "needs the vocal stem; call separate_vocals" } : {}),
-      blocks: legend.map((block) => ({ ...block, begin: round(block.begin), end: round(block.end) })),
+      ...details,
       tip: "Read exact times from get_vocal_activity and the blocks list, not from pixels.",
     }),
   ]);
@@ -63,4 +90,4 @@ async function viewTimeline(args: ToolArgs): Promise<MediaResult> {
 
 // -- Exports ------------------------------------------------------------------
 
-export { viewTimeline };
+export { DEFAULT_WIDTH, timelineView, viewTimeline };

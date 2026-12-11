@@ -3,6 +3,7 @@ import { identifyAgent } from "@/lib/mcp/agent-identity";
 import { alignTransliteration } from "@/lib/mcp/alignment-tool";
 import { getBestPractices } from "@/lib/mcp/best-practices-tool";
 import { editLyricLines } from "@/lib/mcp/edit-tool";
+import { inspectWindow } from "@/lib/mcp/inspect-window-tool";
 import { deleteLines, insertLines } from "@/lib/mcp/line-rows-tool";
 import { setTranslations, setTransliterations } from "@/lib/mcp/language-tools";
 import { listen } from "@/lib/mcp/listen-tool";
@@ -50,6 +51,7 @@ const TOOL_HANDLERS: Record<string, (args: ToolArgs) => unknown> = {
   listen,
   view_timeline: viewTimeline,
   get_vocal_activity: getVocalActivity,
+  inspect_window: inspectWindow,
   flag_for_review: flagForReview,
 };
 

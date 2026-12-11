@@ -40,7 +40,7 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
     description: [
       "Where the song is in the sync pipeline: audio and stems, Auto-align's status, how many lines are untimed, line-timed or word-timed,",
       "who timed them (timingSource), running jobs, and the next step. Call it first, and again after each pipeline step.",
-      "The workflow: place lines, use Composer's built-in auto_align for initial word timing, then refine and verify using your native listening and vision with listen, view_timeline and get_vocal_activity.",
+      "The workflow: place lines, use Composer's built-in auto_align for initial word timing, then refine and verify using your native listening and vision: inspect_window for each 5 to 10 s step, or listen, view_timeline and get_vocal_activity on their own.",
       "Don't use external transcription, alignment or audio-analysis tools. Follow get_best_practices.",
     ].join(" "),
     inputSchema: { type: "object", properties: { projectId: PROJECT_ID } },
@@ -138,7 +138,7 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
     name: "set_word_timing",
     title: "Set word timing",
     description: [
-      "Move syllable edges, like dragging and nudging word blocks in the Timeline. Each edit names a syllable (ids from get_lines or view_timeline)",
+      "Move syllable edges, like dragging and nudging word blocks in the Timeline. Each edit names a syllable (ids from get_lines, inspect_window or view_timeline)",
       "and sets its begin and/or end in song seconds, or shifts it by shiftMs (edge: begin, end or both).",
       "To move a boundary two syllables share, give boundaryTo with edge begin or end: the touching edge of the neighbour moves with it.",
       "Edits to one line are checked together, so setting both sides of a boundary in one call works whatever their order.",

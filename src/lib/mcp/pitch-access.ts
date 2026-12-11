@@ -68,4 +68,5 @@ function releasePitchAccess(): void {
 
 // -- Exports ------------------------------------------------------------------
 
+export type { PitchAccess };
 export { pitchTrack, releasePitchAccess };

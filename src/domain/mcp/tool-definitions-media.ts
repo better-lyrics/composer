@@ -11,6 +11,9 @@ const SOURCE = {
   description: "Which audio: the song, or a stem from separate_vocals.",
 };
 
+const SPEED = { type: "number", enum: [0.5, 0.75, 1], description: "Playback speed. Defaults to 1." };
+const WIDTH = { type: "integer", minimum: 400, maximum: 2400, description: "Image width in pixels." };
+
 // -- Definitions --------------------------------------------------------------
 
 const MEDIA_TOOL_DEFINITIONS: McpToolDefinition[] = [
@@ -32,7 +35,7 @@ const MEDIA_TOOL_DEFINITIONS: McpToolDefinition[] = [
         ...SONG_RANGE,
         source: SOURCE,
         cues: { type: "string", enum: ["none", "lines", "syllables"] },
-        speed: { type: "number", enum: [0.5, 0.75, 1], description: "Playback speed. Defaults to 1." },
+        speed: SPEED,
       },
     },
     annotations: { readOnlyHint: true },
@@ -52,7 +55,7 @@ const MEDIA_TOOL_DEFINITIONS: McpToolDefinition[] = [
         projectId: PROJECT_ID,
         ...SONG_RANGE,
         source: SOURCE,
-        width: { type: "integer", minimum: 400, maximum: 2400, description: "Image width in pixels." },
+        width: WIDTH,
       },
     },
     annotations: { readOnlyHint: true },
@@ -69,6 +72,27 @@ const MEDIA_TOOL_DEFINITIONS: McpToolDefinition[] = [
       type: "object",
       required: ["from", "to"],
       properties: { projectId: PROJECT_ID, ...SONG_RANGE },
+    },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "inspect_window",
+    title: "Inspect window",
+    description: [
+      "One refine step in one call, for up to 10 s of the vocal stem: the clip with syllable clicks (as listen, slowed with speed 0.75 or 0.5),",
+      "the Timeline image (as view_timeline), the onsets, voiced runs and syllable offsets (as get_vocal_activity),",
+      "and each line in the window with its syllables and timingVersion, ready for set_word_timing.",
+      "Needs the vocal stem. The first call analyses pitch, which may return a job to wait for.",
+    ].join(" "),
+    inputSchema: {
+      type: "object",
+      required: ["from", "to"],
+      properties: {
+        projectId: PROJECT_ID,
+        ...SONG_RANGE,
+        speed: SPEED,
+        width: WIDTH,
+      },
     },
     annotations: { readOnlyHint: true },
   },
