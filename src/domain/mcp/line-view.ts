@@ -10,7 +10,7 @@ import { getLanguageReviewTracks } from "@braccato/insync/language-review";
 import type { LyricLine } from "@braccato/insync/line";
 import { isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
 import { backgroundText, lineText } from "@braccato/insync/line-text";
-import { roleWords, untimedSyllablesOf } from "@braccato/insync/line-track";
+import { mainTrack, roleWords, untimedSyllablesOf } from "@braccato/insync/line-track";
 import type { WordTiming } from "@braccato/insync/word-timing";
 import { fnv1a } from "@braccato/insync/fnv1a";
 import { mainBounds } from "@braccato/insync/line-bounds";
@@ -31,6 +31,8 @@ interface LineView {
   lineId: string;
   number: number;
   text: string;
+  /** The singer's agent id, as get_project lists them. */
+  singer: string;
   backgroundText?: string;
   timing: "word" | "line" | "none";
   /** Changes whenever the line's timing does; pass it back to timing writes to refuse a stale edit. */
@@ -157,6 +159,7 @@ function lineView(line: LyricLine, index: number, splitChar: string): LineView {
     lineId: line.id,
     number: index + 1,
     text: lineText(line, splitChar),
+    singer: mainTrack(line).agentId,
     ...(background ? { backgroundText: background } : {}),
     timing: isWordSynced(line) ? "word" : isLineSynced(line) ? "line" : "none",
     timingVersion: timingVersion(line),

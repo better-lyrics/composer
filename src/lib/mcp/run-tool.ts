@@ -11,6 +11,7 @@ import { autoAlign, separateVocals } from "@/lib/mcp/pipeline-tools";
 import { setProjectLanguage } from "@/lib/mcp/project-tool";
 import { getLines, getProject } from "@/lib/mcp/read-tools";
 import { flagForReview } from "@/lib/mcp/review-flag-tool";
+import { setSinger } from "@/lib/mcp/singer-tool";
 import { getSyncState } from "@/lib/mcp/sync-state-tool";
 import { setLineTiming, setWordTiming } from "@/lib/mcp/timing-tools";
 import { MediaResult, type ToolContent, textContent } from "@/lib/mcp/tool-content";
@@ -37,6 +38,7 @@ const TOOL_HANDLERS: Record<string, (args: ToolArgs) => unknown> = {
   edit_lines: editLyricLines,
   insert_lines: insertLines,
   delete_lines: deleteLines,
+  set_singer: setSinger,
   set_transliterations: setTransliterations,
   set_translations: setTranslations,
   align_transliteration: alignTransliteration,

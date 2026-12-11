@@ -78,6 +78,33 @@ const ROW_TOOL_DEFINITIONS: McpToolDefinition[] = [
     },
     annotations: { destructiveHint: true },
   },
+  {
+    name: "set_singer",
+    title: "Set singer",
+    description: [
+      "Set who sings lines, as the singer picker in the Timeline gutter does: in a duet, a feature or call-and-response, give each lead line its singer.",
+      "Background vocals follow their line's singer. get_project lists the singers and get_lines shows each line's singer.",
+      "Pass singerId for one of the project's singers, or newSinger to add one: a person by default, group for a chorus or harmony.",
+      "A newSinger whose name the project already has is that singer. One undo step in Composer.",
+    ].join(" "),
+    inputSchema: {
+      type: "object",
+      required: ["lineIds"],
+      properties: {
+        projectId: PROJECT_ID,
+        lineIds: { type: "array", minItems: 1, items: { type: "string" } },
+        singerId: { type: "string", description: "A singer id from get_project, such as v1." },
+        newSinger: {
+          type: "object",
+          required: ["name"],
+          properties: {
+            name: { type: "string", description: "The singer's name, as credited." },
+            type: { type: "string", enum: ["person", "character", "group", "organization", "other"] },
+          },
+        },
+      },
+    },
+  },
 ];
 
 // -- Exports ------------------------------------------------------------------

@@ -12,6 +12,7 @@ import {
   optionalStringList,
   type ToolArgs,
 } from "@/domain/mcp/tool-args";
+import { singerView } from "@/lib/mcp/singer-tool";
 import { linesById, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
 import { getSplitCharacter } from "@/utils/split-character";
@@ -25,7 +26,7 @@ const MAX_LINE_LIMIT = 200;
 
 function getProject(args: ToolArgs): unknown {
   const projectId = requireOpenProject(optionalString(args, "projectId"));
-  const { metadata, lines } = useProjectStore.getState();
+  const { metadata, lines, agents } = useProjectStore.getState();
   const splitChar = getSplitCharacter();
   const issueCounts: Record<string, number> = {};
   const translationLines: Record<string, number> = {};
@@ -47,6 +48,7 @@ function getProject(args: ToolArgs): unknown {
     album: metadata.album,
     language: metadata.language || null,
     lineCount: lines.length,
+    singers: agents.map(singerView),
     splitCharacter: splitChar,
     wordSyncedLines: lines.filter(isWordSynced).length,
     transliteration: {
