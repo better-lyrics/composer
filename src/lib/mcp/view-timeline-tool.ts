@@ -4,7 +4,7 @@ import { clipRange } from "@/lib/mcp/clip-range";
 import { pitchTrack } from "@/lib/mcp/pitch-access";
 import { IMAGE_LAYOUT, renderTimelineImage } from "@/lib/mcp/timeline-image";
 import { base64Of, MediaResult, textContent } from "@/lib/mcp/tool-content";
-import { requireOpenProject, requireStillOpen } from "@/lib/mcp/tool-project";
+import { openSong, requireOpenProject, requireSameSong } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 import { getSplitCharacter } from "@/utils/split-character";
@@ -24,14 +24,14 @@ function round(seconds: number): number {
 
 /** Draws a Timeline window for the agent, off screen, so the user's own view never moves. */
 async function viewTimeline(args: ToolArgs): Promise<MediaResult> {
-  const projectId = requireOpenProject(optionalString(args, "projectId"));
+  const song = openSong(requireOpenProject(optionalString(args, "projectId")));
   const { from, to } = clipRange(args, MAX_VIEW_SECONDS);
   const hasVocals = useSeparationStore.getState().stemUrls.vocals !== undefined;
   const source = clipSource(args.source ?? (hasVocals ? "vocals" : "mix"));
   const width = optionalInteger(args, "width", DEFAULT_WIDTH, 400, 2400);
   const pcm = await sourcePcm(source);
   const pitch = hasVocals ? await pitchTrack() : null;
-  requireStillOpen(projectId);
+  requireSameSong(song);
   const { png, legend, pitchScale } = await renderTimelineImage({
     from,
     to,

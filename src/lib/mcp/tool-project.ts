@@ -1,8 +1,18 @@
 import type { LyricLine } from "@braccato/insync/line";
 import { ToolInputError } from "@/domain/mcp/tool-args";
 import { openProjectIdSnapshot } from "@/lib/open-project-session";
+import { type AudioSource, useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { isTransientLines } from "@/stores/project/transient-lines";
+import { useSeparationStore } from "@/stores/separation";
+
+// -- Types --------------------------------------------------------------------
+
+interface OpenSong {
+  projectId: string;
+  audio: AudioSource;
+  vocals: string | undefined;
+}
 
 // -- Functions ----------------------------------------------------------------
 
@@ -19,10 +29,18 @@ function requireOpenProject(projectId: string | undefined): string {
   return openId;
 }
 
-/** After a long wait (a decode, a detection): refuses a reply built from one project's audio and another's lyrics. */
-function requireStillOpen(projectId: string): void {
-  if (openProjectIdSnapshot() === projectId) return;
-  throw new ToolInputError("The project changed in Composer while this ran. Call list_projects, then try again.");
+/** The open project and the audio it plays, captured before a long wait (a decode, a detection). */
+function openSong(projectId: string): OpenSong {
+  return { projectId, audio: useAudioStore.getState().source, vocals: useSeparationStore.getState().stemUrls.vocals };
+}
+
+/** After a long wait: refuses a reply built from one song's audio and another's lyrics, or from replaced audio. */
+function requireSameSong(song: OpenSong): void {
+  const now = openSong(song.projectId);
+  if (openProjectIdSnapshot() === song.projectId && now.audio === song.audio && now.vocals === song.vocals) return;
+  throw new ToolInputError(
+    "The project or its audio changed in Composer while this ran. Call list_projects, then try again.",
+  );
 }
 
 function requireEditableLines(): LyricLine[] {
@@ -44,4 +62,4 @@ function linesById(lines: LyricLine[], ids: readonly string[]): Map<string, Lyri
 
 // -- Exports ------------------------------------------------------------------
 
-export { linesById, requireEditableLines, requireOpenProject, requireStillOpen };
+export { linesById, openSong, requireEditableLines, requireOpenProject, requireSameSong };

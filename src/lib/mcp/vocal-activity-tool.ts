@@ -4,7 +4,7 @@ import { pitchRuns, syllableActivity } from "@/domain/mcp/vocal-activity";
 import { requireAudioFile } from "@/lib/mcp/clip-audio";
 import { clipRange } from "@/lib/mcp/clip-range";
 import { pitchTrack } from "@/lib/mcp/pitch-access";
-import { requireOpenProject, requireStillOpen } from "@/lib/mcp/tool-project";
+import { openSong, requireOpenProject, requireSameSong } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 import { getSplitCharacter } from "@/utils/split-character";
@@ -44,7 +44,7 @@ function releaseVocalOnsets(): void {
 
 /** The pitch lane and the vocal onsets over a range, and how each timed syllable sits against them. */
 async function getVocalActivity(args: ToolArgs): Promise<unknown> {
-  const projectId = requireOpenProject(optionalString(args, "projectId"));
+  const song = openSong(requireOpenProject(optionalString(args, "projectId")));
   requireAudioFile();
   const { from, to } = clipRange(args, MAX_ACTIVITY_SECONDS);
   const pitch = await pitchTrack();
@@ -54,7 +54,7 @@ async function getVocalActivity(args: ToolArgs): Promise<unknown> {
   const url = useSeparationStore.getState().stemUrls.vocals!;
   // Syllables at the window's edges are matched against onsets just outside it too.
   const onsets = await songVocalOnsets(url);
-  requireStillOpen(projectId);
+  requireSameSong(song);
   const lines = useProjectStore.getState().lines;
   return {
     from,
