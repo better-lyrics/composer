@@ -50,6 +50,8 @@ interface ProjectSaveInput {
   alignedWith: string[];
   alignedRuns: AlignedRuns;
   agentTimings: AlignedTimings;
+  agentModels: string[];
+  reviewFlags: Record<string, string>;
   alignmentNoticeDismissed: boolean;
   unisonLyricId: string | null;
   playedRanges: PlayedRange[];

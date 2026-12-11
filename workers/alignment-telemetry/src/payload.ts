@@ -25,7 +25,8 @@ const MAX_SECONDS = 24 * 60 * 60;
 const MAX_ALIGNERS = 20;
 
 const TOP_KEYS = new Set(["schemaVersion", "app", "unison", "ttmlSha256", "aligners", "lines"]);
-const TOP_KEYS_V3 = new Set([...TOP_KEYS, "audio"]);
+// Agents that timed lines over MCP; Composer sends it since agents could time lyrics, and older clients leave it out.
+const TOP_KEYS_V3 = new Set([...TOP_KEYS, "audio", "agents"]);
 const LINE_KEYS = new Set(["state", "text", "aligned", "final"]);
 const LINE_KEYS_V3 = new Set([...LINE_KEYS, "runs"]);
 const RUN_KEYS = new Set(["aligner", "given", "fellBack"]);
@@ -132,6 +133,8 @@ function checkPayload(body: Json): Check {
   if (!isList(body.aligners, MAX_ALIGNERS, (entry) => isText(entry, MAX_SHORT)))
     return { ok: false, error: "aligners" };
   if (v3 && !isAudio(body.audio)) return { ok: false, error: "audio" };
+  if (body.agents !== undefined && !isList(body.agents, MAX_ALIGNERS, (entry) => isText(entry, MAX_SHORT)))
+    return { ok: false, error: "agents" };
   const lines = body.lines;
   if (!Array.isArray(lines) || lines.length === 0 || lines.length > MAX_LINES) return { ok: false, error: "lines" };
   for (const line of lines) {

@@ -1,5 +1,6 @@
 import { type McpToolDefinition, PROJECT_ID } from "@/domain/mcp/tool-definition";
 import { MEDIA_TOOL_DEFINITIONS } from "@/domain/mcp/tool-definitions-media";
+import { ROW_TOOL_DEFINITIONS } from "@/domain/mcp/tool-definitions-rows";
 import { SYNC_TOOL_DEFINITIONS } from "@/domain/mcp/tool-definitions-sync";
 
 // -- Schema pieces ------------------------------------------------------------
@@ -39,6 +40,7 @@ const LYRICS_TOOL_DEFINITIONS: McpToolDefinition[] = [
       "Read lyric lines with their timed syllables, transliteration, translations and warnings.",
       "Each syllable has an id for set_word_timing; each line has timingVersion (pass it back to timing writes), its begin and end, and timingSource:",
       "by-hand, auto-aligned, auto-aligned-then-edited, or agent (your own edits, which still need a person to review them).",
+      "A line without word timing lists its syllable slots instead (slots), and a line you flagged has reviewFlag. Read lines again after edit_lines, insert_lines or delete_lines: ids can move.",
       "Each syllable is one timing slot: `text` is the original lyrics in that slot, `transliteration` is the part of the reading Composer shows on it.",
       "The line's transliteration.split says whether that mapping is saved or estimated: an estimated split is Composer's guess, computed on the fly, and an exact one (two-space word breaks matched) carries no warning, so check it anyway when it matters.",
       "Issue codes: transliteration-alignment-needs-review (the reading was split across syllables by estimate; check it and fix it with align_transliteration),",
@@ -59,6 +61,16 @@ const LYRICS_TOOL_DEFINITIONS: McpToolDefinition[] = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: "get_best_practices",
+    title: "Get best practices",
+    description: [
+      "Composer's house style for lyrics, the rules its Lyric best practices guide shows: what is a line, when to split a word into syllables and where to cut,",
+      "how to write repeats and held notes, background vocals and ad-libs, voices, and timing. Read it before you change text, split syllables or time a song, and follow it.",
+    ].join(" "),
+    inputSchema: { type: "object", properties: { projectId: PROJECT_ID } },
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: "set_project_language",
     title: "Set project language",
     description: [
@@ -74,37 +86,6 @@ const LYRICS_TOOL_DEFINITIONS: McpToolDefinition[] = [
         language: {
           type: "string",
           description: "BCP 47 tag such as ja, ko, zh-Hans or pt-BR. An empty string means auto-detect.",
-        },
-      },
-    },
-  },
-  {
-    name: "edit_lines",
-    title: "Edit lyrics",
-    description: [
-      "Change the text of existing lines, as if the user typed it in Composer's Edit tab: fix typos, swap in official lyrics, or move syllable splits.",
-      "Write each line in the same form get_lines returns: spaces between words, and the project's split character (get_project splitCharacter, usually |) between syllables inside a word. Each syllable is one timing slot.",
-      "Timing is never set here: syllables that still match keep theirs, and added or changed syllables get timing Composer reconciles the same way it does for a person, which the user may want to re-sync.",
-      "Lines cannot be added or removed. A changed line's transliteration and translations then report *-source-changed; rewrite them with set_transliterations and set_translations, then align.",
-      "Copies of a linked line given different text keep both, and the ones that now differ leave their link (detachedLineIds in the reply).",
-      "One undo step in Composer.",
-    ].join(" "),
-    inputSchema: {
-      type: "object",
-      required: ["lines"],
-      properties: {
-        projectId: PROJECT_ID,
-        lines: {
-          type: "array",
-          minItems: 1,
-          items: {
-            type: "object",
-            required: ["lineId", "text"],
-            properties: {
-              lineId: { type: "string" },
-              text: { type: "string", description: "The line's new main lyrics, on one line." },
-            },
-          },
         },
       },
     },
@@ -185,6 +166,7 @@ const LYRICS_TOOL_DEFINITIONS: McpToolDefinition[] = [
 
 const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
   ...LYRICS_TOOL_DEFINITIONS,
+  ...ROW_TOOL_DEFINITIONS,
   ...SYNC_TOOL_DEFINITIONS,
   ...MEDIA_TOOL_DEFINITIONS,
 ];

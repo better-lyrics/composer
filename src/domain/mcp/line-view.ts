@@ -10,7 +10,7 @@ import { getLanguageReviewTracks } from "@braccato/insync/language-review";
 import type { LyricLine } from "@braccato/insync/line";
 import { isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
 import { backgroundText, lineText } from "@braccato/insync/line-text";
-import { roleWords } from "@braccato/insync/line-track";
+import { roleWords, untimedSyllablesOf } from "@braccato/insync/line-track";
 import type { WordTiming } from "@braccato/insync/word-timing";
 import { fnv1a } from "@braccato/insync/fnv1a";
 import { mainBounds } from "@braccato/insync/line-bounds";
@@ -38,6 +38,8 @@ interface LineView {
   /** The line's span, for line timing; word timing is in the syllables. */
   begin?: number;
   end?: number;
+  /** Without word timing: the syllable slots set_line_timing's syllables time, in order. */
+  slots?: string[];
   syllables?: SyllableView[];
   backgroundSyllables?: SyllableView[];
   transliteration?: {
@@ -159,6 +161,7 @@ function lineView(line: LyricLine, index: number, splitChar: string): LineView {
     timing: isWordSynced(line) ? "word" : isLineSynced(line) ? "line" : "none",
     timingVersion: timingVersion(line),
     ...spanOf(line),
+    ...(isWordSynced(line) ? {} : { slots: untimedSyllablesOf(line, "main").map((slot) => slot.text) }),
     ...(words?.length ? { syllables: syllables(words, trackPieces(aligned, "main")) } : {}),
     ...(backgroundWords?.length ? { backgroundSyllables: syllables(backgroundWords, trackPieces(aligned, "bg")) } : {}),
     ...(track

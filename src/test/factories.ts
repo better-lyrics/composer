@@ -120,6 +120,8 @@ function createProjectSaveInput(overrides: Partial<ProjectSaveInput> = {}): Proj
     ttmlEditState: null,
     alignedTimings: {},
     agentTimings: {},
+    agentModels: [],
+    reviewFlags: {},
     alignedWith: [],
     alignedRuns: {},
     unisonLyricId: null,

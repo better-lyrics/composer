@@ -56,6 +56,8 @@ function currentSaveInput(): ProjectSaveInput {
     alignedWith: projectState.alignedWith,
     alignedRuns: projectState.alignedRuns,
     agentTimings: projectState.agentTimings,
+    agentModels: projectState.agentModels,
+    reviewFlags: projectState.reviewFlags,
     alignmentNoticeDismissed: projectState.alignmentNoticeDismissed,
     unisonLyricId: projectState.unisonLyricId,
     playedRanges: playedRanges(),

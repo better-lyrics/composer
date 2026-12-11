@@ -1,11 +1,15 @@
 import { type ToolArgs, ToolInputError, toolArgs } from "@/domain/mcp/tool-args";
+import { identifyAgent } from "@/lib/mcp/agent-identity";
 import { alignTransliteration } from "@/lib/mcp/alignment-tool";
+import { getBestPractices } from "@/lib/mcp/best-practices-tool";
 import { editLyricLines } from "@/lib/mcp/edit-tool";
+import { deleteLines, insertLines } from "@/lib/mcp/line-rows-tool";
 import { setTranslations, setTransliterations } from "@/lib/mcp/language-tools";
 import { listen } from "@/lib/mcp/listen-tool";
 import { autoAlign, separateVocals } from "@/lib/mcp/pipeline-tools";
 import { setProjectLanguage } from "@/lib/mcp/project-tool";
 import { getLines, getProject } from "@/lib/mcp/read-tools";
+import { flagForReview } from "@/lib/mcp/review-flag-tool";
 import { getSyncState } from "@/lib/mcp/sync-state-tool";
 import { setLineTiming, setWordTiming } from "@/lib/mcp/timing-tools";
 import { MediaResult, type ToolContent, textContent } from "@/lib/mcp/tool-content";
@@ -27,11 +31,15 @@ const LOG_PREFIX = "[McpBridge]";
 const TOOL_HANDLERS: Record<string, (args: ToolArgs) => unknown> = {
   get_project: getProject,
   get_lines: getLines,
+  get_best_practices: getBestPractices,
   set_project_language: setProjectLanguage,
   edit_lines: editLyricLines,
+  insert_lines: insertLines,
+  delete_lines: deleteLines,
   set_transliterations: setTransliterations,
   set_translations: setTranslations,
   align_transliteration: alignTransliteration,
+  identify_agent: identifyAgent,
   get_sync_state: getSyncState,
   separate_vocals: separateVocals,
   set_line_timing: setLineTiming,
@@ -42,6 +50,7 @@ const TOOL_HANDLERS: Record<string, (args: ToolArgs) => unknown> = {
   listen,
   view_timeline: viewTimeline,
   get_vocal_activity: getVocalActivity,
+  flag_for_review: flagForReview,
 };
 
 // -- Helpers ------------------------------------------------------------------

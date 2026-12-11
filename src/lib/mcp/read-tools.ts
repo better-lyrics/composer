@@ -66,7 +66,7 @@ function overlaps(line: LyricLine, from: number, to: number): boolean {
 
 function getLines(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
-  const { lines, alignedTimings, agentTimings } = useProjectStore.getState();
+  const { lines, alignedTimings, agentTimings, reviewFlags } = useProjectStore.getState();
   const lineIds = optionalStringList(args, "lineIds");
   if (lineIds) linesById(lines, lineIds);
   const wanted = lineIds ? new Set(lineIds) : null;
@@ -85,7 +85,8 @@ function getLines(args: ToolArgs): unknown {
       if (!inRange(line)) return [];
       const view = lineView(line, index, getSplitCharacter());
       const source = view.timing === "none" ? null : timingSource(line, alignedTimings, agentTimings);
-      return [{ ...view, ...(source ? { timingSource: source } : {}) }];
+      const flag = reviewFlags[line.id];
+      return [{ ...view, ...(source ? { timingSource: source } : {}), ...(flag ? { reviewFlag: flag } : {}) }];
     })
     .filter((view) => (!wanted || wanted.has(view.lineId)) && (!withIssues || view.issues.length > 0));
   const offset = optionalInteger(args, "offset", 0, 0, Number.MAX_SAFE_INTEGER);

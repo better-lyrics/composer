@@ -2,6 +2,7 @@ import { isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
 import { isSyncableLine } from "@braccato/insync/line-sync-progress";
 import { timingSource } from "@/domain/alignment/review-state";
 import { optionalString, type ToolArgs } from "@/domain/mcp/tool-args";
+import { agentIdentity } from "@/lib/mcp/agent-identity";
 import { runningJob } from "@/lib/mcp/tool-jobs";
 import { requireOpenProject } from "@/lib/mcp/tool-project";
 import { isAutoAlignAvailable, useAlignmentStore } from "@/stores/alignment";
@@ -22,15 +23,18 @@ interface PipelineState {
   untimed: number;
   lineTimed: number;
   running: string[];
+  identified: boolean;
 }
 
 function nextStep(state: PipelineState): string {
+  if (!state.identified) return "Call identify_agent with your model name, version and harness.";
   if (state.running.length > 0) return `Call wait_for_job with jobId ${state.running[0]}.`;
   if (!state.audioFile) return "Ask the user to load the song's audio: listen and view_timeline need it.";
   if (!state.vocals) return "Call separate_vocals: auto-align, pitch and clean listening need the vocal stem.";
   if (state.untimed > 0) return "Listen through the song and place each line's start with set_line_timing.";
-  if (state.lineTimed > 0) return "Call auto_align to time the words of the line-timed lines.";
-  return "Check each line with listen (cues: syllables) and view_timeline, and fix syllables with set_word_timing.";
+  if (state.lineTimed > 0)
+    return "Call auto_align, Composer's built-in aligner, to time the words of the line-timed lines.";
+  return "Check each line by listening and looking yourself (listen with cues: syllables, view_timeline), and fix syllables with set_word_timing. Don't use external transcription, alignment or audio-analysis tools.";
 }
 
 // -- Tool ---------------------------------------------------------------------
@@ -38,7 +42,7 @@ function nextStep(state: PipelineState): string {
 /** The Sync tab's header and Auto-align panel, as one reading. */
 function getSyncState(args: ToolArgs): unknown {
   const projectId = requireOpenProject(optionalString(args, "projectId"));
-  const { lines, alignedTimings, agentTimings } = useProjectStore.getState();
+  const { lines, alignedTimings, agentTimings, agentModels, reviewFlags } = useProjectStore.getState();
   const audio = useAudioStore.getState();
   const separation = useSeparationStore.getState();
   const alignment = useAlignmentStore.getState();
@@ -76,9 +80,18 @@ function getSyncState(args: ToolArgs): unknown {
       modelDownloaded: alignment.modelCached,
       ...(alignment.error ? { lastError: alignment.error.message } : {}),
     },
-    lines: { total: lines.length, ...counts, timingSource: sources },
+    lines: { total: lines.length, ...counts, timingSource: sources, flaggedForReview: Object.keys(reviewFlags).length },
     runningJobs: running,
-    next: nextStep({ audioFile, vocals, untimed: counts.untimed, lineTimed: counts.lineTimed, running }),
+    agent: agentIdentity(),
+    agentsThatTimedThisProject: agentModels,
+    next: nextStep({
+      audioFile,
+      vocals,
+      untimed: counts.untimed,
+      lineTimed: counts.lineTimed,
+      running,
+      identified: agentIdentity() !== null,
+    }),
   };
 }
 

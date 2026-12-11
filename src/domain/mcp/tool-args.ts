@@ -8,6 +8,14 @@ interface LanguageLineArg {
   backgroundText?: string;
 }
 
+interface EditedLineArg {
+  lineId: string;
+  /** New main lyrics; left out to change only the background vocals. */
+  text?: string;
+  /** New background vocals; an empty string clears them. */
+  backgroundText?: string;
+}
+
 interface AlignmentLineArg {
   lineId: string;
   part: "main" | "background";
@@ -114,14 +122,23 @@ function languageLines(args: ToolArgs): LanguageLineArg[] {
   });
 }
 
-function editedLines(args: ToolArgs): Array<{ lineId: string; text: string }> {
-  return records(args, "lines").map((line, index) => {
-    const text = line.text;
-    if (typeof text !== "string" || !text.trim())
-      throw new ToolInputError(`lines[${index}].text must be non-empty text.`);
-    if (text.includes("\n")) throw new ToolInputError(`lines[${index}].text must be a single line.`);
-    return { lineId: requiredString(line, "lineId"), text };
-  });
+/** A row's new text, without its id: what edit_lines and insert_lines both take. */
+function rowText(line: ToolArgs, at: string, textRequired: boolean): Omit<EditedLineArg, "lineId"> {
+  const { text, backgroundText } = line;
+  if (backgroundText !== undefined && typeof backgroundText !== "string") {
+    throw new ToolInputError(`${at}.backgroundText must be a string.`);
+  }
+  if (text === undefined && backgroundText !== undefined && !textRequired) return { backgroundText };
+  if (typeof text !== "string" || !text.trim()) throw new ToolInputError(`${at}.text must be non-empty text.`);
+  if (text.includes("\n") || backgroundText?.includes("\n")) throw new ToolInputError(`${at} must be a single line.`);
+  return { text, ...(backgroundText !== undefined ? { backgroundText } : {}) };
+}
+
+function editedLines(args: ToolArgs): EditedLineArg[] {
+  return records(args, "lines").map((line, index) => ({
+    lineId: requiredString(line, "lineId"),
+    ...rowText(line, `lines[${index}]`, false),
+  }));
 }
 
 function alignmentLines(args: ToolArgs): AlignmentLineArg[] {
@@ -136,7 +153,7 @@ function alignmentLines(args: ToolArgs): AlignmentLineArg[] {
 
 // -- Exports ------------------------------------------------------------------
 
-export type { LanguageLineArg, ToolArgs };
+export type { EditedLineArg, LanguageLineArg, ToolArgs };
 export {
   alignmentLines,
   editedLines,
@@ -150,6 +167,8 @@ export {
   records,
   requiredNumber,
   requiredString,
+  rowText,
+  stringList,
   ToolInputError,
   toolArgs,
 };

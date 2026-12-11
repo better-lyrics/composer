@@ -1,7 +1,9 @@
 import type { LyricCommand } from "@braccato/insync/commands/command";
+import type { LyricLine } from "@braccato/insync/line";
 import { isRefused } from "@braccato/insync/commands/outcome";
 import { fingerprintChanged } from "@/domain/alignment/fingerprint";
 import { ToolInputError } from "@/domain/mcp/tool-args";
+import { requireAgentIdentity } from "@/lib/mcp/agent-identity";
 import { timingVersion } from "@/domain/mcp/line-view";
 import { useProjectStore } from "@/stores/project";
 
@@ -22,12 +24,21 @@ function requireTimingVersions(expected: ReadonlyMap<string, string>): void {
 }
 
 /**
- * Commits the commands as one undo step and marks every line whose timing they
- * changed, linked copies included, as timed by an agent.
+ * Marks every line whose timing changed since `before`, linked copies included, as timed by `agent`. A text edit
+ * that re-spreads syllables changes timing too, so an agent's text tools mark lines as well.
  */
+function markAgentTimingChanges(before: readonly LyricLine[], agent: string): string[] {
+  const byId = new Map(before.map((line) => [line.id, line]));
+  const after = useProjectStore.getState();
+  const changed = after.lines.filter((line) => fingerprintChanged(byId.get(line.id), line)).map((line) => line.id);
+  if (changed.length > 0) after.recordAgentTimings(changed, agent);
+  return changed;
+}
+
+/** Commits the commands as one undo step and marks the lines whose timing they changed as timed by an agent. */
 function commitAsAgent(commands: readonly LyricCommand[]): string[] {
-  const store = useProjectStore.getState();
-  const before = new Map(store.lines.map((line) => [line.id, line]));
+  const agent = requireAgentIdentity();
+  const before = useProjectStore.getState().lines;
   let first = true;
   for (const command of commands) {
     const outcome = useProjectStore.getState().commit(command, first ? "step" : "amend");
@@ -37,12 +48,9 @@ function commitAsAgent(commands: readonly LyricCommand[]): string[] {
     }
     first = false;
   }
-  const after = useProjectStore.getState();
-  const changed = after.lines.filter((line) => fingerprintChanged(before.get(line.id), line)).map((line) => line.id);
-  if (changed.length > 0) after.recordAgentTimings(changed);
-  return changed;
+  return markAgentTimingChanges(before, agent);
 }
 
 // -- Exports ------------------------------------------------------------------
 
-export { commitAsAgent, requireTimingVersions };
+export { commitAsAgent, markAgentTimingChanges, requireTimingVersions };

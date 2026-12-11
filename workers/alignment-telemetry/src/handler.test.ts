@@ -31,6 +31,7 @@ function payload(): Record<string, unknown> {
     unison: { lyricId: 4242, kind: "new" },
     ttmlSha256: "b".repeat(64),
     aligners: ["3.6.2 hubertfa-v007 sha256:abc"],
+    agents: ["gpt-6.3-astra via Codex"],
     audio: { seconds: 201.4, source: "youtube" },
     lines: [
       {
@@ -60,7 +61,7 @@ function payload(): Record<string, unknown> {
 
 // What Composer sent before the audio and run fields.
 function payloadV2(): Record<string, unknown> {
-  const { audio: _audio, ...rest } = payload();
+  const { audio: _audio, agents: _agents, ...rest } = payload();
   const lines = (rest.lines as Record<string, unknown>[]).map(({ runs: _runs, ...line }) => line);
   return { ...rest, schemaVersion: 2, lines };
 }

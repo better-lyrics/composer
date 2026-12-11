@@ -13,6 +13,10 @@ interface AlignmentReviewState {
   alignedRuns: AlignedRuns;
   /** The timing fingerprint each line had after an agent last changed it over MCP. */
   agentTimings: AlignedTimings;
+  /** Every agent (model, version, harness) that timed lines of this project, in order of first use. */
+  agentModels: string[];
+  /** Lines an agent asked a person to check, with its note, until a person dismisses them. */
+  reviewFlags: Record<string, string>;
   alignmentNoticeDismissed: boolean;
 }
 
@@ -22,7 +26,9 @@ interface AlignmentReviewActions {
     aligner: string | null,
     ran: ReadonlyMap<string, LineRuns<RunResult>>,
   ) => void;
-  recordAgentTimings: (lineIds: readonly string[]) => void;
+  recordAgentTimings: (lineIds: readonly string[], agent: string) => void;
+  /** Flags each line with its note; an empty note removes the flag. */
+  setReviewFlags: (flags: ReadonlyArray<{ lineId: string; note: string }>) => void;
   restoreAlignmentReview: (review: Omit<AlignmentReviewState, "alignmentNoticeDismissed">, dismissed: boolean) => void;
   dismissAlignmentNotice: () => void;
 }
@@ -30,7 +36,15 @@ interface AlignmentReviewActions {
 // -- Initial State ------------------------------------------------------------
 
 function createAlignmentReviewInitialState(): AlignmentReviewState {
-  return { alignedTimings: {}, alignedWith: [], alignedRuns: {}, agentTimings: {}, alignmentNoticeDismissed: false };
+  return {
+    alignedTimings: {},
+    alignedWith: [],
+    alignedRuns: {},
+    agentTimings: {},
+    agentModels: [],
+    reviewFlags: {},
+    alignmentNoticeDismissed: false,
+  };
 }
 
 // -- Slice --------------------------------------------------------------------
@@ -55,7 +69,7 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
       return { alignedTimings, alignedWith, alignedRuns, alignmentNoticeDismissed: false, isDirty: true };
     }),
 
-  recordAgentTimings: (lineIds) =>
+  recordAgentTimings: (lineIds, agent) =>
     set((state) => {
       const linesById = new Map(state.lines.map((line) => [line.id, line]));
       const agentTimings: AlignedTimings = { ...state.agentTimings };
@@ -63,11 +77,33 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
         const line = linesById.get(id);
         if (line) agentTimings[id] = timingFingerprint(line);
       }
-      return { agentTimings, alignmentNoticeDismissed: false, isDirty: true };
+      const agentModels = state.agentModels.includes(agent) ? state.agentModels : [...state.agentModels, agent];
+      return { agentTimings, agentModels, alignmentNoticeDismissed: false, isDirty: true };
     }),
 
-  restoreAlignmentReview: ({ alignedTimings, alignedWith, alignedRuns, agentTimings }, dismissed) =>
-    set({ alignedTimings, alignedWith, alignedRuns, agentTimings, alignmentNoticeDismissed: dismissed }),
+  setReviewFlags: (flags) =>
+    set((state) => {
+      const reviewFlags = { ...state.reviewFlags };
+      for (const { lineId, note } of flags) {
+        if (note) reviewFlags[lineId] = note;
+        else delete reviewFlags[lineId];
+      }
+      return { reviewFlags, isDirty: true };
+    }),
+
+  restoreAlignmentReview: (
+    { alignedTimings, alignedWith, alignedRuns, agentTimings, agentModels, reviewFlags },
+    dismissed,
+  ) =>
+    set({
+      alignedTimings,
+      alignedWith,
+      alignedRuns,
+      agentTimings,
+      agentModels,
+      reviewFlags,
+      alignmentNoticeDismissed: dismissed,
+    }),
 
   dismissAlignmentNotice: () => set({ alignmentNoticeDismissed: true, isDirty: true }),
 });

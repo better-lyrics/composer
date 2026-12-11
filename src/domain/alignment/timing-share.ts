@@ -56,6 +56,8 @@ interface TimingSharePayload {
   ttmlSha256: string;
   /** Every aligner stamp (`alignerStamp`) that timed lines of the project. */
   aligners: string[];
+  /** Every agent (model, version, harness) that timed lines of the project over MCP. */
+  agents: string[];
   /** Null when no audio is loaded. */
   audio: SharedAudio | null;
   lines: SharedLine[];

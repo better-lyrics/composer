@@ -52,17 +52,21 @@ function clipCues(lines: readonly LyricLine[], from: number, to: number, kind: C
   return cues.toSorted((a, b) => a.time - b.time);
 }
 
-/** The clip with a short decaying tone at each cue, the audio turned down to leave room for it. */
+/**
+ * The clip with a short decaying tone at each cue, the audio turned down to leave room for it. A clip slowed to
+ * `rate` gets its clicks at the slowed position, so they stay sharp.
+ */
 function withClicks(
   samples: Float32Array,
   sampleRate: number,
   startSeconds: number,
   cues: readonly ClipCue[],
+  rate = 1,
 ): Float32Array {
   const out = samples.map((sample) => sample * AUDIO_GAIN);
   const length = Math.round(CLICK_SECONDS * sampleRate);
   for (const cue of cues) {
-    const first = Math.round((cue.time - startSeconds) * sampleRate);
+    const first = Math.round(((cue.time - startSeconds) / rate) * sampleRate);
     const hz = cue.lineStart ? LINE_HZ : SYLLABLE_HZ;
     for (let i = 0; i < length; i++) {
       const at = first + i;

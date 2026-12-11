@@ -22,6 +22,7 @@ const MEDIA_TOOL_DEFINITIONS: McpToolDefinition[] = [
       "low clicks start lines, high clicks start the other syllables. A click before the sung syllable means it starts early; after, late.",
       "The reply lists every cue with its song time, syllable id and text. Defaults: source vocals, cues syllables.",
       "Use about 30 s of the mix with cues none to place lines, and 5 to 10 s of vocals with syllable cues to check words.",
+      "speed 0.75 or 0.5 slows the clip without changing its pitch, for fast passages; cue clipTime is then in the slowed clip, songTime stays in song seconds.",
     ].join(" "),
     inputSchema: {
       type: "object",
@@ -31,6 +32,7 @@ const MEDIA_TOOL_DEFINITIONS: McpToolDefinition[] = [
         ...SONG_RANGE,
         source: SOURCE,
         cues: { type: "string", enum: ["none", "lines", "syllables"] },
+        speed: { type: "number", enum: [0.5, 0.75, 1], description: "Playback speed. Defaults to 1." },
       },
     },
     annotations: { readOnlyHint: true },

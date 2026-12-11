@@ -43,6 +43,20 @@ describe("planSyllableEdits", () => {
     });
   });
 
+  it("moves a flush boundary from one edit, carrying the neighbour's touching edge with it", () => {
+    const later = planSyllableEdits(WORDS, [{ syllableId: "a", boundary: { edge: "end", to: 10.6 } }], LIMITS);
+    const apart = planSyllableEdits(WORDS, [{ syllableId: "c", boundary: { edge: "begin", to: 11 } }], LIMITS);
+
+    expect(later).toEqual({
+      ok: true,
+      words: [
+        { index: 0, begin: 10, end: 10.6 },
+        { index: 1, begin: 10.6, end: 10.9 },
+      ],
+    });
+    expect(apart).toEqual({ ok: true, words: [{ index: 2, begin: 11, end: 11.8 }] });
+  });
+
   it("regression: a short syllable the edit leaves alone never blocks an edit to another one", () => {
     const short = [...WORDS, { id: "d", begin: 11.8, end: 11.82 }];
 

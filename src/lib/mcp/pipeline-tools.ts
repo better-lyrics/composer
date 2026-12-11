@@ -6,6 +6,7 @@ import {
   type ToolArgs,
   ToolInputError,
 } from "@/domain/mcp/tool-args";
+import { requireAgentIdentity } from "@/lib/mcp/agent-identity";
 import { requireAudioFile } from "@/lib/mcp/clip-audio";
 import { jobView, startJob } from "@/lib/mcp/tool-jobs";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
@@ -67,7 +68,11 @@ function alignedLineIds(before: Readonly<Record<string, string>>): string[] {
   return Object.keys(alignedTimings).filter((id) => alignedTimings[id] !== before[id]);
 }
 
-async function runAutoAlign(targets: ReturnType<typeof alignTargets>, realign: boolean): Promise<unknown> {
+async function runAutoAlign(
+  targets: ReturnType<typeof alignTargets>,
+  realign: boolean,
+  agent: string,
+): Promise<unknown> {
   const before = useProjectStore.getState().alignedTimings;
   const result = await useAlignmentStore.getState().alignLines(targets, { allowDownload: true, realign });
   if (!result) {
@@ -76,7 +81,7 @@ async function runAutoAlign(targets: ReturnType<typeof alignTargets>, realign: b
     throw new Error(error?.message ?? "Auto-align was cancelled.");
   }
   const aligned = alignedLineIds(before);
-  if (aligned.length > 0) useProjectStore.getState().recordAgentTimings(aligned);
+  if (aligned.length > 0) useProjectStore.getState().recordAgentTimings(aligned, agent);
   return {
     ...result,
     alignedLineIds: aligned,
@@ -107,6 +112,7 @@ function separateVocals(args: ToolArgs): unknown {
 function autoAlign(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
   const lines = requireEditableLines();
+  const agent = requireAgentIdentity();
   if (!isAutoAlignAvailable()) throw new ToolInputError("Auto-align isn't available on this deployment.");
   const lineIds = optionalStringList(args, "lineIds");
   if (lineIds) linesById(lines, lineIds);
@@ -116,7 +122,7 @@ function autoAlign(args: ToolArgs): unknown {
   }
   const targets = alignTargets(lineIds, args.background !== false);
   const realign = optionalBoolean(args, "realign");
-  const job = startJob("auto-align", () => runAutoAlign(targets, realign), {
+  const job = startJob("auto-align", () => runAutoAlign(targets, realign, agent), {
     progress: () => {
       const { status: phase, progress } = useAlignmentStore.getState();
       return { phase, done: progress.done, total: progress.total };

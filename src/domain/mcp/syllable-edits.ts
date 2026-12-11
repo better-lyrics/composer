@@ -17,6 +17,8 @@ interface SyllableEdit {
   /** Moves the syllable, or only the edge given, by this many seconds. */
   shift?: number;
   edge?: "begin" | "end" | "both";
+  /** Moves one edge to a time, and the neighbour's edge with it when the two touch: a shared boundary in one edit. */
+  boundary?: { edge: "begin" | "end"; to: number };
 }
 
 interface PlannedSyllable {
@@ -81,7 +83,22 @@ function planSyllableEdits(
   for (const edit of edits) {
     const index = indexById.get(edit.syllableId);
     if (index === undefined) return { ok: false, error: `Unknown syllableId ${edit.syllableId} on this line.` };
-    next[index] = edited(next[index], edit);
+    const { boundary } = edit;
+    if (boundary) {
+      const neighbour = boundary.edge === "end" ? index + 1 : index - 1;
+      const touching = next[neighbour];
+      const flush =
+        touching &&
+        Math.abs((boundary.edge === "end" ? touching.begin : touching.end) - next[index][boundary.edge]) < EPSILON;
+      if (flush) {
+        const side = boundary.edge === "end" ? "begin" : "end";
+        next[neighbour] = edited(touching, { syllableId: touching.id, [side]: boundary.to });
+        changed.add(neighbour);
+      }
+      next[index] = edited(next[index], { ...edit, [boundary.edge]: boundary.to });
+    } else {
+      next[index] = edited(next[index], edit);
+    }
     changed.add(index);
   }
   const error = trackError(next, changed, limits);
