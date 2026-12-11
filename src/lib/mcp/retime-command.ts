@@ -24,8 +24,9 @@ function retimeTracks(retimes: readonly TrackRetime[]): LyricCommand {
   const lineIds = [...new Set(retimes.map((retime) => retime.lineId))];
   return lineEditCommand({ command: "agent retime syllables", args: lineIds }, (root, ctx) => {
     const updates = new Map<string, Partial<LyricLine>>();
+    const byId = new Map(root.lines.map((line) => [line.id, line]));
     for (const { lineId, track, words } of retimes) {
-      const line = root.lines.find((candidate) => candidate.id === lineId);
+      const line = byId.get(lineId);
       if (!line) return refused({ reason: "line-gone", lineId });
       const pending = updates.get(lineId) ?? {};
       const current = { ...line, ...pending };

@@ -139,24 +139,18 @@ function writeRoot(
 ): Partial<ProjectState> {
   const { root } = written;
   const body = withBody(written.doc);
-  if (mode === "amend") return amendCurrentStep(state, body);
+  const rootFields = { groups: root.groups, agents: root.agents, parts: root.parts, passthrough: root.passthrough };
+  if (mode === "amend") return amendCurrentStep(state, { ...body, ...rootFields });
   if (mode === "pending") {
     return {
       ...body,
-      groups: root.groups,
-      agents: root.agents,
-      parts: root.parts,
-      passthrough: root.passthrough,
+      ...rootFields,
       isDirty: true,
       isDirtySinceHistory: true,
       pendingNote: command.note,
     };
   }
-  return commitHistory(
-    state,
-    { body, groups: root.groups, agents: root.agents, parts: root.parts, passthrough: root.passthrough },
-    { note: command.note },
-  );
+  return commitHistory(state, { body, ...rootFields }, { note: command.note });
 }
 
 // -- Functions ----------------------------------------------------------------
