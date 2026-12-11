@@ -1,4 +1,10 @@
-import { type McpToolDefinition, objectList, PROJECT_ID, TIMING_VERSION } from "@/domain/mcp/tool-definition";
+import {
+  MAX_ROW_BATCH,
+  type McpToolDefinition,
+  objectList,
+  PROJECT_ID,
+  TIMING_VERSION,
+} from "@/domain/mcp/tool-definition";
 
 // Syncing a song the way a person does in Composer: separate the vocals, tap
 // each line's start, auto-align the words, then refine syllables by ear and eye.
@@ -64,23 +70,27 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
       required: ["lines"],
       properties: {
         projectId: PROJECT_ID,
-        lines: objectList(["lineId"], {
-          lineId: { type: "string" },
-          begin: { type: "number", minimum: 0, description: "Song seconds. Required unless syllables is given." },
-          end: { type: "number", minimum: 0, description: "Song seconds. Usually left out." },
-          clearWordTiming: { type: "boolean", description: "Drop the line's word timing and place it as a line." },
-          syllables: {
-            type: "array",
-            minItems: 1,
-            description: "Word timing for the line: one span per slot, in order.",
-            items: {
-              type: "object",
-              required: ["begin", "end"],
-              properties: { begin: { type: "number", minimum: 0 }, end: { type: "number", minimum: 0 } },
+        lines: objectList(
+          ["lineId"],
+          {
+            lineId: { type: "string" },
+            begin: { type: "number", minimum: 0, description: "Song seconds. Required unless syllables is given." },
+            end: { type: "number", minimum: 0, description: "Song seconds. Usually left out." },
+            clearWordTiming: { type: "boolean", description: "Drop the line's word timing and place it as a line." },
+            syllables: {
+              type: "array",
+              minItems: 1,
+              description: "Word timing for the line: one span per slot, in order.",
+              items: {
+                type: "object",
+                required: ["begin", "end"],
+                properties: { begin: { type: "number", minimum: 0 }, end: { type: "number", minimum: 0 } },
+              },
             },
+            timingVersion: TIMING_VERSION,
           },
-          timingVersion: TIMING_VERSION,
-        }),
+          MAX_ROW_BATCH,
+        ),
       },
     },
   },

@@ -14,6 +14,7 @@ import {
   optionalString,
   records,
   requiredString,
+  rowBatch,
   type ToolArgs,
   ToolInputError,
 } from "@/domain/mcp/tool-args";
@@ -74,7 +75,7 @@ function syllableSpans(value: unknown, at: string): LineTimingArg["syllables"] {
 }
 
 function lineTimingArgs(args: ToolArgs): LineTimingArg[] {
-  return records(args, "lines").map((line, index) => {
+  return rowBatch(records(args, "lines"), "lines").map((line, index) => {
     const at = `lines[${index}]`;
     const syllables = syllableSpans(line.syllables, `${at}.syllables`);
     const begin = seconds(line.begin, `${at}.begin`) ?? syllables?.[0].begin;

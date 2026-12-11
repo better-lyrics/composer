@@ -8,6 +8,7 @@ import {
   optionalString,
   records,
   requiredString,
+  rowBatch,
   rowText,
   stringList,
   type ToolArgs,
@@ -41,7 +42,7 @@ function insertLines(args: ToolArgs): unknown {
   const position = args.position ?? "below";
   if (position !== "above" && position !== "below") throw new ToolInputError("position must be above or below.");
   refuseLinked([anchor], "inserting next to them");
-  const rows = records(args, "lines").map((line, index) => rowText(line, `lines[${index}]`, true));
+  const rows = rowBatch(records(args, "lines"), "lines").map((line, index) => rowText(line, `lines[${index}]`, true));
 
   const newIds: string[] = [];
   for (let index = 0; index < rows.length; index++) {
@@ -68,7 +69,7 @@ function insertLines(args: ToolArgs): unknown {
 function deleteLines(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
   const before = requireEditableLines();
-  const lineIds = stringList(args.lineIds, "lineIds");
+  const lineIds = rowBatch(stringList(args.lineIds, "lineIds"), "lineIds");
   if (lineIds.length === 0) throw new ToolInputError("lineIds must name at least one line.");
   const byId = linesById(before, lineIds);
   refuseLinked(

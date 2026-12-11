@@ -10,6 +10,9 @@ interface McpToolDefinition {
 
 // -- Schema pieces ------------------------------------------------------------
 
+// Row tools commit one command per row and each commit folds the whole project, so a call takes a bounded batch.
+const MAX_ROW_BATCH = 50;
+
 const PROJECT_ID = {
   type: "string",
   description:
@@ -29,11 +32,20 @@ const TIMING_VERSION = {
 // -- Functions ----------------------------------------------------------------
 
 /** A non-empty list of objects, the shape every batch write takes. */
-function objectList(required: string[], properties: Record<string, unknown>): Record<string, unknown> {
-  return { type: "array", minItems: 1, items: { type: "object", required, properties } };
+function objectList(
+  required: string[],
+  properties: Record<string, unknown>,
+  maxItems?: number,
+): Record<string, unknown> {
+  return {
+    type: "array",
+    minItems: 1,
+    ...(maxItems ? { maxItems } : {}),
+    items: { type: "object", required, properties },
+  };
 }
 
 // -- Exports ------------------------------------------------------------------
 
 export type { McpToolDefinition };
-export { objectList, PROJECT_ID, SONG_RANGE, TIMING_VERSION };
+export { MAX_ROW_BATCH, objectList, PROJECT_ID, SONG_RANGE, TIMING_VERSION };

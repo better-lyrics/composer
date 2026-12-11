@@ -1,3 +1,5 @@
+import { MAX_ROW_BATCH } from "@/domain/mcp/tool-definition";
+
 // -- Types --------------------------------------------------------------------
 
 type ToolArgs = Record<string, unknown>;
@@ -97,6 +99,14 @@ function optionalStringList(args: ToolArgs, key: string): string[] | undefined {
   return args[key] === undefined ? undefined : stringList(args[key], key);
 }
 
+/** A row tool's list, refused past MAX_ROW_BATCH so one call never folds the project hundreds of times. */
+function rowBatch<T>(list: T[], key: string): T[] {
+  if (list.length > MAX_ROW_BATCH) {
+    throw new ToolInputError(`${key} takes at most ${MAX_ROW_BATCH} lines per call. Send the rest in another call.`);
+  }
+  return list;
+}
+
 function records(args: ToolArgs, key: string): ToolArgs[] {
   const value = args[key];
   if (!Array.isArray(value) || value.length === 0 || !value.every(isRecord)) {
@@ -167,6 +177,7 @@ export {
   records,
   requiredNumber,
   requiredString,
+  rowBatch,
   rowText,
   stringList,
   ToolInputError,
