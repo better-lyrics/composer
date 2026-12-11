@@ -1,14 +1,22 @@
 import { type ToolArgs, ToolInputError, toolArgs } from "@/domain/mcp/tool-args";
 import { alignTransliteration } from "@/lib/mcp/alignment-tool";
 import { editLyricLines } from "@/lib/mcp/edit-tool";
-import { setProjectLanguage } from "@/lib/mcp/project-tool";
 import { setTranslations, setTransliterations } from "@/lib/mcp/language-tools";
+import { listen } from "@/lib/mcp/listen-tool";
+import { autoAlign, separateVocals } from "@/lib/mcp/pipeline-tools";
+import { setProjectLanguage } from "@/lib/mcp/project-tool";
 import { getLines, getProject } from "@/lib/mcp/read-tools";
+import { getSyncState } from "@/lib/mcp/sync-state-tool";
+import { setLineTiming, setWordTiming } from "@/lib/mcp/timing-tools";
+import { MediaResult, type ToolContent, textContent } from "@/lib/mcp/tool-content";
+import { cancelJob, waitForJob } from "@/lib/mcp/tool-jobs";
+import { getVocalActivity } from "@/lib/mcp/vocal-activity-tool";
+import { viewTimeline } from "@/lib/mcp/view-timeline-tool";
 
 // -- Types --------------------------------------------------------------------
 
 interface ToolCallResult {
-  content: Array<{ type: "text"; text: string }>;
+  content: ToolContent[];
   isError?: boolean;
 }
 
@@ -24,24 +32,32 @@ const TOOL_HANDLERS: Record<string, (args: ToolArgs) => unknown> = {
   set_transliterations: setTransliterations,
   set_translations: setTranslations,
   align_transliteration: alignTransliteration,
+  get_sync_state: getSyncState,
+  separate_vocals: separateVocals,
+  set_line_timing: setLineTiming,
+  auto_align: autoAlign,
+  wait_for_job: waitForJob,
+  cancel_job: cancelJob,
+  set_word_timing: setWordTiming,
+  listen,
+  view_timeline: viewTimeline,
+  get_vocal_activity: getVocalActivity,
 };
 
 // -- Helpers ------------------------------------------------------------------
 
 function textResult(value: unknown, isError = false): ToolCallResult {
-  return {
-    content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 1) }],
-    ...(isError ? { isError } : {}),
-  };
+  return { content: [textContent(value)], ...(isError ? { isError } : {}) };
 }
 
 // -- Functions ----------------------------------------------------------------
 
-function runMcpTool(name: string, rawArgs: unknown): ToolCallResult {
+async function runMcpTool(name: string, rawArgs: unknown): Promise<ToolCallResult> {
   const handler = TOOL_HANDLERS[name];
   if (!handler) return textResult(`Composer has no tool named ${name}. Reload Composer to get the latest tools.`, true);
   try {
-    return textResult(handler(toolArgs(rawArgs)));
+    const result = await handler(toolArgs(rawArgs));
+    return result instanceof MediaResult ? { content: result.content } : textResult(result);
   } catch (error) {
     if (error instanceof ToolInputError) return textResult(error.message, true);
     console.error(LOG_PREFIX, `tool ${name} failed`, error);

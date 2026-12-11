@@ -60,6 +60,24 @@ function optionalInteger(args: ToolArgs, key: string, fallback: number, min: num
   return value;
 }
 
+function optionalNumber(args: ToolArgs, key: string, fallback: number, min: number, max: number): number {
+  const value = args[key];
+  if (value === undefined) return fallback;
+  return numberIn(value, key, min, max);
+}
+
+function requiredNumber(args: ToolArgs, key: string, min: number, max: number): number {
+  if (args[key] === undefined) throw new ToolInputError(`${key} is required.`);
+  return numberIn(args[key], key, min, max);
+}
+
+function numberIn(value: unknown, key: string, min: number, max: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) {
+    throw new ToolInputError(`${key} must be a number from ${min} to ${max}.`);
+  }
+  return value;
+}
+
 function stringList(value: unknown, key: string): string[] {
   if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
     throw new ToolInputError(`${key} must be a list of strings.`);
@@ -123,10 +141,14 @@ export {
   alignmentLines,
   editedLines,
   languageLines,
+  numberIn,
   optionalBoolean,
   optionalInteger,
+  optionalNumber,
   optionalString,
   optionalStringList,
+  records,
+  requiredNumber,
   requiredString,
   ToolInputError,
   toolArgs,

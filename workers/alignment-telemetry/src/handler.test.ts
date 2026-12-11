@@ -47,6 +47,13 @@ function payload(): Record<string, unknown> {
         runs: { word: null, bg: null },
         final: { word: [{ text: "tapped", begin: 2, end: 3 }], bg: [] },
       },
+      {
+        state: "a",
+        text: "agent",
+        aligned: null,
+        runs: { word: null, bg: null },
+        final: { word: [{ text: "agent", begin: 4, end: 5 }], bg: [] },
+      },
     ],
   };
 }

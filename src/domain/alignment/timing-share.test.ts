@@ -21,7 +21,11 @@ describe("timingShareLines", () => {
     const tapped = createLine({ id: "L2", text: "Tapped", begin: 20, end: 21 });
 
     const run = { aligner: 0, given: [12.2, 14] as [number, number], fellBack: false };
-    const review = { alignedTimings: { L1: timingFingerprint(aligned) }, alignedRuns: { L1: { word: run } } };
+    const review = {
+      alignedTimings: { L1: timingFingerprint(aligned) },
+      alignedRuns: { L1: { word: run } },
+      agentTimings: {},
+    };
 
     const lines = timingShareLines([fixed, tapped], review, []);
 

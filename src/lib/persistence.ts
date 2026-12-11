@@ -49,6 +49,7 @@ interface ProjectSaveInput {
   alignedTimings: AlignedTimings;
   alignedWith: string[];
   alignedRuns: AlignedRuns;
+  agentTimings: AlignedTimings;
   alignmentNoticeDismissed: boolean;
   unisonLyricId: string | null;
   playedRanges: PlayedRange[];

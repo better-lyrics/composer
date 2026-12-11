@@ -1,9 +1,13 @@
 import { lineTranslations, lineTransliteration } from "@braccato/insync/language-line-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
 import { isWordSynced } from "@braccato/insync/line-predicates";
+import { timingSource } from "@/domain/alignment/review-state";
 import { lineIssues, lineView } from "@/domain/mcp/line-view";
 import {
   optionalBoolean,
   optionalInteger,
+  optionalNumber,
   optionalString,
   optionalStringList,
   type ToolArgs,
@@ -55,15 +59,34 @@ function getProject(args: ToolArgs): unknown {
   };
 }
 
+function overlaps(line: LyricLine, from: number, to: number): boolean {
+  const bounds = effectiveBounds(line);
+  return bounds !== null && bounds.end >= from && bounds.begin <= to;
+}
+
 function getLines(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
-  const { lines } = useProjectStore.getState();
+  const { lines, alignedTimings, agentTimings } = useProjectStore.getState();
   const lineIds = optionalStringList(args, "lineIds");
   if (lineIds) linesById(lines, lineIds);
   const wanted = lineIds ? new Set(lineIds) : null;
   const withIssues = optionalBoolean(args, "withIssues");
+  const from = optionalNumber(
+    args,
+    "from",
+    Number.NEGATIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    Number.POSITIVE_INFINITY,
+  );
+  const to = optionalNumber(args, "to", Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY);
+  const inRange = (line: LyricLine) => (args.from === undefined && args.to === undefined) || overlaps(line, from, to);
   const matching = lines
-    .map((line, index) => lineView(line, index, getSplitCharacter()))
+    .flatMap((line, index) => {
+      if (!inRange(line)) return [];
+      const view = lineView(line, index, getSplitCharacter());
+      const source = view.timing === "none" ? null : timingSource(line, alignedTimings, agentTimings);
+      return [{ ...view, ...(source ? { timingSource: source } : {}) }];
+    })
     .filter((view) => (!wanted || wanted.has(view.lineId)) && (!withIssues || view.issues.length > 0));
   const offset = optionalInteger(args, "offset", 0, 0, Number.MAX_SAFE_INTEGER);
   const limit = optionalInteger(args, "limit", DEFAULT_LINE_LIMIT, 1, MAX_LINE_LIMIT);

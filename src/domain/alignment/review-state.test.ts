@@ -165,6 +165,19 @@ describe("alignmentBreakdown", () => {
     expect([...untouchedIds]).toEqual(["L1", "L2", "L3", "L4"]);
   });
 
+  it("regression: a line an agent timed is never counted as reviewed by a person, until a person changes it", () => {
+    const agentTimed = SONG.map((line, i) => (i < 2 ? nudged(line, 0.05) : line));
+    const agentTimings = fingerprintsOf(agentTimed.slice(0, 2));
+    const { counts, untouchedIds, lineStates } = alignmentBreakdown(agentTimed, fingerprintsOf(SONG), [], agentTimings);
+    expect(lineStates).toBe("aauuuuuu");
+    expect(counts.fixed).toBe(0);
+    expect(untouchedIds.has("L1")).toBe(true);
+    expect(alignmentReview(agentTimed, fingerprintsOf(SONG), agentTimings).tier).toBe("untouched");
+
+    const personEdited = agentTimed.map((line, i) => (i === 0 ? nudged(line, 0.05) : line));
+    expect(alignmentBreakdown(personEdited, fingerprintsOf(SONG), [], agentTimings).lineStates).toBe("fauuuuuu");
+  });
+
   it("counts only lines the export writes", () => {
     const blank = createLine({ id: "B1", text: "", begin: 60, end: 61 });
     expect(alignmentBreakdown([...SONG, blank], fingerprintsOf(SONG), []).counts.handSynced).toBe(0);

@@ -11,6 +11,8 @@ interface AlignmentReviewState {
   alignedWith: string[];
   /** What the run behind each line's fingerprint was given, per track, for lines timed since runs were kept. */
   alignedRuns: AlignedRuns;
+  /** The timing fingerprint each line had after an agent last changed it over MCP. */
+  agentTimings: AlignedTimings;
   alignmentNoticeDismissed: boolean;
 }
 
@@ -20,6 +22,7 @@ interface AlignmentReviewActions {
     aligner: string | null,
     ran: ReadonlyMap<string, LineRuns<RunResult>>,
   ) => void;
+  recordAgentTimings: (lineIds: readonly string[]) => void;
   restoreAlignmentReview: (review: Omit<AlignmentReviewState, "alignmentNoticeDismissed">, dismissed: boolean) => void;
   dismissAlignmentNotice: () => void;
 }
@@ -27,7 +30,7 @@ interface AlignmentReviewActions {
 // -- Initial State ------------------------------------------------------------
 
 function createAlignmentReviewInitialState(): AlignmentReviewState {
-  return { alignedTimings: {}, alignedWith: [], alignedRuns: {}, alignmentNoticeDismissed: false };
+  return { alignedTimings: {}, alignedWith: [], alignedRuns: {}, agentTimings: {}, alignmentNoticeDismissed: false };
 }
 
 // -- Slice --------------------------------------------------------------------
@@ -52,8 +55,19 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
       return { alignedTimings, alignedWith, alignedRuns, alignmentNoticeDismissed: false, isDirty: true };
     }),
 
-  restoreAlignmentReview: ({ alignedTimings, alignedWith, alignedRuns }, dismissed) =>
-    set({ alignedTimings, alignedWith, alignedRuns, alignmentNoticeDismissed: dismissed }),
+  recordAgentTimings: (lineIds) =>
+    set((state) => {
+      const linesById = new Map(state.lines.map((line) => [line.id, line]));
+      const agentTimings: AlignedTimings = { ...state.agentTimings };
+      for (const id of lineIds) {
+        const line = linesById.get(id);
+        if (line) agentTimings[id] = timingFingerprint(line);
+      }
+      return { agentTimings, alignmentNoticeDismissed: false, isDirty: true };
+    }),
+
+  restoreAlignmentReview: ({ alignedTimings, alignedWith, alignedRuns, agentTimings }, dismissed) =>
+    set({ alignedTimings, alignedWith, alignedRuns, agentTimings, alignmentNoticeDismissed: dismissed }),
 
   dismissAlignmentNotice: () => set({ alignmentNoticeDismissed: true, isDirty: true }),
 });

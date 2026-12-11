@@ -1,20 +1,8 @@
-// -- Types --------------------------------------------------------------------
-
-interface McpToolDefinition {
-  name: string;
-  title: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean };
-}
+import { type McpToolDefinition, PROJECT_ID } from "@/domain/mcp/tool-definition";
+import { MEDIA_TOOL_DEFINITIONS } from "@/domain/mcp/tool-definitions-media";
+import { SYNC_TOOL_DEFINITIONS } from "@/domain/mcp/tool-definitions-sync";
 
 // -- Schema pieces ------------------------------------------------------------
-
-const PROJECT_ID = {
-  type: "string",
-  description:
-    "The project to work on, from list_projects. Optional when only one project is open in Composer; required when several are.",
-};
 
 const LANGUAGE_LINES = {
   type: "array",
@@ -35,7 +23,7 @@ const LANGUAGE_LINES = {
 
 // -- Definitions --------------------------------------------------------------
 
-const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
+const LYRICS_TOOL_DEFINITIONS: McpToolDefinition[] = [
   {
     name: "get_project",
     title: "Get project",
@@ -49,6 +37,8 @@ const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
     title: "Get lines",
     description: [
       "Read lyric lines with their timed syllables, transliteration, translations and warnings.",
+      "Each syllable has an id for set_word_timing; each line has timingVersion (pass it back to timing writes), its begin and end, and timingSource:",
+      "by-hand, auto-aligned, auto-aligned-then-edited, or agent (your own edits, which still need a person to review them).",
       "Each syllable is one timing slot: `text` is the original lyrics in that slot, `transliteration` is the part of the reading Composer shows on it.",
       "The line's transliteration.split says whether that mapping is saved or estimated: an estimated split is Composer's guess, computed on the fly, and an exact one (two-space word breaks matched) carries no warning, so check it anyway when it matters.",
       "Issue codes: transliteration-alignment-needs-review (the reading was split across syllables by estimate; check it and fix it with align_transliteration),",
@@ -60,6 +50,8 @@ const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
         projectId: PROJECT_ID,
         lineIds: { type: "array", items: { type: "string" }, description: "Only these lines." },
         withIssues: { type: "boolean", description: "Only lines that carry a warning." },
+        from: { type: "number", description: "Only lines whose timing reaches past this song second." },
+        to: { type: "number", description: "Only lines whose timing starts before this song second." },
         offset: { type: "integer", minimum: 0, description: "Skip this many matching lines. Defaults to 0." },
         limit: { type: "integer", minimum: 1, maximum: 200, description: "At most this many lines. Defaults to 50." },
       },
@@ -189,6 +181,12 @@ const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
       },
     },
   },
+];
+
+const MCP_TOOL_DEFINITIONS: McpToolDefinition[] = [
+  ...LYRICS_TOOL_DEFINITIONS,
+  ...SYNC_TOOL_DEFINITIONS,
+  ...MEDIA_TOOL_DEFINITIONS,
 ];
 
 // -- Exports ------------------------------------------------------------------

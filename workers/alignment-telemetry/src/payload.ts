@@ -35,7 +35,7 @@ const TRACK_KEYS = new Set(["word", "bg"]);
 const WORD_KEYS = new Set(["text", "begin", "end"]);
 const APP_KEYS = new Set(["version", "commit"]);
 const UNISON_KEYS = new Set(["lyricId", "kind"]);
-const LINE_STATES = new Set(["h", "f", "u", "p"]);
+const LINE_STATES = new Set(["h", "f", "u", "p", "a"]);
 const SEND_KINDS = new Set(["new", "update", "suggest"]);
 
 // -- Helpers ------------------------------------------------------------------

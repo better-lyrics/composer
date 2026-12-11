@@ -26,9 +26,9 @@ function outgoingTtml({
   exportTiming,
   youtubeVideoId,
 }: OutgoingSource): string {
-  const { metadata, agents, lines, groups, parts, passthrough, alignedTimings, alignedWith } =
+  const { metadata, agents, lines, groups, parts, passthrough, alignedTimings, alignedWith, agentTimings } =
     useProjectStore.getState();
-  const { counts, untouchedIds, lineStates } = alignmentBreakdown(lines, alignedTimings, playedRanges());
+  const { counts, untouchedIds, lineStates } = alignmentBreakdown(lines, alignedTimings, playedRanges(), agentTimings);
   const details = { aligners: alignedWith, lineStates };
   if (editedContent !== null && editedContent !== generatedContent)
     return withBuildTag(editedContent, { ...counts, handEdited: true }, details);
