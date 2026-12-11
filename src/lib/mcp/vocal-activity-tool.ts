@@ -20,7 +20,7 @@ let songOnsets: { url: string; onsets: Promise<number[]> } | null = null;
 // -- Functions ----------------------------------------------------------------
 
 // The Timeline's onset snap points: detected over the whole stem, since the detector normalises across what it is given.
-async function vocalOnsets(url: string, from: number, to: number): Promise<number[]> {
+async function songVocalOnsets(url: string): Promise<number[]> {
   if (songOnsets?.url !== url) {
     const onsets = loadVocalOnsets({
       jobKey: useSeparationStore.getState().jobKey,
@@ -33,8 +33,7 @@ async function vocalOnsets(url: string, from: number, to: number): Promise<numbe
       if (songOnsets?.onsets === onsets) songOnsets = null;
     });
   }
-  const onsets = await songOnsets.onsets;
-  return onsets.filter((t) => t >= from && t <= to).map((t) => Math.round(t * 1000) / 1000);
+  return (await songOnsets.onsets).map((t) => Math.round(t * 1000) / 1000);
 }
 
 // -- Tool ---------------------------------------------------------------------
@@ -49,13 +48,14 @@ async function getVocalActivity(args: ToolArgs): Promise<unknown> {
     return { pitch: "analysing", job: pitch.pending, next: "Call wait_for_job, then get_vocal_activity again." };
   }
   const url = useSeparationStore.getState().stemUrls.vocals!;
-  const onsets = await vocalOnsets(url, from, to);
+  // Syllables at the window's edges are matched against onsets just outside it too.
+  const onsets = await songVocalOnsets(url);
   const lines = useProjectStore.getState().lines;
   return {
     from,
     to,
     voicedRuns: pitchRuns(pitch.track, from, to),
-    onsets,
+    onsets: onsets.filter((time) => time >= from && time <= to),
     syllables: syllableActivity(lines, pitch.track, onsets, from, to, getSplitCharacter()),
     notes: [
       "voicedRuns: stretches the singer holds a pitch, split at breaths and at jumps over 5 semitones; contour samples every 50 ms.",
