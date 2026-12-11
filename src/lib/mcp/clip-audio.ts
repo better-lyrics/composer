@@ -85,4 +85,5 @@ function releaseClipAudio(): void {
 
 // -- Exports ------------------------------------------------------------------
 
+export type { SourcePcm };
 export { clipSource, releaseClipAudio, requireAudioFile, sliceSeconds, sourcePcm };
