@@ -12,6 +12,7 @@ import { getSplitCharacter } from "@/utils/split-character";
 import { GutterAgentPicker } from "@/views/timeline/gutter-agent-picker";
 import { EmptyBgTrack, EmptyWordTrack } from "@/views/timeline/line-row-empty-tracks";
 import { PitchLane } from "@/views/timeline/pitch/pitch-lane";
+import { ReviewFlag } from "@/views/timeline/review-flag";
 import { useTimelineStore } from "@/views/timeline/timeline-store";
 import { useRowResize } from "@/views/timeline/use-row-resize";
 import { WordTrack } from "@/views/timeline/word-track";
@@ -89,6 +90,7 @@ const LineRow: React.FC<LineRowProps> = ({ line, lineIndex, duration, onUpdateWo
           agentId={mainTrack(line).agentId}
           numberHeight={rowHeight}
         />
+        <ReviewFlag lineId={line.id} />
       </div>
 
       <div className={cn("flex-1 border-b border-(--divider) relative", mainWords && "overflow-clip")}>

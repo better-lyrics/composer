@@ -49,6 +49,9 @@ interface SavedProjectFields {
   alignedTimings?: unknown;
   alignedWith?: unknown;
   alignedRuns?: unknown;
+  agentTimings?: unknown;
+  agentModels?: unknown;
+  reviewFlags?: unknown;
   alignmentNoticeDismissed?: boolean;
   unisonLyricId?: string;
   playedRanges?: unknown;

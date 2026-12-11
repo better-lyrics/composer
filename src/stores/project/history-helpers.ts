@@ -198,7 +198,11 @@ function redoState(state: ProjectState) {
 }
 
 // Data that follows the lyrics joins the step that changed them, so undo never stops between the two.
-function amendCurrentStep(state: ProjectState, body: DocLines) {
+// The amend writes the command's root fields too, or a step that deletes lines keeps parts that name them.
+function amendCurrentStep(
+  state: ProjectState,
+  body: DocLines & Pick<ProjectState, "groups" | "agents" | "parts" | "passthrough">,
+) {
   if (state.isDirtySinceHistory || state.historyIndex < 0) return { ...body, isDirty: true, isDirtySinceHistory: true };
   const current = state.history[state.historyIndex];
   return {

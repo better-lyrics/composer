@@ -19,8 +19,12 @@ const ANYWAY_LABEL: Record<ExportKind, string> = { copy: "Copy anyway", download
 function useAlignmentReview() {
   const lines = useProjectStore((state) => state.lines);
   const alignedTimings = useProjectStore((state) => state.alignedTimings);
+  const agentTimings = useProjectStore((state) => state.agentTimings);
   const dismissed = useProjectStore((state) => state.alignmentNoticeDismissed);
-  const review = useMemo(() => alignmentReview(lines, alignedTimings), [lines, alignedTimings]);
+  const review = useMemo(
+    () => alignmentReview(lines, alignedTimings, agentTimings),
+    [lines, alignedTimings, agentTimings],
+  );
 
   const notice: AlignmentNotice =
     review.tier === "untouched"

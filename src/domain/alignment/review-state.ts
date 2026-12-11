@@ -19,7 +19,10 @@ interface AlignmentReview {
 interface AlignmentBreakdown {
   counts: AlignmentCounts;
   untouchedIds: Set<string>;
-  /** One letter per exported line, in order: h timed by hand, f auto-aligned then changed, u untouched, p untouched and played. */
+  /**
+   * One letter per exported line, in order: h timed by hand, f auto-aligned then changed, u untouched, p untouched and
+   * played, a last timed by an agent (`agentTimings`).
+   */
   lineStates: string;
 }
 
@@ -40,14 +43,31 @@ function isUntouched(line: LyricLine, alignedTimings: AlignedTimings): boolean {
   return aligned !== undefined && aligned === timingFingerprint(line);
 }
 
-function alignmentReview(lines: readonly LyricLine[], alignedTimings: AlignedTimings): AlignmentReview {
+/** Who gave a line its current timing. An agent's timing counts as unreviewed, like Auto-align's. */
+type TimingSource = "agent" | "auto-aligned" | "auto-aligned-then-edited" | "by-hand";
+
+function timingSource(line: LyricLine, alignedTimings: AlignedTimings, agentTimings: AlignedTimings): TimingSource {
+  if (isUntouched(line, agentTimings)) return "agent";
+  if (alignedTimings[line.id] === undefined) return "by-hand";
+  return isUntouched(line, alignedTimings) ? "auto-aligned" : "auto-aligned-then-edited";
+}
+
+function isUnreviewed(source: TimingSource): boolean {
+  return source === "agent" || source === "auto-aligned";
+}
+
+function alignmentReview(
+  lines: readonly LyricLine[],
+  alignedTimings: AlignedTimings,
+  agentTimings: AlignedTimings = {},
+): AlignmentReview {
   let timedCount = 0;
   let untouchedCount = 0;
   let firstUntouchedLineId: string | null = null;
   for (const line of lines) {
     if (!isExportedLine(line, getSplitCharacter())) continue;
     timedCount++;
-    if (!isUntouched(line, alignedTimings)) continue;
+    if (!isUnreviewed(timingSource(line, alignedTimings, agentTimings))) continue;
     untouchedCount++;
     firstUntouchedLineId ??= line.id;
   }
@@ -58,6 +78,7 @@ function alignmentBreakdown(
   lines: readonly LyricLine[],
   alignedTimings: AlignedTimings,
   played: readonly PlayedRange[],
+  agentTimings: AlignedTimings = {},
 ): AlignmentBreakdown {
   const counts: AlignmentCounts = { untouched: 0, played: 0, fixed: 0, handSynced: 0 };
   const untouchedIds = new Set<string>();
@@ -66,12 +87,18 @@ function alignmentBreakdown(
   for (const line of lines) {
     const bounds = exportedBounds(line, getSplitCharacter());
     if (!bounds) continue;
-    if (alignedTimings[line.id] === undefined) {
+    const source = timingSource(line, alignedTimings, agentTimings);
+    if (source === "by-hand") {
       counts.handSynced++;
       states.push("h");
-    } else if (!isUntouched(line, alignedTimings)) {
+    } else if (source === "auto-aligned-then-edited") {
       counts.fixed++;
       states.push("f");
+    } else if (source === "agent") {
+      // Counted with untouched lines so the build tag's counts keep meaning "not reviewed by a person".
+      counts.untouched++;
+      untouchedIds.add(line.id);
+      states.push("a");
     } else {
       counts.untouched++;
       untouchedIds.add(line.id);
@@ -86,4 +113,4 @@ function alignmentBreakdown(
 // -- Exports ------------------------------------------------------------------
 
 export type { AlignmentReview };
-export { alignmentBreakdown, alignmentReview };
+export { alignmentBreakdown, alignmentReview, timingSource };

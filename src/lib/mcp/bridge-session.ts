@@ -101,7 +101,9 @@ function startMcpBridgeSession(bridgeUrl: string): () => void {
     next.addEventListener("call", (event) => {
       const call = parseEvent<BridgeToolCall>(event);
       if (!call) return;
-      post("/agent/result", { callId: call.callId, result: runMcpTool(call.name, call.arguments) });
+      void runMcpTool(call.name, call.arguments).then((result) =>
+        post("/agent/result", { callId: call.callId, result }),
+      );
     });
     next.addEventListener("error", () => {
       keys = null;

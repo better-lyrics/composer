@@ -1,13 +1,18 @@
 import { lineTranslations, lineTransliteration } from "@braccato/insync/language-line-languages";
+import type { LyricLine } from "@braccato/insync/line";
+import { effectiveBounds } from "@braccato/insync/line-bounds";
 import { isWordSynced } from "@braccato/insync/line-predicates";
+import { timingSource } from "@/domain/alignment/review-state";
 import { lineIssues, lineView } from "@/domain/mcp/line-view";
 import {
   optionalBoolean,
   optionalInteger,
+  optionalNumber,
   optionalString,
   optionalStringList,
   type ToolArgs,
 } from "@/domain/mcp/tool-args";
+import { singerView } from "@/lib/mcp/singer-tool";
 import { linesById, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
 import { getSplitCharacter } from "@/utils/split-character";
@@ -21,7 +26,7 @@ const MAX_LINE_LIMIT = 200;
 
 function getProject(args: ToolArgs): unknown {
   const projectId = requireOpenProject(optionalString(args, "projectId"));
-  const { metadata, lines } = useProjectStore.getState();
+  const { metadata, lines, agents } = useProjectStore.getState();
   const splitChar = getSplitCharacter();
   const issueCounts: Record<string, number> = {};
   const translationLines: Record<string, number> = {};
@@ -43,6 +48,7 @@ function getProject(args: ToolArgs): unknown {
     album: metadata.album,
     language: metadata.language || null,
     lineCount: lines.length,
+    singers: agents.map(singerView),
     splitCharacter: splitChar,
     wordSyncedLines: lines.filter(isWordSynced).length,
     transliteration: {
@@ -55,15 +61,35 @@ function getProject(args: ToolArgs): unknown {
   };
 }
 
+function overlaps(line: LyricLine, from: number, to: number): boolean {
+  const bounds = effectiveBounds(line);
+  return bounds !== null && bounds.end >= from && bounds.begin <= to;
+}
+
 function getLines(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
-  const { lines } = useProjectStore.getState();
+  const { lines, alignedTimings, agentTimings, reviewFlags } = useProjectStore.getState();
   const lineIds = optionalStringList(args, "lineIds");
   if (lineIds) linesById(lines, lineIds);
   const wanted = lineIds ? new Set(lineIds) : null;
   const withIssues = optionalBoolean(args, "withIssues");
+  const from = optionalNumber(
+    args,
+    "from",
+    Number.NEGATIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    Number.POSITIVE_INFINITY,
+  );
+  const to = optionalNumber(args, "to", Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY);
+  const inRange = (line: LyricLine) => (args.from === undefined && args.to === undefined) || overlaps(line, from, to);
   const matching = lines
-    .map((line, index) => lineView(line, index, getSplitCharacter()))
+    .flatMap((line, index) => {
+      if (!inRange(line)) return [];
+      const view = lineView(line, index, getSplitCharacter());
+      const source = view.timing === "none" ? null : timingSource(line, alignedTimings, agentTimings);
+      const flag = reviewFlags[line.id];
+      return [{ ...view, ...(source ? { timingSource: source } : {}), ...(flag ? { reviewFlag: flag } : {}) }];
+    })
     .filter((view) => (!wanted || wanted.has(view.lineId)) && (!withIssues || view.issues.length > 0));
   const offset = optionalInteger(args, "offset", 0, 0, Number.MAX_SAFE_INTEGER);
   const limit = optionalInteger(args, "limit", DEFAULT_LINE_LIMIT, 1, MAX_LINE_LIMIT);
@@ -78,4 +104,4 @@ function getLines(args: ToolArgs): unknown {
 
 // -- Exports ------------------------------------------------------------------
 
-export { getLines, getProject };
+export { getLines, getProject, overlaps };

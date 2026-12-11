@@ -66,6 +66,43 @@ describe("edit_lines", () => {
     );
   });
 
+  it("regression: refuses different background vocals for copies of one linked line instead of keeping only the last", () => {
+    const edit = () =>
+      editLyricLines({
+        lines: [
+          { lineId: "c1a", backgroundText: "(stay)" },
+          { lineId: "c2a", backgroundText: "(go)" },
+        ],
+      });
+
+    expect(edit).toThrow(ToolInputError);
+    expect(useProjectStore.getState().canUndo()).toBe(false);
+  });
+
+  it("lets a copy that has left its link take background vocals of its own", () => {
+    const detached = editLyricLines({
+      lines: [
+        { lineId: "c1a", text: "paper boats at dusk" },
+        { lineId: "c2a", text: "paper boats at noon" },
+      ],
+    });
+    expect(detached).toMatchObject({ detachedLineIds: ["c2a"] });
+
+    expect(() =>
+      editLyricLines({
+        lines: [
+          { lineId: "c1a", backgroundText: "(stay)" },
+          { lineId: "c2a", backgroundText: "(go)" },
+        ],
+      }),
+    ).not.toThrow();
+    const background = (id: string) => {
+      const line = useProjectStore.getState().lines.find((candidate) => candidate.id === id);
+      return line && backgroundText(line, DEFAULT_SPLIT_CHARACTER);
+    };
+    expect([background("c1a"), background("c2a")]).toEqual(["(stay)", "(go)"]);
+  });
+
   it("regression: an edit keeps the background vocals of every row, including one with brackets in its main text", () => {
     const bracketed = lineFromFields(
       { id: "b1", text: "hold (on) to me", backgroundText: "(stay)", agentId: "v1" },

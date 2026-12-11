@@ -23,7 +23,10 @@ interface SharedWord {
 }
 
 interface SharedLine {
-  /** `alignmentBreakdown`'s letter: h timed by hand, f auto-aligned then changed, u untouched, p untouched and played. */
+  /**
+   * `alignmentBreakdown`'s letter: h timed by hand, f auto-aligned then changed, u untouched, p untouched and played,
+   * a last timed by an agent.
+   */
   state: string;
   text: string;
   /** What auto-align gave the line, or null when it was timed by hand. */
@@ -53,6 +56,8 @@ interface TimingSharePayload {
   ttmlSha256: string;
   /** Every aligner stamp (`alignerStamp`) that timed lines of the project. */
   aligners: string[];
+  /** Every agent (model, version, harness) that timed lines of the project over MCP. */
+  agents: string[];
   /** Null when no audio is loaded. */
   audio: SharedAudio | null;
   lines: SharedLine[];
@@ -70,11 +75,15 @@ function hasAlignedLine(lines: readonly LyricLine[], alignedTimings: AlignedTimi
 
 function timingShareLines(
   lines: readonly LyricLine[],
-  { alignedTimings, alignedRuns }: { alignedTimings: AlignedTimings; alignedRuns: AlignedRuns },
+  {
+    alignedTimings,
+    alignedRuns,
+    agentTimings,
+  }: { alignedTimings: AlignedTimings; alignedRuns: AlignedRuns; agentTimings: AlignedTimings },
   played: readonly PlayedRange[],
 ): SharedLine[] {
   const splitChar = getSplitCharacter();
-  const { lineStates } = alignmentBreakdown(lines, alignedTimings, played);
+  const { lineStates } = alignmentBreakdown(lines, alignedTimings, played, agentTimings);
   return lines
     .filter((line) => isExportedLine(line, splitChar))
     .map((line, index) => {
