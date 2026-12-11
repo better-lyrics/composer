@@ -19,7 +19,15 @@ const ReviewFlag: React.FC<ReviewFlagProps> = ({ lineId }) => {
   if (!note) return null;
   return (
     <div className="absolute top-0.5 right-0.5 z-10">
-      <Tooltip content={`Agent asks you to check this line: ${note}. Click when checked.`}>
+      <Tooltip
+        content={
+          <>
+            <p>Agent asks you to check this line:</p>
+            <p>{note}</p>
+            <p>Click the flag once you have.</p>
+          </>
+        }
+      >
         <IconButton
           label="Agent asks you to check this line"
           icon={<IconFlag className="size-3.5 text-composer-warning" />}

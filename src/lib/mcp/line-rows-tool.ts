@@ -78,6 +78,7 @@ function deleteLines(args: ToolArgs): unknown {
   for (const [index, lineId] of lineIds.entries()) {
     useProjectStore.getState().commit(deleteLine(lineId), index === 0 ? "step" : "amend");
   }
+  useProjectStore.getState().setReviewFlags(lineIds.map((lineId) => ({ lineId, note: "" })));
   return lineIdChanges(before, useProjectStore.getState().lines, []);
 }
 

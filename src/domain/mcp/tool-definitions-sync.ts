@@ -56,7 +56,7 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
       "Place lines on the song, like tapping in the Sync tab's Line mode. Give each line's begin, where its first word starts; a begin up to about 2 s off is fine, Auto-align finds the line around it.",
       "Leave out end, as Line mode does, and the line runs to the next line's begin; give end only for a line followed by a long gap.",
       "A line that already has word timing moves whole, keeping its words' spacing; pass clearWordTiming to place it as a line again before auto_align.",
-      "To time a short line's words yourself (a tag, an ad-lib Auto-align can't place), give syllables: one {begin, end} per slot get_lines lists for it, in order.",
+      "To time a short line's words yourself (a tag, an ad-lib Auto-align can't place), give syllables: one {begin, end} per slot get_lines lists for it, in order. The syllables then set the line's span, and begin and end are not used.",
       "One undo step in Composer. Lines you time are marked as timed by an agent.",
     ].join(" "),
     inputSchema: {

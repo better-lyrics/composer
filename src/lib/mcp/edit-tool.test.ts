@@ -66,6 +66,19 @@ describe("edit_lines", () => {
     );
   });
 
+  it("regression: refuses different background vocals for copies of one linked line instead of keeping only the last", () => {
+    const edit = () =>
+      editLyricLines({
+        lines: [
+          { lineId: "c1a", backgroundText: "(stay)" },
+          { lineId: "c2a", backgroundText: "(go)" },
+        ],
+      });
+
+    expect(edit).toThrow(ToolInputError);
+    expect(useProjectStore.getState().canUndo()).toBe(false);
+  });
+
   it("regression: an edit keeps the background vocals of every row, including one with brackets in its main text", () => {
     const bracketed = lineFromFields(
       { id: "b1", text: "hold (on) to me", backgroundText: "(stay)", agentId: "v1" },

@@ -25,7 +25,8 @@ function flagForReview(args: ToolArgs): unknown {
     flags.map((flag) => flag.lineId),
   );
   store.setReviewFlags(flags);
-  return { flaggedLines: Object.keys(useProjectStore.getState().reviewFlags).length };
+  const { lines, reviewFlags } = useProjectStore.getState();
+  return { flaggedLines: lines.filter((line) => reviewFlags[line.id]).length };
 }
 
 // -- Exports ------------------------------------------------------------------

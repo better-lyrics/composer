@@ -59,7 +59,7 @@ function trackError(words: readonly TimedSyllable[], changed: ReadonlySet<number
   for (const [index, word] of words.entries()) {
     const previous = words[index - 1];
     if (previous && (changed.has(index) || changed.has(index - 1)) && word.begin < previous.end - EPSILON) {
-      return `${previous.id} (ends ${previous.end}) overlaps ${word.id} (begins ${word.begin}). Move both edges of the shared boundary.`;
+      return `${previous.id} (ends ${previous.end}) overlaps ${word.id} (begins ${word.begin}). Move both edges of the shared boundary, or use boundaryTo.`;
     }
     if (!changed.has(index)) continue;
     if (word.begin < -EPSILON || word.end > limits.songEnd + EPSILON) {

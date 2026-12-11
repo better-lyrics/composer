@@ -80,7 +80,12 @@ function getSyncState(args: ToolArgs): unknown {
       modelDownloaded: alignment.modelCached,
       ...(alignment.error ? { lastError: alignment.error.message } : {}),
     },
-    lines: { total: lines.length, ...counts, timingSource: sources, flaggedForReview: Object.keys(reviewFlags).length },
+    lines: {
+      total: lines.length,
+      ...counts,
+      timingSource: sources,
+      flaggedForReview: lines.filter((line) => reviewFlags[line.id]).length,
+    },
     runningJobs: running,
     agent: agentIdentity(),
     agentsThatTimedThisProject: agentModels,
