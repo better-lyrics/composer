@@ -96,6 +96,11 @@ describe("edit_lines", () => {
         ],
       }),
     ).not.toThrow();
+    const background = (id: string) => {
+      const line = useProjectStore.getState().lines.find((candidate) => candidate.id === id);
+      return line && backgroundText(line, DEFAULT_SPLIT_CHARACTER);
+    };
+    expect([background("c1a"), background("c2a")]).toEqual(["(stay)", "(go)"]);
   });
 
   it("regression: an edit keeps the background vocals of every row, including one with brackets in its main text", () => {
