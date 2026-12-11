@@ -2,7 +2,7 @@ import { editBackgroundText, typeLyrics } from "@braccato/insync/commands/edit-t
 import { type ShownRow, shiftedRange, shownEditText, shownRow } from "@braccato/insync/edit-text-shown-row";
 import type { LinkGroup } from "@braccato/insync/group";
 import { instanceAnchors } from "@braccato/insync/group-template-copy";
-import { isLinked } from "@braccato/insync/instance-predicates";
+import { isSlotLine } from "@braccato/insync/instance-predicates";
 import type { LyricLine } from "@braccato/insync/line";
 import { songEndOrUnbounded } from "@braccato/insync/song-end";
 import { decideEditTextAction } from "@/domain/edit-text/decide-edit-text-action";
@@ -45,13 +45,14 @@ function retypedRow(line: LyricLine, main: string, splitCharacter: string): Show
   return { text: `${lead}${token}`, backgrounds };
 }
 
-// Linked copies of a line share their background vocals, so one call can't give two copies different ones.
+// Linked copies of a line share their background vocals, so one call can't give two copies different ones. A copy
+// that left its link (detached) keeps its own.
 function refuseSplitLinkedBackgrounds(lines: readonly LyricLine[], input: readonly EditedLineArg[]): void {
   const byId = new Map(lines.map((line) => [line.id, line]));
   const asked = new Map<string, string>();
   for (const { lineId, backgroundText } of input) {
     const line = byId.get(lineId);
-    if (backgroundText === undefined || !line || !isLinked(line)) continue;
+    if (backgroundText === undefined || !isSlotLine(line)) continue;
     const copy = `${line.groupId}:${line.templateLineIdx}`;
     const text = backgroundText.trim();
     if (asked.has(copy) && asked.get(copy) !== text) {
