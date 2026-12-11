@@ -50,8 +50,7 @@ async function inspectWindow(args: ToolArgs): Promise<unknown> {
   if ("pending" in pitch) {
     return { pitch: "analysing", job: pitch.pending, next: "Call wait_for_job, then inspect_window again." };
   }
-  const pcm = await sourcePcm("vocals");
-  const onsets = await songVocalOnsets(vocals);
+  const [pcm, onsets] = await Promise.all([sourcePcm("vocals"), songVocalOnsets(vocals)]);
   requireSameSong(song);
   const lines = useProjectStore.getState().lines;
   const [clip, view] = await Promise.all([
