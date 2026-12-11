@@ -71,4 +71,15 @@ describe("planSyllableEdits", () => {
 
     expect(result).toEqual({ ok: false, error: expect.stringMatching(/a.*overlaps.*b/) });
   });
+
+  it("regression: an edge sent back as get_lines rounds it lands on its neighbour's stored edge", () => {
+    const stored = [
+      { id: "a", begin: 59.8, end: 60.239911263138055 },
+      { id: "b", begin: 60.239911263138055, end: 60.7 },
+    ];
+
+    const plan = planSyllableEdits(stored, [{ syllableId: "a", begin: 59.9, end: 60.24 }], LIMITS);
+
+    expect(plan).toEqual({ ok: true, words: [{ index: 0, begin: 59.9, end: 60.239911263138055 }] });
+  });
 });

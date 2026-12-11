@@ -37,6 +37,8 @@ interface PlanLimits {
 // -- Constants ----------------------------------------------------------------
 
 const EPSILON = 1e-6;
+// get_lines shows times to the millisecond, so edges closer than half of one are the same edge to an agent.
+const SAME_EDGE = 0.0005;
 
 // -- Functions ----------------------------------------------------------------
 
@@ -54,12 +56,24 @@ function edited(word: TimedSyllable, edit: SyllableEdit): TimedSyllable {
   return { id: word.id, begin: round(edit.begin ?? begin), end: round(edit.end ?? end) };
 }
 
+// An edited edge an agent sent back as get_lines rounded it lands on the untouched neighbour's stored edge.
+function snapToNeighbours(words: TimedSyllable[], changed: ReadonlySet<number>): void {
+  for (let index = 1; index < words.length; index++) {
+    const previous = words[index - 1];
+    const word = words[index];
+    const gap = word.begin - previous.end;
+    if (gap === 0 || Math.abs(gap) >= SAME_EDGE || !(changed.has(index) || changed.has(index - 1))) continue;
+    if (changed.has(index - 1) && !changed.has(index)) words[index - 1] = { ...previous, end: word.begin };
+    else words[index] = { ...word, begin: previous.end };
+  }
+}
+
 // Only edited syllables, and the boundaries they touch, are checked: auto-align and imports can leave others short.
 function trackError(words: readonly TimedSyllable[], changed: ReadonlySet<number>, limits: PlanLimits): string | null {
   for (const [index, word] of words.entries()) {
     const previous = words[index - 1];
     if (previous && (changed.has(index) || changed.has(index - 1)) && word.begin < previous.end - EPSILON) {
-      return `${previous.id} (ends ${previous.end}) overlaps ${word.id} (begins ${word.begin}). Move both edges of the shared boundary, or use boundaryTo.`;
+      return `${previous.id} (ends ${round(previous.end)}) overlaps ${word.id} (begins ${round(word.begin)}). Move both edges of the shared boundary, or use boundaryTo.`;
     }
     if (!changed.has(index)) continue;
     if (word.begin < -EPSILON || word.end > limits.songEnd + EPSILON) {
@@ -89,7 +103,7 @@ function planSyllableEdits(
       const touching = next[neighbour];
       const flush =
         touching &&
-        Math.abs((boundary.edge === "end" ? touching.begin : touching.end) - next[index][boundary.edge]) < EPSILON;
+        Math.abs((boundary.edge === "end" ? touching.begin : touching.end) - next[index][boundary.edge]) < SAME_EDGE;
       if (flush) {
         const side = boundary.edge === "end" ? "begin" : "end";
         next[neighbour] = edited(touching, { syllableId: touching.id, [side]: boundary.to });
@@ -101,6 +115,7 @@ function planSyllableEdits(
     }
     changed.add(index);
   }
+  snapToNeighbours(next, changed);
   const error = trackError(next, changed, limits);
   if (error) return { ok: false, error };
   return {
