@@ -2,6 +2,8 @@ import { setMcpBridgeStatus } from "@/lib/mcp/bridge-status";
 import { useSettingsStore } from "@/stores/settings";
 import { useEffect, useRef } from "react";
 
+const LOG_PREFIX = "[McpBridge]";
+
 // -- Hook ---------------------------------------------------------------------
 
 function useMcpBridge(isEditor: boolean): void {
@@ -25,7 +27,7 @@ function useMcpBridge(isEditor: boolean): void {
         release.current = releaseMedia;
       })
       .catch((error: unknown) => {
-        console.error("[McpBridge] Could not load bridge tools", error);
+        console.error(LOG_PREFIX, "Could not load bridge tools", error);
         if (!stopped) setMcpBridgeStatus("off");
       });
     return () => {

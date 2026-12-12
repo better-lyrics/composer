@@ -50,6 +50,29 @@ it("regression: setting the main start preserves a backing vocal's lead", () => 
   expect(mainBounds(project().lines[0])?.begin).toBe(12);
 });
 
+it("regression: moving two linked copies in a batch shifts the shared row only once", () => {
+  const lines = [10, 12, 20, 22].map((begin, index) =>
+    createLine({
+      id: `c${index}`,
+      groupId: "chorus",
+      instanceIdx: Math.floor(index / 2),
+      templateLineIdx: index % 2,
+      words: [{ text: "stay", begin, end: begin + 1 }],
+      backgroundText: "oh",
+      backgroundWords: [{ text: "oh", begin: begin - 0.5, end: begin - 0.2 }],
+    }),
+  );
+  project().restoreLyrics({ lines, groups: [createGroup({ id: "chorus", sharesTiming: true })] });
+  setLineTiming({
+    agentKey,
+    lines: [
+      { lineId: "c1", clearWordTiming: true, syllables: [{ begin: 13, end: 14 }] },
+      { lineId: "c3", begin: 23 },
+    ],
+  });
+  expect(project().lines.map((line) => mainBounds(line)?.begin)).toEqual([10, 13, 20, 23]);
+});
+
 it("regression: reports a refused shared timing move to the caller", () => {
   useAudioStore.setState({ duration: 30 });
   const lines = [0, 24, 27.5].map((begin, instanceIdx) =>

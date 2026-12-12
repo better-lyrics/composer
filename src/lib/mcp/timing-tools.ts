@@ -1,5 +1,6 @@
 import type { LyricCommand } from "@braccato/insync/commands/command";
 import { convertToWordTiming, placeLineAt } from "@braccato/insync/commands/line-timing";
+import { refused } from "@braccato/insync/commands/outcome";
 import { shiftSyncLine } from "@braccato/insync/commands/sync";
 import type { LyricLine } from "@braccato/insync/line";
 import { mainBounds } from "@braccato/insync/line-bounds";
@@ -120,8 +121,17 @@ function lineTimingCommand(line: LyricLine, arg: LineTimingArg): LyricCommand {
         `${line.id} has word timing, so it moves whole and keeps its length: leave out end, or pass clearWordTiming to place it as a line again.`,
       );
     }
-    // An absolute shift targets the earliest voice, but get_lines reports the main vocal.
-    return shiftSyncLine(line.id, { by: arg.begin - mainBounds(line)!.begin }, useAudioStore.getState().duration);
+    // Earlier edits in this batch can move a linked copy's main vocal independently of its backing vocal.
+    return {
+      note: { command: "shift sync line", args: [line.id] },
+      copiesSharedTiming: true,
+      run(root, ctx) {
+        const current = root.lines.find((row) => row.id === line.id);
+        if (!current) return refused({ reason: "line-gone", lineId: line.id });
+        const by = arg.begin - mainBounds(current)!.begin;
+        return shiftSyncLine(line.id, { by }, ctx.songEnd).run(root, ctx);
+      },
+    };
   }
   // A Line mode tap opens a line with end equal to begin; Auto-align then reads it as running to the next line.
   return placeLineAt(line.id, arg.begin, arg.end ?? arg.begin);
