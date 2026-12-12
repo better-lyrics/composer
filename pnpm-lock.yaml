@@ -20,8 +20,8 @@ importers:
         specifier: ^0.3.2
         version: 0.3.2
       '@braccato/insync':
-        specifier: ^0.1.1
-        version: 0.1.1
+        specifier: ^0.1.2
+        version: 0.1.2
       '@braccato/parsers':
         specifier: ^0.4.3
         version: 0.4.3
@@ -389,8 +389,8 @@ packages:
   '@braccato/highlight@0.3.2':
     resolution: {integrity: sha512-1ZbgvqOhp3jsNnFbduyZdJRGMy78qv8JJyu64Zq//vld7aE4pk9HssAhitrh9eK8ByItM1U0RGOAroN+AxWIjg==}
 
-  '@braccato/insync@0.1.1':
-    resolution: {integrity: sha512-WRNnLVLaWnspGi+y55bOyShzsNDZGw0ZpWotbvFCXXeACPPoZLOs4XPJDakdNXdBsEapZXyctDHpraTTN7TFag==}
+  '@braccato/insync@0.1.2':
+    resolution: {integrity: sha512-aosAHK6oMM3WDPYI3CkMuA/nhLgvOY/Y7wFraUnP6tDK1WhM6k+AgwLHH3r1DJ6mYCnUfSYKFGQm/HJDf9PKnQ==}
 
   '@braccato/parsers@0.4.3':
     resolution: {integrity: sha512-pNyIjY5mQiIWCPeQ1EOSBCDI9Fhr90dKYVdzbb7AI16cc81OfqaQY+EtL5+wSgP+VwFpObjFZHr/gIzrTu2kVg==}
@@ -3047,7 +3047,7 @@ snapshots:
     dependencies:
       '@braccato/parsers': 0.4.3
 
-  '@braccato/insync@0.1.1':
+  '@braccato/insync@0.1.2':
     dependencies:
       fast-xml-parser: 5.12.1
 
