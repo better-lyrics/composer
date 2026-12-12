@@ -55,7 +55,7 @@ const SETTINGS_CATALOG = {
     section: "advanced",
     label: "Let AI agents edit through Composer Bridge",
     description:
-      "MCP clients such as Claude Code and Codex can read the open project, fix its lyric text and language, and write its transliterations, translations and transliteration alignment. They never set timing. Every change is one undo step.",
+      "Connected agents can read the open project, receive audio clips and Timeline images, edit or delete lyrics, change timing and singers, and download models. Exports include the names of agents that timed lyrics.",
     keywords: ["mcp", "ai", "agent", "claude", "codex", "llm", "translation", "transliteration", "align"],
     settingKey: "mcpAccess",
   },

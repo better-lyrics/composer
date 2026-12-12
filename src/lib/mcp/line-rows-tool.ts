@@ -14,6 +14,7 @@ import {
   type ToolArgs,
   ToolInputError,
 } from "@/domain/mcp/tool-args";
+import { agentIdentity } from "@/lib/mcp/agent-identity";
 import { retypeLines } from "@/lib/mcp/edit-tool";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
@@ -37,6 +38,7 @@ function refuseLinked(lines: readonly LyricLine[], verb: string): void {
 function insertLines(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
   const before = requireEditableLines();
+  const agent = agentIdentity(args) ?? "unidentified agent";
   const anchorLineId = requiredString(args, "anchorLineId");
   const anchor = linesById(before, [anchorLineId]).get(anchorLineId)!;
   const position = args.position ?? "below";
@@ -60,6 +62,7 @@ function insertLines(args: ToolArgs): unknown {
   retypeLines(
     newIds.map((lineId, index) => ({ lineId, ...rows[index] })),
     true,
+    agent,
   );
   const after = useProjectStore.getState().lines;
   return { ...lineIdChanges(before, after, []), inserted: rows.length };
@@ -77,9 +80,9 @@ function deleteLines(args: ToolArgs): unknown {
     "deleting them",
   );
   for (const [index, lineId] of lineIds.entries()) {
-    useProjectStore.getState().commit(deleteLine(lineId), index === 0 ? "step" : "amend");
+    const outcome = useProjectStore.getState().commit(deleteLine(lineId), index === 0 ? "step" : "amend");
+    if (isRefused(outcome)) throw new ToolInputError(`Could not delete ${lineId}: ${outcome.refused.reason}.`);
   }
-  useProjectStore.getState().setReviewFlags(lineIds.map((lineId) => ({ lineId, note: "" })));
   return lineIdChanges(before, useProjectStore.getState().lines, []);
 }
 

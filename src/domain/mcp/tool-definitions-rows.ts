@@ -1,4 +1,4 @@
-import { MAX_ROW_BATCH, type McpToolDefinition, objectList, PROJECT_ID } from "@/domain/mcp/tool-definition";
+import { AGENT_KEY, MAX_ROW_BATCH, type McpToolDefinition, objectList, PROJECT_ID } from "@/domain/mcp/tool-definition";
 
 // The Edit tab's rows: retyping them, and inserting and deleting them.
 
@@ -38,7 +38,11 @@ const ROW_TOOL_DEFINITIONS: McpToolDefinition[] = [
     inputSchema: {
       type: "object",
       required: ["lines"],
-      properties: { projectId: PROJECT_ID, lines: objectList(["lineId"], { lineId: { type: "string" }, ...ROW_TEXT }) },
+      properties: {
+        projectId: PROJECT_ID,
+        agentKey: AGENT_KEY,
+        lines: objectList(["lineId"], { lineId: { type: "string" }, ...ROW_TEXT }, MAX_ROW_BATCH),
+      },
     },
   },
   {
@@ -55,6 +59,7 @@ const ROW_TOOL_DEFINITIONS: McpToolDefinition[] = [
       required: ["anchorLineId", "lines"],
       properties: {
         projectId: PROJECT_ID,
+        agentKey: AGENT_KEY,
         anchorLineId: { type: "string", description: "The line the new ones go next to." },
         position: { type: "string", enum: ["above", "below"], description: "Defaults to below." },
         lines: objectList(["text"], ROW_TEXT, MAX_ROW_BATCH),

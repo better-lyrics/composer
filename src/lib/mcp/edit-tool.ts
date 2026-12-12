@@ -1,16 +1,18 @@
 import { editBackgroundText, typeLyrics } from "@braccato/insync/commands/edit-text";
+import { lineEditCommand } from "@braccato/insync/commands/line-edits";
+import { isRefused } from "@braccato/insync/commands/outcome";
 import { type ShownRow, shiftedRange, shownEditText, shownRow } from "@braccato/insync/edit-text-shown-row";
 import type { LinkGroup } from "@braccato/insync/group";
 import { instanceAnchors } from "@braccato/insync/group-template-copy";
 import { isSlotLine } from "@braccato/insync/instance-predicates";
-import type { LyricLine } from "@braccato/insync/line";
+import type { LyricLine, LineUpdate } from "@braccato/insync/line";
 import { songEndOrUnbounded } from "@braccato/insync/song-end";
 import { decideEditTextAction } from "@/domain/edit-text/decide-edit-text-action";
 import { lineView } from "@/domain/mcp/line-view";
 import { lineIdChanges } from "@/domain/mcp/line-id-changes";
 import { type EditedLineArg, editedLines, optionalString, type ToolArgs, ToolInputError } from "@/domain/mcp/tool-args";
 import { markAgentTimingChanges, undoStep } from "@/lib/mcp/agent-commit";
-import { agentIdentityOrUnknown } from "@/lib/mcp/agent-identity";
+import { agentIdentity } from "@/lib/mcp/agent-identity";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
@@ -64,6 +66,22 @@ function refuseSplitLinkedBackgrounds(lines: readonly LyricLine[], input: readon
   }
 }
 
+// Run the existing row operation on each targeted line, then fold the updates together so linked copies
+// follow the batch once. Background text reconciliation needs only the target line.
+function editBackgrounds(edits: Map<string, string>) {
+  return lineEditCommand({ command: "edit background text", args: [...edits.keys()] }, (root, ctx) => {
+    const updates: LineUpdate[] = [];
+    for (const line of root.lines) {
+      const text = edits.get(line.id);
+      if (text === undefined) continue;
+      const result = editBackgroundText(line.id, text).run({ ...root, lines: [line] }, ctx);
+      if (isRefused(result)) return result;
+      updates.push({ id: line.id, updates: { tracks: result.root.lines[0].tracks } });
+    }
+    return updates;
+  });
+}
+
 // -- Functions ----------------------------------------------------------------
 
 /**
@@ -73,7 +91,7 @@ function refuseSplitLinkedBackgrounds(lines: readonly LyricLine[], input: readon
  * removed, and timing is never set directly. Background vocals given are then
  * set on the row, in the same undo step. `amend` joins the current undo step.
  */
-function retypeLines(input: readonly EditedLineArg[], amend: boolean): unknown {
+function retypeLines(input: readonly EditedLineArg[], amend: boolean, agent: string): unknown {
   const lines = requireEditableLines();
   linesById(
     lines,
@@ -85,7 +103,7 @@ function retypeLines(input: readonly EditedLineArg[], amend: boolean): unknown {
   const mainById = new Map(input.flatMap(({ lineId, text }) => (text === undefined ? [] : [[lineId, text.trim()]])));
   const edited = new Set(input.map(({ lineId }) => indexById.get(lineId) ?? -1));
   const store = useProjectStore.getState();
-  const commit = undoStep(amend);
+  const commit = undoStep(amend, agent);
   let detachedIds: readonly string[] = [];
 
   if (mainById.size > 0) {
@@ -117,13 +135,15 @@ function retypeLines(input: readonly EditedLineArg[], amend: boolean): unknown {
 
   // Reconciling the text can hand a row's id to another row, so background vocals follow the row, not the id.
   const retyped = useProjectStore.getState().lines;
+  const backgrounds = new Map<string, string>();
   for (const { lineId, backgroundText } of input) {
     const row = retyped[indexById.get(lineId) ?? -1];
     if (backgroundText === undefined || !row) continue;
-    commit(editBackgroundText(row.id, backgroundText.trim()));
+    backgrounds.set(row.id, backgroundText.trim());
   }
+  if (backgrounds.size) commit(editBackgrounds(backgrounds));
 
-  markAgentTimingChanges(lines, agentIdentityOrUnknown());
+  markAgentTimingChanges(lines, agent);
   const after = useProjectStore.getState().lines;
   return {
     saved: edited.size,
@@ -144,7 +164,7 @@ function retypeLines(input: readonly EditedLineArg[], amend: boolean): unknown {
 
 function editLyricLines(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
-  return retypeLines(editedLines(args), false);
+  return retypeLines(editedLines(args), false, agentIdentity(args) ?? "unidentified agent");
 }
 
 // -- Exports ------------------------------------------------------------------

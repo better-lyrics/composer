@@ -2,6 +2,7 @@ import type { LyricCommand } from "@braccato/insync/commands/command";
 import { convertToWordTiming, placeLineAt } from "@braccato/insync/commands/line-timing";
 import { shiftSyncLine } from "@braccato/insync/commands/sync";
 import type { LyricLine } from "@braccato/insync/line";
+import { mainBounds } from "@braccato/insync/line-bounds";
 import { isWordSynced } from "@braccato/insync/line-predicates";
 import { convertMainToWord } from "@braccato/insync/line-span-to-words";
 import { mainTrack, roleWords, timedSyllables, type WordTrack } from "@braccato/insync/line-track";
@@ -19,6 +20,7 @@ import {
   ToolInputError,
 } from "@/domain/mcp/tool-args";
 import { commitAsAgent, requireTimingVersions } from "@/lib/mcp/agent-commit";
+import { requireAgentIdentity } from "@/lib/mcp/agent-identity";
 import { retimeTracks } from "@/lib/mcp/retime-command";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useAudioStore } from "@/stores/audio";
@@ -118,7 +120,8 @@ function lineTimingCommand(line: LyricLine, arg: LineTimingArg): LyricCommand {
         `${line.id} has word timing, so it moves whole and keeps its length: leave out end, or pass clearWordTiming to place it as a line again.`,
       );
     }
-    return shiftSyncLine(line.id, { to: arg.begin }, useAudioStore.getState().duration);
+    // An absolute shift targets the earliest voice, but get_lines reports the main vocal.
+    return shiftSyncLine(line.id, { by: arg.begin - mainBounds(line)!.begin }, useAudioStore.getState().duration);
   }
   // A Line mode tap opens a line with end equal to begin; Auto-align then reads it as running to the next line.
   return placeLineAt(line.id, arg.begin, arg.end ?? arg.begin);
@@ -160,6 +163,7 @@ function syllableEditArgs(args: ToolArgs): Array<SyllableEdit & { lineId: string
 /** Line mode, for an agent: places lines, or moves a word-timed line whole. */
 function setLineTiming(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
+  const agent = requireAgentIdentity(args);
   const lines = requireEditableLines();
   const input = lineTimingArgs(args);
   const byId = linesById(
@@ -168,13 +172,14 @@ function setLineTiming(args: ToolArgs): unknown {
   );
   requireTimingVersions(expectedVersions(records(args, "lines")));
   const commands = input.map((arg) => lineTimingCommand(byId.get(arg.lineId)!, arg));
-  const changed = commitAsAgent(commands);
+  const changed = commitAsAgent(commands, agent);
   return { changedLineIds: changed, lines: changedLinesView(input.map((line) => line.lineId)) };
 }
 
 /** The Timeline's drag and nudge, for an agent: sets syllable edges, checked per track before anything is saved. */
 function setWordTiming(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
+  const agent = requireAgentIdentity(args);
   const lines = requireEditableLines();
   const edits = syllableEditArgs(args);
   const byId = linesById(
@@ -187,7 +192,9 @@ function setWordTiming(args: ToolArgs): unknown {
   const tracks = new Map<string, typeof edits>();
   for (const edit of edits) {
     const key = `${edit.lineId}:${edit.track}`;
-    tracks.set(key, [...(tracks.get(key) ?? []), edit]);
+    const track = tracks.get(key);
+    if (track) track.push(edit);
+    else tracks.set(key, [edit]);
   }
   for (const trackEdits of tracks.values()) {
     const { lineId, track } = trackEdits[0];
@@ -202,7 +209,7 @@ function setWordTiming(args: ToolArgs): unknown {
     if (!plan.ok) throw new ToolInputError(`${lineId}: ${plan.error}`);
     retimes.push({ lineId, track, words: plan.words });
   }
-  const changed = commitAsAgent([retimeTracks(retimes)]);
+  const changed = commitAsAgent([retimeTracks(retimes)], agent);
   return { changedLineIds: changed, lines: changedLinesView([...new Set(edits.map((edit) => edit.lineId))]) };
 }
 

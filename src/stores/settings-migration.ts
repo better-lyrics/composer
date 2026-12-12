@@ -20,7 +20,7 @@ interface RetiredSettings {
 
 // -- Constants ----------------------------------------------------------------
 
-const SETTINGS_PERSIST_VERSION = 18;
+const SETTINGS_PERSIST_VERSION = 19;
 
 // -- Migration ----------------------------------------------------------------
 
@@ -64,6 +64,8 @@ function migrateSettings(persistedState: unknown, version: number): unknown {
   }
   // Before 17 every saved fp16 was forced back to fp32, the default, so a saved fp32 is the old default, not a choice.
   if (version < 17) next.vocalModelVariant = "fp16";
+  // Earlier grants covered text editing only, before agents could hear audio and change timing.
+  if (version < 19) next.mcpAccess = false;
   const {
     librarySort,
     libraryView,

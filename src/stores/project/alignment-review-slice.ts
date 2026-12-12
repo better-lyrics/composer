@@ -1,5 +1,6 @@
 import { type AlignedRuns, type LineRuns, type RunResult, withAlignedRuns } from "@/domain/alignment/aligned-runs";
 import { type AlignedTimings, timingFingerprint } from "@/domain/alignment/fingerprint";
+import { commitReviewFlags, recordAgentStep } from "@/stores/project/history-helpers";
 import type { ProjectStore } from "@/stores/project/types";
 import type { StateCreator } from "zustand";
 
@@ -77,8 +78,7 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
         const line = linesById.get(id);
         if (line) agentTimings[id] = timingFingerprint(line);
       }
-      const agentModels = state.agentModels.includes(agent) ? state.agentModels : [...state.agentModels, agent];
-      return { agentTimings, agentModels, alignmentNoticeDismissed: false, isDirty: true };
+      return recordAgentStep(state, agentTimings, agent);
     }),
 
   setReviewFlags: (flags) =>
@@ -88,7 +88,7 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
         if (note) reviewFlags[lineId] = note;
         else delete reviewFlags[lineId];
       }
-      return { reviewFlags, isDirty: true };
+      return commitReviewFlags(state, reviewFlags);
     }),
 
   restoreAlignmentReview: (

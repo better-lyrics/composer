@@ -19,6 +19,11 @@ const PROJECT_ID = {
     "The project to work on, from list_projects. Optional when only one project is open in Composer; required when several are.",
 };
 
+const AGENT_KEY = {
+  type: "string",
+  description: "Your agentKey from identify_agent for this project in this tab.",
+};
+
 const SONG_RANGE = {
   from: { type: "number", minimum: 0, description: "Start, in song seconds." },
   to: { type: "number", minimum: 0, description: "End, in song seconds." },
@@ -48,4 +53,4 @@ function objectList(
 // -- Exports ------------------------------------------------------------------
 
 export type { McpToolDefinition };
-export { MAX_ROW_BATCH, objectList, PROJECT_ID, SONG_RANGE, TIMING_VERSION };
+export { AGENT_KEY, MAX_ROW_BATCH, objectList, PROJECT_ID, SONG_RANGE, TIMING_VERSION };

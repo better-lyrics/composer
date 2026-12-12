@@ -3,13 +3,8 @@ import type { LyricLine } from "@braccato/insync/line";
 import { isRefused } from "@braccato/insync/commands/outcome";
 import { fingerprintChanged } from "@/domain/alignment/fingerprint";
 import { ToolInputError } from "@/domain/mcp/tool-args";
-import { requireAgentIdentity } from "@/lib/mcp/agent-identity";
 import { timingVersion } from "@/domain/mcp/line-view";
 import { useProjectStore } from "@/stores/project";
-
-// -- Constants ----------------------------------------------------------------
-
-const LOG_PREFIX = "[McpBridge]";
 
 // -- Functions ----------------------------------------------------------------
 
@@ -18,14 +13,18 @@ const LOG_PREFIX = "[McpBridge]";
  * already open), and the rest amend it. A command that changes nothing never opens one, so nothing joins the user's
  * own last step by accident.
  */
-function undoStep(join: boolean): (command: LyricCommand) => void {
+function undoStep(join: boolean, agent: string): (command: LyricCommand) => void {
+  const initial = useProjectStore.getState().lines;
   let open = join;
   return (command) => {
     const before = useProjectStore.getState().lines;
     const outcome = useProjectStore.getState().commit(command, open ? "amend" : "step");
     if (isRefused(outcome)) {
-      console.warn(LOG_PREFIX, "agent edit refused", outcome.refused);
-      return;
+      const partial = before !== initial;
+      if (partial) markAgentTimingChanges(initial, agent);
+      throw new ToolInputError(
+        `Composer refused ${command.note.command}: ${outcome.refused.reason}.${partial || join ? " Earlier edits were saved. Read the lines again." : ""}`,
+      );
     }
     if (useProjectStore.getState().lines !== before) open = true;
   };
@@ -58,10 +57,9 @@ function markAgentTimingChanges(before: readonly LyricLine[], agent: string): st
 }
 
 /** Commits the commands as one undo step and marks the lines whose timing they changed as timed by an agent. */
-function commitAsAgent(commands: readonly LyricCommand[]): string[] {
-  const agent = requireAgentIdentity();
+function commitAsAgent(commands: readonly LyricCommand[], agent: string): string[] {
   const before = useProjectStore.getState().lines;
-  const commit = undoStep(false);
+  const commit = undoStep(false, agent);
   for (const command of commands) commit(command);
   return markAgentTimingChanges(before, agent);
 }

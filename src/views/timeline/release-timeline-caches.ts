@@ -1,6 +1,3 @@
-import { releaseClipAudio } from "@/lib/mcp/clip-audio";
-import { releasePitchAccess } from "@/lib/mcp/pitch-access";
-import { releaseVocalOnsets } from "@/lib/mcp/vocal-activity-tool";
 import { releaseSpectrumAnalysis } from "@/views/timeline/spectrum/use-spectrum-session";
 import { closeWaveformCache, openWaveformCache } from "@/views/timeline/waveform-data-cache";
 import { useEffect } from "react";
@@ -13,9 +10,6 @@ function useReleaseTimelineCachesWithEditor(): void {
     openWaveformCache();
     return () => {
       releaseSpectrumAnalysis();
-      releaseClipAudio();
-      releasePitchAccess();
-      releaseVocalOnsets();
       closeWaveformCache();
     };
   }, []);

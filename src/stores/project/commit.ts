@@ -139,7 +139,18 @@ function writeRoot(
 ): Partial<ProjectState> {
   const { root } = written;
   const body = withBody(written.doc);
-  const rootFields = { groups: root.groups, agents: root.agents, parts: root.parts, passthrough: root.passthrough };
+  let { reviewFlags } = state;
+  if (root.lines.length < state.lines.length && Object.keys(reviewFlags).length) {
+    const ids = new Set(root.lines.map((line) => line.id));
+    reviewFlags = Object.fromEntries(Object.entries(reviewFlags).filter(([id]) => ids.has(id)));
+  }
+  const rootFields = {
+    reviewFlags,
+    groups: root.groups,
+    agents: root.agents,
+    parts: root.parts,
+    passthrough: root.passthrough,
+  };
   if (mode === "amend") return amendCurrentStep(state, { ...body, ...rootFields });
   if (mode === "pending") {
     return {

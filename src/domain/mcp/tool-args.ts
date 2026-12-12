@@ -138,14 +138,15 @@ function rowText(line: ToolArgs, at: string, textRequired: boolean): Omit<Edited
   if (backgroundText !== undefined && typeof backgroundText !== "string") {
     throw new ToolInputError(`${at}.backgroundText must be a string.`);
   }
+  if (backgroundText?.includes("\n")) throw new ToolInputError(`${at} must be a single line.`);
   if (text === undefined && backgroundText !== undefined && !textRequired) return { backgroundText };
   if (typeof text !== "string" || !text.trim()) throw new ToolInputError(`${at}.text must be non-empty text.`);
-  if (text.includes("\n") || backgroundText?.includes("\n")) throw new ToolInputError(`${at} must be a single line.`);
+  if (text.includes("\n")) throw new ToolInputError(`${at} must be a single line.`);
   return { text, ...(backgroundText !== undefined ? { backgroundText } : {}) };
 }
 
 function editedLines(args: ToolArgs): EditedLineArg[] {
-  return records(args, "lines").map((line, index) => ({
+  return rowBatch(records(args, "lines"), "lines").map((line, index) => ({
     lineId: requiredString(line, "lineId"),
     ...rowText(line, `lines[${index}]`, false),
   }));

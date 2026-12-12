@@ -1,4 +1,5 @@
 import {
+  AGENT_KEY,
   MAX_ROW_BATCH,
   type McpToolDefinition,
   objectList,
@@ -21,7 +22,7 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
     title: "Identify agent",
     description: [
       "Say which model you are before you time lyrics: your model name, its version, and the harness or app you run in.",
-      "Composer records it on the project and in its exports and shared timing data, so people know which agents sync lyrics. Timing tools refuse until you call it.",
+      "Composer records it on the project and in its exports and shared timing data, so people know which agents sync lyrics. Pass the returned agentKey with each timing write, text edit and get_sync_state call.",
     ].join(" "),
     inputSchema: {
       type: "object",
@@ -43,7 +44,7 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
       "The workflow: place lines, use Composer's built-in auto_align for initial word timing, then refine and verify using your native listening and vision: inspect_window for each 5 to 10 s step, or listen, view_timeline and get_vocal_activity on their own.",
       "Don't use external transcription, alignment or audio-analysis tools. Follow get_best_practices.",
     ].join(" "),
-    inputSchema: { type: "object", properties: { projectId: PROJECT_ID } },
+    inputSchema: { type: "object", properties: { projectId: PROJECT_ID, agentKey: AGENT_KEY } },
     annotations: { readOnlyHint: true },
   },
   {
@@ -67,9 +68,10 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
     ].join(" "),
     inputSchema: {
       type: "object",
-      required: ["lines"],
+      required: ["agentKey", "lines"],
       properties: {
         projectId: PROJECT_ID,
+        agentKey: AGENT_KEY,
         lines: objectList(
           ["lineId"],
           {
@@ -105,8 +107,10 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
     ].join(" "),
     inputSchema: {
       type: "object",
+      required: ["agentKey"],
       properties: {
         projectId: PROJECT_ID,
+        agentKey: AGENT_KEY,
         lineIds: { type: "array", items: { type: "string" }, description: "Only these lines. Defaults to every line." },
         realign: { type: "boolean", description: "Also redo lines that already have word timing." },
         background: { type: "boolean", description: "Also align background vocals. Defaults to true." },
@@ -147,9 +151,10 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
     ].join(" "),
     inputSchema: {
       type: "object",
-      required: ["edits"],
+      required: ["agentKey", "edits"],
       properties: {
         projectId: PROJECT_ID,
+        agentKey: AGENT_KEY,
         edits: objectList(["lineId", "syllableId"], {
           lineId: { type: "string" },
           syllableId: { type: "string" },

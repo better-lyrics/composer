@@ -27,7 +27,7 @@ interface PipelineState {
 }
 
 function nextStep(state: PipelineState): string {
-  if (!state.identified) return "Call identify_agent with your model name, version and harness.";
+  if (!state.identified) return "Pass your agentKey, or call identify_agent to get one.";
   if (state.running.length > 0) return `Call wait_for_job with jobId ${state.running[0]}.`;
   if (!state.audioFile) return "Ask the user to load the song's audio: listen and view_timeline need it.";
   if (!state.vocals) return "Call separate_vocals: auto-align, pitch and clean listening need the vocal stem.";
@@ -43,6 +43,7 @@ function nextStep(state: PipelineState): string {
 function getSyncState(args: ToolArgs): unknown {
   const projectId = requireOpenProject(optionalString(args, "projectId"));
   const { lines, alignedTimings, agentTimings, agentModels, reviewFlags } = useProjectStore.getState();
+  const agent = agentIdentity(args);
   const audio = useAudioStore.getState();
   const separation = useSeparationStore.getState();
   const alignment = useAlignmentStore.getState();
@@ -87,7 +88,7 @@ function getSyncState(args: ToolArgs): unknown {
       flaggedForReview: lines.filter((line) => reviewFlags[line.id]).length,
     },
     runningJobs: running,
-    agent: agentIdentity(),
+    agent,
     agentsThatTimedThisProject: agentModels,
     next: nextStep({
       audioFile,
@@ -95,7 +96,7 @@ function getSyncState(args: ToolArgs): unknown {
       untimed: counts.untimed,
       lineTimed: counts.lineTimed,
       running,
-      identified: agentIdentity() !== null,
+      identified: agent !== null,
     }),
   };
 }

@@ -1,16 +1,39 @@
-import { startMcpBridgeSession } from "@/lib/mcp/bridge-session";
+import { setMcpBridgeStatus } from "@/lib/mcp/bridge-status";
 import { useSettingsStore } from "@/stores/settings";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 // -- Hook ---------------------------------------------------------------------
 
-function useMcpBridge(): void {
+function useMcpBridge(isEditor: boolean): void {
+  const release = useRef<(() => void) | null>(null);
   const enabled = useSettingsStore((s) => s.mcpAccess);
   const bridgeUrl = useSettingsStore((s) => s.composerBridgeUrl);
 
   useEffect(() => {
+    if (!isEditor) release.current?.();
+  }, [isEditor]);
+
+  useEffect(() => {
     if (!enabled) return;
-    return startMcpBridgeSession(bridgeUrl);
+    let stopped = false;
+    let disconnect: (() => void) | undefined;
+    setMcpBridgeStatus("connecting");
+    void import("@/lib/mcp/bridge-session")
+      .then(({ startMcpBridgeSession, releaseMedia }) => {
+        if (stopped) return;
+        disconnect = startMcpBridgeSession(bridgeUrl);
+        release.current = releaseMedia;
+      })
+      .catch((error: unknown) => {
+        console.error("[McpBridge] Could not load bridge tools", error);
+        if (!stopped) setMcpBridgeStatus("off");
+      });
+    return () => {
+      stopped = true;
+      disconnect?.();
+      release.current = null;
+      setMcpBridgeStatus("off");
+    };
   }, [enabled, bridgeUrl]);
 }
 

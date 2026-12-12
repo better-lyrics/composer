@@ -1,6 +1,4 @@
-import type { LyricLine } from "@braccato/insync/line";
 import type { WordTrack } from "@braccato/insync/line-track";
-import { fingerprintChanged, timingFingerprint } from "@/domain/alignment/fingerprint";
 import {
   optionalBoolean,
   optionalString,
@@ -64,35 +62,21 @@ function alignTargets(lineIds: readonly string[] | undefined, background: boolea
   return ids.flatMap((lineId) => tracks.map((track) => ({ lineId, track })));
 }
 
-// The lines the run applied: their timing changed, and auto-align recorded the new timing as its own. A line a
-// person edited meanwhile is skipped by the run, so its timing doesn't match the record.
-function alignedLineIds(before: readonly LyricLine[]): string[] {
-  const byId = new Map(before.map((line) => [line.id, line]));
-  const { lines, alignedTimings } = useProjectStore.getState();
-  return lines
-    .filter(
-      (line) => fingerprintChanged(byId.get(line.id), line) && alignedTimings[line.id] === timingFingerprint(line),
-    )
-    .map((line) => line.id);
-}
-
 async function runAutoAlign(
   targets: ReturnType<typeof alignTargets>,
   realign: boolean,
   agent: string,
 ): Promise<unknown> {
-  const before = useProjectStore.getState().lines;
   const result = await useAlignmentStore.getState().alignLines(targets, { allowDownload: true, realign });
   if (!result) {
     const error = useAlignmentStore.getState().error;
     if (error?.code === "needs-vocals") throw new Error("Auto-align needs the vocal stem. Call separate_vocals first.");
     throw new Error(error?.message ?? "Auto-align was cancelled.");
   }
-  const aligned = alignedLineIds(before);
+  const aligned = result.alignedLineIds;
   if (aligned.length > 0) useProjectStore.getState().recordAgentTimings(aligned, agent);
   return {
     ...result,
-    alignedLineIds: aligned,
     next: "Check every line: listen with cues, view_timeline, then fix syllables with set_word_timing.",
   };
 }
@@ -121,7 +105,7 @@ function separateVocals(args: ToolArgs): unknown {
 function autoAlign(args: ToolArgs): unknown {
   const projectId = requireOpenProject(optionalString(args, "projectId"));
   const lines = requireEditableLines();
-  const agent = requireAgentIdentity();
+  const agent = requireAgentIdentity(args);
   if (!isAutoAlignAvailable()) throw new ToolInputError("Auto-align isn't available on this deployment.");
   const lineIds = optionalStringList(args, "lineIds");
   if (lineIds) linesById(lines, lineIds);

@@ -17,27 +17,13 @@ const MAX_HISTORY_SIZE = 100;
 
 // -- Snapshots ----------------------------------------------------------------
 
-type SnapshotFields = Pick<
-  HistoryEntry,
-  "doc" | "lines" | "groups" | "agents" | "parts" | "passthrough" | "customSnapPoints" | "beatGrid"
->;
+type SnapshotFields = Omit<HistoryEntry, "timestamp" | "note">;
 
 function snapshotEntry(fields: SnapshotFields, note: HistoryNote | null): HistoryEntry {
-  return deepFreeze({
-    doc: fields.doc,
-    lines: fields.lines,
-    groups: fields.groups,
-    agents: fields.agents,
-    parts: fields.parts,
-    passthrough: fields.passthrough,
-    customSnapPoints: fields.customSnapPoints,
-    beatGrid: fields.beatGrid,
-    timestamp: Date.now(),
-    note,
-  });
+  return deepFreeze({ ...snapshotFields(fields), timestamp: Date.now(), note });
 }
 
-function restoreEntry(entry: HistoryEntry): SnapshotFields {
+function snapshotFields(entry: SnapshotFields): SnapshotFields {
   return {
     doc: entry.doc,
     lines: entry.lines,
@@ -47,6 +33,8 @@ function restoreEntry(entry: HistoryEntry): SnapshotFields {
     passthrough: entry.passthrough,
     customSnapPoints: entry.customSnapPoints,
     beatGrid: entry.beatGrid,
+    agentTimings: entry.agentTimings,
+    reviewFlags: entry.reviewFlags,
   };
 }
 
@@ -67,6 +55,7 @@ function commitHistory(
     passthrough?: DocPassthrough;
     customSnapPoints?: SnapPoint[];
     beatGrid?: BeatGrid | null;
+    reviewFlags?: ProjectState["reviewFlags"];
   },
   options: { note?: HistoryNote } = {},
 ) {
@@ -78,6 +67,8 @@ function commitHistory(
     parts: changes.parts ?? state.parts,
     passthrough: changes.passthrough ?? state.passthrough,
     customSnapPoints: changes.customSnapPoints ?? state.customSnapPoints,
+    agentTimings: state.agentTimings,
+    reviewFlags: changes.reviewFlags ?? state.reviewFlags,
     beatGrid: changes.beatGrid === undefined ? state.beatGrid : changes.beatGrid,
   };
 
@@ -131,9 +122,9 @@ function commitPendingEdit(state: ProjectState, burst: LyricBurst) {
   const newHistory = state.history.slice(0, state.historyIndex + 1);
   // Seed the pre-run baseline when a non-history mutation dirtied the store
   // before the run, otherwise undo would skip straight past it.
-  const { lines, parts, passthrough } = burst;
+  const { lines, parts, passthrough, reviewFlags = state.reviewFlags } = burst;
   if (newHistory.length === 0 || burst.wasPending)
-    newHistory.push(snapshotEntry({ ...state, doc: docOfLines(lines), lines, parts, passthrough }, null));
+    newHistory.push(snapshotEntry({ ...state, doc: docOfLines(lines), lines, parts, passthrough, reviewFlags }, null));
   newHistory.push(snapshotEntry(state, state.pendingNote));
   capHistory(newHistory);
   return {
@@ -176,7 +167,7 @@ function undoState(state: ProjectState) {
     : state.history;
   const targetIndex = pending ? history.length - 2 : state.historyIndex - 1;
   return {
-    ...restoreEntry(history[targetIndex]),
+    ...snapshotFields(history[targetIndex]),
     history,
     historyIndex: targetIndex,
     isDirty: true,
@@ -189,7 +180,7 @@ function redoState(state: ProjectState) {
   if (state.historyIndex >= state.history.length - 1) return state;
   const targetIndex = state.historyIndex + 1;
   return {
-    ...restoreEntry(state.history[targetIndex]),
+    ...snapshotFields(state.history[targetIndex]),
     historyIndex: targetIndex,
     isDirty: true,
     isDirtySinceHistory: false,
@@ -201,7 +192,9 @@ function redoState(state: ProjectState) {
 // The amend writes the command's root fields too, or a step that deletes lines keeps parts that name them.
 function amendCurrentStep(
   state: ProjectState,
-  body: DocLines & Pick<ProjectState, "groups" | "agents" | "parts" | "passthrough">,
+  body:
+    | (DocLines & Pick<ProjectState, "groups" | "agents" | "parts" | "passthrough" | "reviewFlags">)
+    | Pick<ProjectState, "agentTimings">,
 ) {
   if (state.isDirtySinceHistory || state.historyIndex < 0) return { ...body, isDirty: true, isDirtySinceHistory: true };
   const current = state.history[state.historyIndex];
@@ -210,6 +203,16 @@ function amendCurrentStep(
     isDirty: true,
     history: state.history.with(state.historyIndex, snapshotEntry({ ...state, ...body }, current.note)),
   };
+}
+
+function recordAgentStep(state: ProjectState, agentTimings: ProjectState["agentTimings"], agent: string) {
+  const agentModels = state.agentModels.includes(agent) ? state.agentModels : [...state.agentModels, agent];
+  return { ...amendCurrentStep(state, { agentTimings }), agentModels, alignmentNoticeDismissed: false };
+}
+
+function commitReviewFlags(state: ProjectState, reviewFlags: ProjectState["reviewFlags"]) {
+  if (isStructurallyEqual(state.reviewFlags, reviewFlags)) return state;
+  return commitHistory(state, { reviewFlags }, { note: { command: "review flags", args: [] } });
 }
 
 function canUndoFrom(state: ProjectState): boolean {
@@ -222,6 +225,8 @@ export {
   amendCurrentStep,
   canUndoFrom,
   commitBeatGridOffset,
+  commitReviewFlags,
+  recordAgentStep,
   commitHistory,
   commitPendingEdit,
   commitSnapPointEdit,

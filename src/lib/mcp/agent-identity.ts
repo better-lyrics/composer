@@ -1,18 +1,9 @@
 import { optionalString, requiredString, type ToolArgs, ToolInputError } from "@/domain/mcp/tool-args";
+import { requireOpenProject } from "@/lib/mcp/tool-project";
 
-// Which agent is timing lyrics through this tab: its model, version and
-// harness. Projects it times keep the name, and exports and shared timing
-// carry it, so it stays known where models sync lyrics.
-
-// -- Constants ----------------------------------------------------------------
-
+// The relay identifies the tab, not the MCP client. Each caller carries its own key.
+const identities = new Map<string, { projectId: string; name: string }>();
 const MAX_PART_LENGTH = 60;
-
-// -- State --------------------------------------------------------------------
-
-let identity: string | null = null;
-
-// -- Functions ----------------------------------------------------------------
 
 function part(args: ToolArgs, key: string, required: boolean): string | undefined {
   const value = (required ? requiredString(args, key) : optionalString(args, key))?.trim().replace(/\s+/g, " ");
@@ -22,33 +13,41 @@ function part(args: ToolArgs, key: string, required: boolean): string | undefine
   return value || undefined;
 }
 
-function agentIdentity(): string | null {
-  return identity;
+function agentIdentity(args: ToolArgs): string | null {
+  const key = optionalString(args, "agentKey");
+  if (key === undefined) return null;
+  const identity = identities.get(key);
+  if (!identity || identity.projectId !== requireOpenProject(optionalString(args, "projectId"))) {
+    throw new ToolInputError("Unknown agentKey for this project. Call identify_agent again.");
+  }
+  return identity.name;
 }
 
-/** For tools that don't need an identity, such as text edits: the agent, or a plain mark when it never said. */
-function agentIdentityOrUnknown(): string {
-  return identity ?? "unidentified agent";
+function requireAgentIdentity(args: ToolArgs): string {
+  const name = agentIdentity(args);
+  if (name) return name;
+  throw new ToolInputError("Call identify_agent first and pass its agentKey with each timing write.");
 }
 
-/** The identifying agent's name, or a refusal that tells it to identify first. */
-function requireAgentIdentity(): string {
-  if (identity) return identity;
-  throw new ToolInputError(
-    "Call identify_agent first with your model name, its version and the harness you run in. Composer records which agent timed the lyrics.",
-  );
-}
-
-// -- Tool ---------------------------------------------------------------------
-
-function identifyAgent(args: ToolArgs): unknown {
+function identifyAgent(args: ToolArgs) {
+  const projectId = requireOpenProject(optionalString(args, "projectId"));
   const model = part(args, "model", true)!;
   const version = part(args, "version", false);
   const harness = part(args, "harness", false);
-  identity = [model, version, harness && `via ${harness}`].filter(Boolean).join(" ");
-  return { identifiedAs: identity };
+  const name = [model, version, harness && `via ${harness}`].filter(Boolean).join(" ");
+  const agentKey = crypto.randomUUID();
+  identities.set(agentKey, { projectId, name });
+  return {
+    identifiedAs: name,
+    agentKey,
+    next: "Pass agentKey to get_sync_state, edit_lines, insert_lines and all timing writes.",
+  };
+}
+
+function clearAgentIdentities(): void {
+  identities.clear();
 }
 
 // -- Exports ------------------------------------------------------------------
 
-export { agentIdentity, agentIdentityOrUnknown, identifyAgent, requireAgentIdentity };
+export { agentIdentity, clearAgentIdentities, identifyAgent, requireAgentIdentity };

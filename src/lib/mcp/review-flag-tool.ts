@@ -1,5 +1,5 @@
 import { optionalString, records, requiredString, type ToolArgs, ToolInputError } from "@/domain/mcp/tool-args";
-import { linesById, requireOpenProject } from "@/lib/mcp/tool-project";
+import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { useProjectStore } from "@/stores/project";
 
 // -- Constants ----------------------------------------------------------------
@@ -21,7 +21,7 @@ function flagForReview(args: ToolArgs): unknown {
   });
   const store = useProjectStore.getState();
   linesById(
-    store.lines,
+    requireEditableLines(),
     flags.map((flag) => flag.lineId),
   );
   store.setReviewFlags(flags);
