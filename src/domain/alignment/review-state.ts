@@ -10,7 +10,7 @@ import { getSplitCharacter } from "@/utils/split-character";
 interface ReviewData {
   alignedTimings: AlignedTimings;
   agentTimings?: AlignedTimings;
-  astraReviews?: AlignedTimings;
+  timingReviews?: AlignedTimings;
   reviewFlags?: Record<string, string>;
 }
 
@@ -50,7 +50,7 @@ function timingSource(line: LyricLine, alignedTimings: AlignedTimings, agentTimi
 
 function alignmentReview(
   lines: readonly LyricLine[],
-  { alignedTimings, agentTimings = {}, astraReviews = {}, reviewFlags = {} }: ReviewData,
+  { alignedTimings, agentTimings = {}, timingReviews = {}, reviewFlags = {} }: ReviewData,
   played: readonly PlayedRange[],
 ): AlignmentReview {
   const split = getSplitCharacter();
@@ -79,7 +79,7 @@ function alignmentReview(
     automated = true;
     const current = timingFingerprint(line);
     if (current !== aligned && current !== agent) edited = true;
-    else if (astraReviews[line.id] !== current) unapproved ??= line.id;
+    else if (timingReviews[line.id] !== current) unapproved ??= line.id;
   }
   const needsEdit = !edited && unapproved !== null;
   return {

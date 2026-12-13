@@ -52,7 +52,7 @@ interface SavedProjectFields {
   agentTimings?: unknown;
   agentModels?: unknown;
   reviewFlags?: unknown;
-  astraReviews?: unknown;
+  timingReviews?: unknown;
   unisonLyricId?: string;
   playedRanges?: unknown;
 }

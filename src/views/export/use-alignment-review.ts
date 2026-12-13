@@ -17,7 +17,7 @@ function useAlignmentReview() {
   const lines = useProjectStore((state) => state.lines);
   const alignedTimings = useProjectStore((state) => state.alignedTimings);
   const agentTimings = useProjectStore((state) => state.agentTimings);
-  const astraReviews = useProjectStore((state) => state.astraReviews);
+  const timingReviews = useProjectStore((state) => state.timingReviews);
   const reviewFlags = useProjectStore((state) => state.reviewFlags);
   const active = useIsActiveTab("export");
   const audio = useAudioStore((state) => state.audioElement);
@@ -38,11 +38,11 @@ function useAlignmentReview() {
   const snapshot = useMemo(() => {
     let last: AlignmentReview | undefined;
     return () => {
-      const next = alignmentReview(lines, { alignedTimings, agentTimings, astraReviews, reviewFlags }, playedRanges());
+      const next = alignmentReview(lines, { alignedTimings, agentTimings, timingReviews, reviewFlags }, playedRanges());
       if (!last || !isStructurallyEqual(last, next)) last = next;
       return last;
     };
-  }, [lines, alignedTimings, agentTimings, astraReviews, reviewFlags]);
+  }, [lines, alignedTimings, agentTimings, timingReviews, reviewFlags]);
   const review = useSyncExternalStore(subscribe, snapshot, snapshot);
 
   const reviewInTimeline = useCallback(() => {

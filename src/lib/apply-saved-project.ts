@@ -63,7 +63,7 @@ function applySavedProject(project: SavedProject, origin: SavedProjectOrigin): s
     agentTimings: readAlignedTimings(project.agentTimings),
     agentModels: readAlignedWith(project.agentModels),
     reviewFlags: readAlignedTimings(project.reviewFlags),
-    astraReviews: readAlignedTimings(project.astraReviews),
+    timingReviews: readAlignedTimings(project.timingReviews),
   });
   restorePlayedRanges(readPlayedRanges(project.playedRanges));
   if (origin === "file") state.clearHistory();

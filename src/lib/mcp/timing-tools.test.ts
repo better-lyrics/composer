@@ -7,6 +7,7 @@ import { timingVersion } from "@/domain/mcp/line-view";
 import { applySavedProject } from "@/lib/apply-saved-project";
 import { identifyAgent } from "@/lib/mcp/agent-identity";
 import { deleteLines } from "@/lib/mcp/line-rows-tool";
+import { getLines } from "@/lib/mcp/read-tools";
 import { runMcpTool } from "@/lib/mcp/run-tool";
 import { setLineTiming, setWordTiming } from "@/lib/mcp/timing-tools";
 import { adoptOpenProjectId } from "@/lib/open-project-session";
@@ -130,7 +131,7 @@ it("regression: another client identifying itself cannot take credit for a timin
   expect(project().agentModels).toEqual(["first"]);
 });
 
-it("only explicit Astra 6.3+ approval of current timings survives save and waives an edit", async () => {
+it("only an eligible agent's explicit approval of current timing survives save and waives an edit", async () => {
   setLineTiming({ agentKey, lines: [{ lineId: "a", begin: 4, end: 5 }] });
   const lines = [{ lineId: "a", timingVersion: timingVersion(project().lines[0]) }];
   const mark = (key: string) => runMcpTool("mark_lines_reviewed", { agentKey: key, lines });
@@ -145,9 +146,11 @@ it("only explicit Astra 6.3+ approval of current timings survives save and waive
   expect(needsEdit()).toBe(true);
   project().redo();
   const saved = buildSavedProject(currentSaveInput());
+  expect(saved.timingReviews).toEqual(project().agentTimings);
   project().reset();
   applySavedProject(saved, "storage");
   expect(needsEdit()).toBe(false);
+  expect(getLines({ lineIds: ["a"] })).toMatchObject({ lines: [{ timingReviewed: true }] });
   expect(timingSource(project().lines[0], project().alignedTimings, project().agentTimings)).toBe("agent");
   restorePlayedRanges([[0, 10]]);
   setLineTiming({ agentKey, lines: [{ lineId: "a", begin: 6, end: 7 }] });

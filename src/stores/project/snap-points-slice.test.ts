@@ -328,7 +328,7 @@ describe("project snap points: drag = one undo step", () => {
           passthrough: {},
           alignedTimings: {},
           alignedRuns: {},
-          astraReviews: {},
+          timingReviews: {},
           agentTimings: {},
           reviewFlags: {},
           customSnapPoints: topEntry,

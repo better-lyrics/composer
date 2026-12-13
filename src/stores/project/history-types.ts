@@ -26,7 +26,7 @@ interface HistoryEntry {
   beatGrid: BeatGrid | null;
   alignedTimings: AlignedTimings;
   alignedRuns: AlignedRuns;
-  astraReviews: AlignedTimings;
+  timingReviews: AlignedTimings;
   agentTimings: AlignedTimings;
   reviewFlags: Record<string, string>;
   timestamp: number;

@@ -69,7 +69,7 @@ function overlaps(line: LyricLine, from: number, to: number): boolean {
 
 function getLines(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
-  const { lines, alignedTimings, agentTimings, astraReviews, reviewFlags } = useProjectStore.getState();
+  const { lines, alignedTimings, agentTimings, timingReviews, reviewFlags } = useProjectStore.getState();
   const lineIds = optionalStringList(args, "lineIds");
   if (lineIds) linesById(lines, lineIds);
   const wanted = lineIds ? new Set(lineIds) : null;
@@ -92,7 +92,9 @@ function getLines(args: ToolArgs): unknown {
       return [
         {
           ...view,
-          ...(source ? { timingSource: source, astraReviewed: astraReviews[line.id] === timingFingerprint(line) } : {}),
+          ...(source
+            ? { timingSource: source, timingReviewed: timingReviews[line.id] === timingFingerprint(line) }
+            : {}),
           ...(flag ? { reviewFlag: flag } : {}),
         },
       ];

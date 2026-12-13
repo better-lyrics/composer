@@ -70,9 +70,9 @@ describe("alignmentReview", () => {
   });
 
   it("only current approvals for every automated line waive the correction, never playback or flags", () => {
-    const state = { alignedTimings, astraReviews: fingerprintsOf(SONG.slice(1)) };
+    const state = { alignedTimings, timingReviews: fingerprintsOf(SONG.slice(1)) };
     expect(alignmentReview(SONG, state, full).needsEdit).toBe(true);
-    const approved = { ...state, astraReviews: alignedTimings };
+    const approved = { ...state, timingReviews: alignedTimings };
     expect(alignmentReview(SONG, approved, [[0, 20]])).toMatchObject({ needsEdit: false, nextLineId: "L3" });
     expect(alignmentReview(SONG, { ...approved, reviewFlags: { L4: "check this" } }, full).nextLineId).toBe("L4");
     expect(alignmentReview(SONG, approved, full).nextLineId).toBeNull();

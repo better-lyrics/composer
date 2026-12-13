@@ -125,7 +125,7 @@ function createProjectSaveInput(overrides: Partial<ProjectSaveInput> = {}): Proj
     alignedWith: [],
     alignedRuns: {},
     unisonLyricId: null,
-    astraReviews: {},
+    timingReviews: {},
     playedRanges: [],
     ...overrides,
   };

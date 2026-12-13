@@ -2,7 +2,7 @@ import type { LyricLine } from "@braccato/insync/line";
 import type { StateCreator } from "zustand";
 import { type AlignedRuns, type LineRuns, type RunResult, withAlignedRuns } from "@/domain/alignment/aligned-runs";
 import { type AlignedTimings, timingFingerprint } from "@/domain/alignment/fingerprint";
-import { commitAstraReviews, commitReviewFlags, recordTimingStep } from "@/stores/project/history-helpers";
+import { commitReviewFlags, commitTimingReviews, recordTimingStep } from "@/stores/project/history-helpers";
 import type { ProjectStore } from "@/stores/project/types";
 
 // -- Types --------------------------------------------------------------------
@@ -19,8 +19,8 @@ interface AlignmentReviewState {
   agentModels: string[];
   /** Lines an agent asked a person to check, with its note, until a person dismisses them. */
   reviewFlags: Record<string, string>;
-  /** Fingerprints explicitly checked by Astra 6.3 or newer, independent of timing authorship. */
-  astraReviews: AlignedTimings;
+  /** Fingerprints explicitly checked by an eligible agent, independent of timing authorship. */
+  timingReviews: AlignedTimings;
 }
 
 interface AlignmentReviewActions {
@@ -46,7 +46,7 @@ function createAlignmentReviewInitialState(): AlignmentReviewState {
     agentTimings: {},
     agentModels: [],
     reviewFlags: {},
-    astraReviews: {},
+    timingReviews: {},
   };
 }
 
@@ -93,7 +93,7 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
       return commitReviewFlags(state, reviewFlags);
     }),
 
-  markLinesReviewed: (reviews) => set((state) => commitAstraReviews(state, reviews)),
+  markLinesReviewed: (reviews) => set((state) => commitTimingReviews(state, reviews)),
 
   restoreAlignmentReview: (review) => set(review),
 });
