@@ -8,7 +8,7 @@ function reviewCopy({ playedCount, timedCount, flaggedCount, needsEdit }: Alignm
     progress,
     listening && "Play every line in Composer before submitting to Unison.",
     flaggedCount > 0 && `Check and clear ${pluralize(flaggedCount, "flag")} in the Timeline.`,
-    needsEdit && "Adjust the timing of at least one automated line, or have Astra 6.3 or newer review them all.",
+    needsEdit && "Adjust the timing of at least one automated line.",
   ]
     .filter(Boolean)
     .join(" ");
