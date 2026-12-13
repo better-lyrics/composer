@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import { decodeAudioToWav, needsWavConversion } from "@/audio/audio-decode";
-import { releaseDecodedSource } from "@/audio/decoded-source-audio";
 import { bindAudioStateEvents } from "@/audio/audio-state-events";
+import { releaseDecodedSource } from "@/audio/decoded-source-audio";
 import { resyncPlaybackClock } from "@/audio/playback-clock";
 import { notePlaybackTime } from "@/audio/playback-ranges";
 import { scrubStemRouter } from "@/audio/scrub-stem-router";
-import { STEM_SLOTS } from "@/domain/stems/stem-slot";
 import { seekInPlaceToResume } from "@/audio/seek-reveal-intent";
+import { STEM_SLOTS } from "@/domain/stems/stem-slot";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
@@ -151,8 +151,8 @@ const AudioEngine: React.FC = () => {
 
       audio.addEventListener("loadedmetadata", handleLoadedMetadata);
       audio.addEventListener("timeupdate", handleTimeUpdate);
-      audio.addEventListener("timeupdate", notePlaybackTime);
-      audio.addEventListener("seeking", notePlaybackTime);
+      const rangeEvents = ["playing", "timeupdate", "seeking", "volumechange", "pause"];
+      for (const event of rangeEvents) audio.addEventListener(event, notePlaybackTime);
       audio.addEventListener("ended", handleEnded);
       audio.addEventListener("error", handleError);
       audio.addEventListener("seeking", resyncPlaybackClock);
@@ -161,8 +161,7 @@ const AudioEngine: React.FC = () => {
       teardown = () => {
         audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
         audio.removeEventListener("timeupdate", handleTimeUpdate);
-        audio.removeEventListener("timeupdate", notePlaybackTime);
-        audio.removeEventListener("seeking", notePlaybackTime);
+        for (const event of rangeEvents) audio.removeEventListener(event, notePlaybackTime);
         audio.removeEventListener("ended", handleEnded);
         audio.removeEventListener("error", handleError);
         audio.removeEventListener("seeking", resyncPlaybackClock);

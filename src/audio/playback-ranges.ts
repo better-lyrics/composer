@@ -38,15 +38,16 @@ function followSongScope(): void {
 function notePlaybackTime(event: Event): void {
   const audio = event.currentTarget;
   if (!(audio instanceof HTMLMediaElement) || audio !== useAudioStore.getState().audioElement) return;
-  if (event.type === "seeking" || audio.seeking) {
+  if (event.type === "seeking" || audio.seeking || audio.muted || audio.volume === 0) {
     lastTime = null;
     return;
   }
-  if (audio.paused) {
+  followSongScope();
+  if (event.type === "playing") {
     lastTime = audio.currentTime;
     return;
   }
-  followSongScope();
+  if (audio.paused && event.type !== "pause") return;
   const time = audio.currentTime;
   if (lastTime !== null && time >= lastTime && time - lastTime <= MAX_CONTINUOUS_STEP_SECONDS) {
     if (open !== null && open[1] === lastTime) open[1] = time;
@@ -55,7 +56,7 @@ function notePlaybackTime(event: Event): void {
       open = [lastTime, time];
     }
   }
-  lastTime = time;
+  lastTime = audio.paused ? null : time;
 }
 
 function playedRanges(): PlayedRange[] {
@@ -69,6 +70,7 @@ function restorePlayedRanges(ranges: PlayedRange[]): void {
   followSongScope();
   closed = mergeRanges(ranges);
   open = null;
+  lastTime = null;
 }
 
 function forgetPlayedSpans(spans: readonly { begin: number; end: number }[]): void {
