@@ -58,7 +58,7 @@ function currentSaveInput(): ProjectSaveInput {
     agentTimings: projectState.agentTimings,
     agentModels: projectState.agentModels,
     reviewFlags: projectState.reviewFlags,
-    alignmentNoticeDismissed: projectState.alignmentNoticeDismissed,
+    astraReviews: projectState.astraReviews,
     unisonLyricId: projectState.unisonLyricId,
     playedRanges: playedRanges(),
   };

@@ -2,7 +2,7 @@ import { optionalString, requiredString, type ToolArgs, ToolInputError } from "@
 import { requireOpenProject } from "@/lib/mcp/tool-project";
 
 // The relay identifies the tab, not the MCP client. Each caller carries its own key.
-const identities = new Map<string, { projectId: string; name: string }>();
+const identities = new Map<string, { projectId: string; name: string; canReviewTiming: boolean }>();
 const MAX_PART_LENGTH = 60;
 
 function part(args: ToolArgs, key: string, required: boolean): string | undefined {
@@ -13,14 +13,38 @@ function part(args: ToolArgs, key: string, required: boolean): string | undefine
   return value || undefined;
 }
 
-function agentIdentity(args: ToolArgs): string | null {
+// identify_agent is self-reported. Only the model and version count, never the harness.
+function canReviewTiming(model: string, version?: string): boolean {
+  const id = model
+    .toLowerCase()
+    .replaceAll(" ", "-")
+    .replace(/^gpt-?/, "");
+  const parts = id.match(/^(?:astra-(.+)|(.+)-astra)$/);
+  const release = id === "astra" ? version : (parts?.[1] ?? parts?.[2]);
+  const match = release?.match(/^v?(\d+)\.(\d+)(?:\.\d+)?$/i);
+  if (!match) return false;
+  const major = Number(match[1]);
+  return major > 6 || (major === 6 && Number(match[2]) >= 3);
+}
+
+function identityFor(args: ToolArgs) {
   const key = optionalString(args, "agentKey");
   if (key === undefined) return null;
   const identity = identities.get(key);
   if (!identity || identity.projectId !== requireOpenProject(optionalString(args, "projectId"))) {
     throw new ToolInputError("Unknown agentKey for this project. Call identify_agent again.");
   }
-  return identity.name;
+  return identity;
+}
+
+function agentIdentity(args: ToolArgs): string | null {
+  return identityFor(args)?.name ?? null;
+}
+
+function requireTimingReviewer(args: ToolArgs): void {
+  if (!identityFor(args)?.canReviewTiming) {
+    throw new ToolInputError("mark_lines_reviewed requires an agentKey from Astra 6.3 or newer.");
+  }
 }
 
 function requireAgentIdentity(args: ToolArgs): string {
@@ -36,9 +60,11 @@ function identifyAgent(args: ToolArgs) {
   const harness = part(args, "harness", false);
   const name = [model, version, harness && `via ${harness}`].filter(Boolean).join(" ");
   const agentKey = crypto.randomUUID();
-  identities.set(agentKey, { projectId, name });
+  const canReview = canReviewTiming(model, version);
+  identities.set(agentKey, { projectId, name, canReviewTiming: canReview });
   return {
     identifiedAs: name,
+    canReviewTiming: canReview,
     agentKey,
     next: "Pass agentKey to get_sync_state, edit_lines, insert_lines and all timing writes.",
   };
@@ -50,4 +76,4 @@ function clearAgentIdentities(): void {
 
 // -- Exports ------------------------------------------------------------------
 
-export { agentIdentity, clearAgentIdentities, identifyAgent, requireAgentIdentity };
+export { agentIdentity, clearAgentIdentities, identifyAgent, requireAgentIdentity, requireTimingReviewer };

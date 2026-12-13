@@ -33,6 +33,9 @@ function snapshotFields(entry: SnapshotFields): SnapshotFields {
     passthrough: entry.passthrough,
     customSnapPoints: entry.customSnapPoints,
     beatGrid: entry.beatGrid,
+    alignedTimings: entry.alignedTimings,
+    alignedRuns: entry.alignedRuns,
+    astraReviews: entry.astraReviews,
     agentTimings: entry.agentTimings,
     reviewFlags: entry.reviewFlags,
   };
@@ -56,6 +59,7 @@ function commitHistory(
     customSnapPoints?: SnapPoint[];
     beatGrid?: BeatGrid | null;
     reviewFlags?: ProjectState["reviewFlags"];
+    astraReviews?: ProjectState["astraReviews"];
   },
   options: { note?: HistoryNote } = {},
 ) {
@@ -67,6 +71,9 @@ function commitHistory(
     parts: changes.parts ?? state.parts,
     passthrough: changes.passthrough ?? state.passthrough,
     customSnapPoints: changes.customSnapPoints ?? state.customSnapPoints,
+    alignedTimings: state.alignedTimings,
+    alignedRuns: state.alignedRuns,
+    astraReviews: changes.astraReviews ?? state.astraReviews,
     agentTimings: state.agentTimings,
     reviewFlags: changes.reviewFlags ?? state.reviewFlags,
     beatGrid: changes.beatGrid === undefined ? state.beatGrid : changes.beatGrid,
@@ -194,7 +201,8 @@ function amendCurrentStep(
   state: ProjectState,
   body:
     | (DocLines & Pick<ProjectState, "groups" | "agents" | "parts" | "passthrough" | "reviewFlags">)
-    | Pick<ProjectState, "agentTimings">,
+    | Pick<ProjectState, "agentTimings" | "astraReviews">
+    | Pick<ProjectState, "alignedTimings" | "alignedRuns" | "astraReviews">,
 ) {
   if (state.isDirtySinceHistory || state.historyIndex < 0) return { ...body, isDirty: true, isDirtySinceHistory: true };
   const current = state.history[state.historyIndex];
@@ -205,9 +213,26 @@ function amendCurrentStep(
   };
 }
 
-function recordAgentStep(state: ProjectState, agentTimings: ProjectState["agentTimings"], agent: string) {
-  const agentModels = state.agentModels.includes(agent) ? state.agentModels : [...state.agentModels, agent];
-  return { ...amendCurrentStep(state, { agentTimings }), agentModels, alignmentNoticeDismissed: false };
+function recordTimingStep(
+  state: ProjectState,
+  timings:
+    | Pick<ProjectState, "agentTimings" | "agentModels">
+    | Pick<ProjectState, "alignedTimings" | "alignedRuns" | "alignedWith">,
+  ids: readonly string[],
+) {
+  let astraReviews = state.astraReviews;
+  for (const id of ids) {
+    if (astraReviews[id] === undefined) continue;
+    if (astraReviews === state.astraReviews) astraReviews = { ...astraReviews };
+    delete astraReviews[id];
+  }
+  return amendCurrentStep(state, { ...timings, astraReviews });
+}
+
+function commitAstraReviews(state: ProjectState, reviews: ProjectState["astraReviews"]) {
+  const astraReviews = { ...state.astraReviews, ...reviews };
+  if (isStructurallyEqual(state.astraReviews, astraReviews)) return state;
+  return commitHistory(state, { astraReviews }, { note: { command: "review timing", args: [] } });
 }
 
 function commitReviewFlags(state: ProjectState, reviewFlags: ProjectState["reviewFlags"]) {
@@ -224,13 +249,14 @@ function canUndoFrom(state: ProjectState): boolean {
 export {
   amendCurrentStep,
   canUndoFrom,
+  commitAstraReviews,
   commitBeatGridOffset,
-  commitReviewFlags,
-  recordAgentStep,
   commitHistory,
   commitPendingEdit,
+  commitReviewFlags,
   commitSnapPointEdit,
   MAX_HISTORY_SIZE,
+  recordTimingStep,
   redoState,
   undoState,
 };

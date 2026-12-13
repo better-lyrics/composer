@@ -1,23 +1,24 @@
 import { pluralize } from "@braccato/insync/pluralize";
+import type { AlignmentReview } from "@/domain/alignment/review-state";
 
-// -- Constants ----------------------------------------------------------------
-
-const UNREVIEWED_TITLE = "Don't upload this to Unison";
-
-const UNREVIEWED_REASON =
-  "You haven't checked a single line since Auto-align. Bad syncs get reported and downvoted on Unison. Keep uploading them and your account WILL be banned.";
-
-const UNREVIEWED_INSTRUCTION = "Fix every line in the Timeline first.";
-
-const MOSTLY_UNREVIEWED_REST =
-  "still have the timing Auto-align gave them. Check them before you upload to Unison. Bad syncs get reported and downvoted.";
-
-// -- Functions ----------------------------------------------------------------
-
-function untouchedShare(untouchedCount: number, timedCount: number): string {
-  return `${untouchedCount} of ${pluralize(timedCount, "line")}`;
+function reviewCopy({ playedCount, timedCount, flaggedCount, needsEdit }: AlignmentReview) {
+  const listening = playedCount !== null && playedCount < timedCount;
+  const progress = playedCount === null ? "" : `${playedCount} of ${pluralize(timedCount, "line")} played.`;
+  const detail = [
+    progress,
+    listening && "Play every line in Composer before submitting to Unison.",
+    flaggedCount > 0 && `Check and clear ${pluralize(flaggedCount, "flag")} in the Timeline.`,
+    needsEdit && "Adjust the timing of at least one automated line, or have Astra 6.3 or newer review them all.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const title = listening
+    ? "Finish listening before submitting"
+    : flaggedCount
+      ? "Review flagged lines"
+      : "Check the timing before submitting";
+  const action = listening ? "Next unheard line" : flaggedCount ? "Next flagged line" : "Review in Timeline";
+  return { title, detail, action };
 }
 
-// -- Exports ------------------------------------------------------------------
-
-export { MOSTLY_UNREVIEWED_REST, UNREVIEWED_INSTRUCTION, UNREVIEWED_REASON, UNREVIEWED_TITLE, untouchedShare };
+export { reviewCopy };

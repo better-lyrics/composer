@@ -34,7 +34,7 @@ function nextStep(state: PipelineState): string {
   if (state.untimed > 0) return "Listen through the song and place each line's start with set_line_timing.";
   if (state.lineTimed > 0)
     return "Call auto_align, Composer's built-in aligner, to time the words of the line-timed lines.";
-  return "Check the song 5 to 10 s at a time by listening and looking yourself (inspect_window gives the cued vocals, the Timeline image and the onsets in one call), and fix syllables with set_word_timing. Don't use external transcription, alignment or audio-analysis tools.";
+  return "Check the song 5 to 10 s at a time by listening and looking yourself (inspect_window gives the cued vocals, the Timeline image and the onsets in one call), and fix syllables with set_word_timing. If identify_agent returned canReviewTiming, call mark_lines_reviewed for each verified line, including those you left unchanged. Flag uncertain lines with flag_for_review. Don't use external transcription, alignment or audio-analysis tools.";
 }
 
 // -- Tool ---------------------------------------------------------------------

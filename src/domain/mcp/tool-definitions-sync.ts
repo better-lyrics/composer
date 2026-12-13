@@ -178,6 +178,29 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
     },
   },
   {
+    name: "mark_lines_reviewed",
+    title: "Approve line timing",
+    description: [
+      "Astra 6.3 or newer only. After listening and checking the final timing, approve each line you verified, including unchanged Auto-align output and your own corrections.",
+      "Pass the current timingVersion from get_lines or inspect_window. Flag uncertain lines with flag_for_review instead.",
+      "This leaves timing, authorship and flags intact. A person must still play every line before submitting to Unison.",
+    ].join(" "),
+    inputSchema: {
+      type: "object",
+      required: ["agentKey", "lines"],
+      properties: {
+        projectId: PROJECT_ID,
+        agentKey: AGENT_KEY,
+        lines: objectList(
+          ["lineId", "timingVersion"],
+          { lineId: { type: "string" }, timingVersion: TIMING_VERSION },
+          MAX_ROW_BATCH,
+        ),
+      },
+    },
+    annotations: { idempotentHint: true },
+  },
+  {
     name: "flag_for_review",
     title: "Flag for review",
     description: [

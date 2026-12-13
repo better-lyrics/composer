@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { coversSpan, mergeRanges, readPlayedRanges, withoutSpans } from "@/domain/alignment/played-ranges";
+import {
+  mergeRanges,
+  type PlayedRange,
+  playbackCoverage,
+  readPlayedRanges,
+  withoutSpans,
+} from "@/domain/alignment/played-ranges";
+
+function coversSpan(ranges: PlayedRange[], begin: number, end: number): boolean {
+  return playbackCoverage(ranges)(begin, end);
+}
 
 describe("played ranges", () => {
   it("merges overlapping runs and cuts re-aligned spans out", () => {
@@ -48,6 +58,11 @@ describe("played ranges", () => {
 
   it("never counts a short line that playback stopped just before", () => {
     expect(coversSpan([[9, 9.9]], 10, 10.4)).toBe(false);
+  });
+
+  it("regression: forgetting a short retimed line leaves it unheard between two played sections", () => {
+    const ranges = withoutSpans([[0, 10]], [{ begin: 4, end: 4.3 }]);
+    expect(playbackCoverage(ranges)(4, 4.3)).toBe(false);
   });
 
   it("reads only well-formed saved ranges", () => {

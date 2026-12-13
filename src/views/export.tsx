@@ -130,6 +130,8 @@ const ExportPanel: React.FC = () => {
   const settledEditedContent = useDeferredValue(editedContent);
   const settledGeneratedTtml = useDeferredValue(generatedTtml);
   const unisonSettling = settledEditedContent !== editedContent || settledGeneratedTtml !== generatedTtml;
+  const listeningComplete = alignment.review.playedCount === alignment.review.timedCount;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: outgoingTtml reads played ranges. Refresh the build tag once when playback is complete.
   const unisonContent = useMemo(() => {
     if (!unisonEnabled) return "";
     const settledExportContent = settledEditedContent ?? settledGeneratedTtml;
@@ -143,7 +145,15 @@ const ExportPanel: React.FC = () => {
         youtubeVideoId,
       })
     );
-  }, [unisonEnabled, settledEditedContent, settledGeneratedTtml, duration, exportTiming, youtubeVideoId]);
+  }, [
+    unisonEnabled,
+    settledEditedContent,
+    settledGeneratedTtml,
+    duration,
+    exportTiming,
+    youtubeVideoId,
+    listeningComplete,
+  ]);
 
   const unisonSource = useMemo(
     (): UnisonExportSource | null =>
@@ -242,12 +252,7 @@ const ExportPanel: React.FC = () => {
           notice={
             <>
               <UntimedLinesNotice />
-              <AlignmentReviewNotice
-                notice={alignment.notice}
-                review={alignment.review}
-                onReview={alignment.reviewInTimeline}
-                onDismiss={alignment.dismiss}
-              />
+              <AlignmentReviewNotice review={alignment.review} onReview={alignment.reviewInTimeline} />
             </>
           }
         />

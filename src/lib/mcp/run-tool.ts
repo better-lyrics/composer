@@ -4,20 +4,20 @@ import { alignTransliteration } from "@/lib/mcp/alignment-tool";
 import { getBestPractices } from "@/lib/mcp/best-practices-tool";
 import { editLyricLines } from "@/lib/mcp/edit-tool";
 import { inspectWindow } from "@/lib/mcp/inspect-window-tool";
-import { deleteLines, insertLines } from "@/lib/mcp/line-rows-tool";
 import { setTranslations, setTransliterations } from "@/lib/mcp/language-tools";
+import { deleteLines, insertLines } from "@/lib/mcp/line-rows-tool";
 import { listen } from "@/lib/mcp/listen-tool";
 import { autoAlign, separateVocals } from "@/lib/mcp/pipeline-tools";
 import { setProjectLanguage } from "@/lib/mcp/project-tool";
 import { getLines, getProject } from "@/lib/mcp/read-tools";
-import { flagForReview } from "@/lib/mcp/review-flag-tool";
+import { flagForReview, markLinesReviewed } from "@/lib/mcp/review-flag-tool";
 import { setSinger } from "@/lib/mcp/singer-tool";
 import { getSyncState } from "@/lib/mcp/sync-state-tool";
 import { setLineTiming, setWordTiming } from "@/lib/mcp/timing-tools";
 import { MediaResult, type ToolContent, textContent } from "@/lib/mcp/tool-content";
 import { cancelJob, waitForJob } from "@/lib/mcp/tool-jobs";
-import { getVocalActivity } from "@/lib/mcp/vocal-activity-tool";
 import { viewTimeline } from "@/lib/mcp/view-timeline-tool";
+import { getVocalActivity } from "@/lib/mcp/vocal-activity-tool";
 
 // -- Types --------------------------------------------------------------------
 
@@ -54,6 +54,7 @@ const TOOL_HANDLERS: Record<string, (args: ToolArgs) => unknown> = {
   view_timeline: viewTimeline,
   get_vocal_activity: getVocalActivity,
   inspect_window: inspectWindow,
+  mark_lines_reviewed: markLinesReviewed,
   flag_for_review: flagForReview,
 };
 

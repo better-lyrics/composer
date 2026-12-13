@@ -1,7 +1,8 @@
 import { lineTranslations, lineTransliteration } from "@braccato/insync/language-line-languages";
 import type { LyricLine } from "@braccato/insync/line";
-import { effectiveBounds } from "@braccato/insync/line-bounds";
+import { anyTrackBounds, effectiveBounds } from "@braccato/insync/line-bounds";
 import { isWordSynced } from "@braccato/insync/line-predicates";
+import { timingFingerprint } from "@/domain/alignment/fingerprint";
 import { timingSource } from "@/domain/alignment/review-state";
 import { lineIssues, lineView } from "@/domain/mcp/line-view";
 import {
@@ -68,7 +69,7 @@ function overlaps(line: LyricLine, from: number, to: number): boolean {
 
 function getLines(args: ToolArgs): unknown {
   requireOpenProject(optionalString(args, "projectId"));
-  const { lines, alignedTimings, agentTimings, reviewFlags } = useProjectStore.getState();
+  const { lines, alignedTimings, agentTimings, astraReviews, reviewFlags } = useProjectStore.getState();
   const lineIds = optionalStringList(args, "lineIds");
   if (lineIds) linesById(lines, lineIds);
   const wanted = lineIds ? new Set(lineIds) : null;
@@ -86,9 +87,15 @@ function getLines(args: ToolArgs): unknown {
     .flatMap((line, index) => {
       if (!inRange(line)) return [];
       const view = lineView(line, index, getSplitCharacter());
-      const source = view.timing === "none" ? null : timingSource(line, alignedTimings, agentTimings);
+      const source = anyTrackBounds(line) ? timingSource(line, alignedTimings, agentTimings) : null;
       const flag = reviewFlags[line.id];
-      return [{ ...view, ...(source ? { timingSource: source } : {}), ...(flag ? { reviewFlag: flag } : {}) }];
+      return [
+        {
+          ...view,
+          ...(source ? { timingSource: source, astraReviewed: astraReviews[line.id] === timingFingerprint(line) } : {}),
+          ...(flag ? { reviewFlag: flag } : {}),
+        },
+      ];
     })
     .filter((view) => (!wanted || wanted.has(view.lineId)) && (!withIssues || view.issues.length > 0));
   const offset = optionalInteger(args, "offset", 0, 0, Number.MAX_SAFE_INTEGER);

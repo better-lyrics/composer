@@ -1,6 +1,7 @@
 import { generateProjectTtml } from "@braccato/insync/ttml/write";
 import { Toaster } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { restorePlayedRanges } from "@/audio/playback-ranges";
 import { outgoingTtml } from "@/lib/outgoing-ttml";
 import type { LyricsSubmission, UnisonLyric } from "@/lib/unison/api-types";
 import { UNISON_BASE_URL } from "@/lib/unison/client";
@@ -165,5 +166,31 @@ describe("Unison submit card", () => {
     expect(submission?.lyrics).toBe(copiedTtml());
     await expect.poll(() => useProjectStore.getState().unisonLyricId).toBe(String(SUBMITTED_ID));
     await expect.element(screen.getByText("Submitted to Unison. It's live now.")).toBeInTheDocument();
+  });
+
+  it("regression: submitting after listening on Export sends the completed playback record", async () => {
+    localStorage.setItem(UNISON_SESSION_STORAGE_KEY, JSON.stringify(SESSION));
+    const submissions = stubUnison();
+    loadSyncedProject();
+    const audio = new Audio();
+    useAudioStore.getState().registerAudioElement(audio);
+    const project = useProjectStore.getState();
+    project.setActiveTab("export");
+    project.recordAlignedTimings(
+      project.lines.map((line) => line.id),
+      null,
+      new Map(),
+    );
+    project.markLinesReviewed(useProjectStore.getState().alignedTimings);
+    restorePlayedRanges([]);
+    const screen = await render(<ExportPanel />);
+    const submit = screen.getByRole("button", { name: "Submit to Unison" });
+    await expect.element(submit).toBeDisabled();
+    restorePlayedRanges([[0, SONG_SECONDS]]);
+    audio.dispatchEvent(new Event("timeupdate"));
+    await expect.element(submit).toBeEnabled();
+    await submit.click();
+    await expect.poll(() => submissions.length).toBe(1);
+    expect(submissions[0].lyrics).toContain('composer:aligned="pp"');
   });
 });

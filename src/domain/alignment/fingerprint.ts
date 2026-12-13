@@ -1,5 +1,6 @@
 import type { LyricLine } from "@braccato/insync/line";
 import { drawnSyllables } from "@braccato/insync/line-drawn-track";
+import { memoBySplitCharacter } from "@braccato/insync/memo-by-identity";
 import { type Ms, msFromSeconds, secondsFromMs } from "@braccato/insync/time";
 import type { WordTiming } from "@braccato/insync/word-timing";
 import { getSplitCharacter } from "@/utils/split-character";
@@ -33,16 +34,20 @@ function trackFingerprint(words: readonly WordTiming[] | undefined, key: TimeKey
   return (words ?? []).map((word) => `${key(word.begin)}-${key(word.end)}`).join(",");
 }
 
-function fingerprintBy(line: LyricLine, key: TimeKey): string {
-  return `${trackFingerprint(drawnSyllables(line, "main", getSplitCharacter()), key)}|${trackFingerprint(drawnSyllables(line, "bg", getSplitCharacter()), key)}`;
+function fingerprintBy(line: LyricLine, key: TimeKey, splitChar: string): string {
+  return `${trackFingerprint(drawnSyllables(line, "main", splitChar), key)}|${trackFingerprint(drawnSyllables(line, "bg", splitChar), key)}`;
 }
 
+const savedFingerprint = memoBySplitCharacter((line: LyricLine, splitChar) =>
+  fingerprintBy(line, savedTimeKey, splitChar),
+);
+
 function timingFingerprint(line: LyricLine): string {
-  return fingerprintBy(line, savedTimeKey);
+  return savedFingerprint(line, getSplitCharacter());
 }
 
 function v3TimingFingerprint(line: LyricLine): string {
-  return fingerprintBy(line, v3TimeKey);
+  return fingerprintBy(line, v3TimeKey, getSplitCharacter());
 }
 
 function fingerprintChanged(before: LyricLine | undefined, after: LyricLine): boolean {

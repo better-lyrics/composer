@@ -56,7 +56,7 @@ function useSubmitChecks(mode: SubmitMode, source: UnisonExportSource): SubmitCh
   const metadata = useProjectStore((state) => state.metadata);
   const lines = useProjectStore((state) => state.lines);
   const { videoId, durationSeconds, content, isEdited } = source;
-  const alignmentTier = source.review.tier;
+  const alignmentReady = source.review.nextLineId === null;
   return useMemo(
     () =>
       submitChecks({
@@ -66,13 +66,13 @@ function useSubmitChecks(mode: SubmitMode, source: UnisonExportSource): SubmitCh
         title: metadata.title,
         artists: metadata.artists,
         lines,
-        alignmentTier,
+        alignmentReady,
         content,
         contentIsEdited: isEdited,
         isrc: metadata.isrc,
         language: metadata.language,
       }),
-    [mode, videoId, durationSeconds, lines, alignmentTier, content, isEdited, metadata],
+    [mode, videoId, durationSeconds, lines, alignmentReady, content, isEdited, metadata],
   );
 }
 
@@ -126,7 +126,7 @@ const SubmitCardShell: React.FC<SubmitCardShellProps> = ({ mode, busy, source, c
         <PanelSection first title="Checks">
           <CheckList
             checks={checks.checks}
-            alignmentTier={source.review.tier}
+            review={source.review}
             isrc={isrc}
             reviewInTimeline={source.reviewInTimeline}
             regenerate={source.regenerate}

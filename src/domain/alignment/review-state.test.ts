@@ -44,33 +44,46 @@ const SONG = Array.from({ length: 8 }, (_, i) => alignedLine(`L${i + 1}`, i * 4)
 // -- alignmentReview ----------------------------------------------------------
 
 describe("alignmentReview", () => {
-  it("is untouched when every timed line still has its aligned timing", () => {
-    const review = alignmentReview(SONG, fingerprintsOf(SONG));
-    expect(review).toEqual({ tier: "untouched", untouchedCount: 8, timedCount: 8, firstUntouchedLineId: "L1" });
+  const alignedTimings = fingerprintsOf(SONG);
+  const full: [number, number][] = [[0, 60]];
+
+  it("requires a correction even after every Auto-aligned line has played", () => {
+    expect(alignmentReview(SONG, { alignedTimings }, full)).toMatchObject({
+      needsEdit: true,
+      playedCount: 8,
+      timedCount: 8,
+      nextLineId: "L1",
+    });
   });
 
-  it("is mostly untouched while 75% or more of timed lines are unchanged", () => {
-    const edited = SONG.map((line, i) => (i < 2 ? nudged(line, 0.05) : line));
-    const review = alignmentReview(edited, fingerprintsOf(SONG));
-    expect(review.tier).toBe("mostly-untouched");
-    expect(review.untouchedCount).toBe(6);
-    expect(review.firstUntouchedLineId).toBe("L3");
-  });
-
-  it("is reviewed once fewer than 75% of timed lines are unchanged", () => {
-    const edited = SONG.map((line, i) => (i < 3 ? nudged(line, 0.05) : line));
-    expect(alignmentReview(edited, fingerprintsOf(SONG)).tier).toBe("reviewed");
-  });
-
-  it("counts lines Auto-align never touched as reviewed lines", () => {
+  it("one correction still needs playback of every line, including manually timed lines", () => {
     const tapped = createLine({ id: "T1", text: "Caught in a landslide", begin: 50, end: 52 });
-    const review = alignmentReview([...SONG, tapped], fingerprintsOf(SONG));
-    expect(review).toMatchObject({ tier: "mostly-untouched", untouchedCount: 8, timedCount: 9 });
+    const lines = [nudged(SONG[0], 0.05), ...SONG.slice(1), tapped];
+    expect(alignmentReview(lines, { alignedTimings }, [[0, 45]])).toMatchObject({
+      needsEdit: false,
+      playedCount: 8,
+      timedCount: 9,
+      nextLineId: "T1",
+    });
+    expect(alignmentReview(lines, { alignedTimings }, full).nextLineId).toBeNull();
+    expect(alignmentReview([...SONG, tapped], { alignedTimings }, full).needsEdit).toBe(true);
+  });
+
+  it("only current approvals for every automated line waive the correction, never playback or flags", () => {
+    const state = { alignedTimings, astraReviews: fingerprintsOf(SONG.slice(1)) };
+    expect(alignmentReview(SONG, state, full).needsEdit).toBe(true);
+    const approved = { ...state, astraReviews: alignedTimings };
+    expect(alignmentReview(SONG, approved, [[0, 20]])).toMatchObject({ needsEdit: false, nextLineId: "L3" });
+    expect(alignmentReview(SONG, { ...approved, reviewFlags: { L4: "check this" } }, full).nextLineId).toBe("L4");
+    expect(alignmentReview(SONG, approved, full).nextLineId).toBeNull();
+    const changed = [nudged(SONG[0], 0.05), ...SONG.slice(1)];
+    const agentTimings = fingerprintsOf(changed.slice(0, 1));
+    expect(alignmentReview(changed, { ...approved, agentTimings }, full).needsEdit).toBe(true);
   });
 
   it("ignores text and metadata changes", () => {
     const retexted = SONG.map((line) => withFields(line, { agentId: "v2", backgroundText: "ooh" }));
-    expect(alignmentReview(retexted, fingerprintsOf(SONG)).tier).toBe("untouched");
+    expect(alignmentReview(retexted, { alignedTimings }, full).needsEdit).toBe(true);
   });
 
   it("counts a background vocal timing edit as review", () => {
@@ -89,28 +102,25 @@ describe("alignmentReview", () => {
           })
         : line,
     );
-    expect(alignmentReview(edited, fingerprintsOf(withBackground)).tier).toBe("reviewed");
+    expect(alignmentReview(edited, { alignedTimings: fingerprintsOf(withBackground) }, full).nextLineId).toBeNull();
   });
 
   it("is reviewed after the alignment is undone", () => {
     const beforeAlign = SONG.map((line) => nudged(line, -0.2));
-    expect(alignmentReview(beforeAlign, fingerprintsOf(SONG)).tier).toBe("reviewed");
+    expect(alignmentReview(beforeAlign, { alignedTimings }, full).nextLineId).toBeNull();
   });
 
   describe("edge cases", () => {
     it("is reviewed when no line is timed", () => {
       const untimed = [createLine({ id: "U1", text: "Open your eyes" })];
-      expect(alignmentReview(untimed, {})).toEqual({
-        tier: "reviewed",
-        untouchedCount: 0,
-        timedCount: 0,
-        firstUntouchedLineId: null,
-      });
+      expect(alignmentReview(untimed, { alignedTimings }, []).nextLineId).toBeNull();
     });
 
-    it("ignores fingerprints of deleted lines", () => {
-      const fingerprints = { ...fingerprintsOf(SONG), gone: "0.000-1.000" };
-      expect(alignmentReview(SONG, fingerprints).tier).toBe("untouched");
+    it("ignores deleted lines and leaves hand-timed songs alone", () => {
+      expect(
+        alignmentReview(SONG, { alignedTimings: { gone: "0.000-1.000" }, reviewFlags: { gone: "note" } }, [])
+          .nextLineId,
+      ).toBeNull();
     });
   });
 });
@@ -172,7 +182,9 @@ describe("alignmentBreakdown", () => {
     expect(lineStates).toBe("aauuuuuu");
     expect(counts.fixed).toBe(0);
     expect(untouchedIds.has("L1")).toBe(true);
-    expect(alignmentReview(agentTimed, fingerprintsOf(SONG), agentTimings).tier).toBe("untouched");
+    expect(
+      alignmentReview(agentTimed, { alignedTimings: fingerprintsOf(SONG), agentTimings }, [[0, 60]]).needsEdit,
+    ).toBe(true);
 
     const personEdited = agentTimed.map((line, i) => (i === 0 ? nudged(line, 0.05) : line));
     expect(alignmentBreakdown(personEdited, fingerprintsOf(SONG), [], agentTimings).lineStates).toBe("fauuuuuu");
@@ -197,7 +209,7 @@ describe("alignmentBreakdown", () => {
     const fingerprints = fingerprintsOf(lines);
 
     expect(alignmentBreakdown(lines, fingerprints, [[60, 62]]).lineStates).toBe("uuuuuuuup");
-    expect(alignmentReview(lines, fingerprints).timedCount).toBe(
+    expect(alignmentReview(lines, { alignedTimings: fingerprints }, []).timedCount).toBe(
       alignmentBreakdown(lines, fingerprints, []).untouchedIds.size,
     );
   });

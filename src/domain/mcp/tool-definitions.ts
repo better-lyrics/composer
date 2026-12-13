@@ -40,7 +40,7 @@ const LYRICS_TOOL_DEFINITIONS: McpToolDefinition[] = [
       "Read lyric lines with their timed syllables, transliteration, translations and warnings.",
       "Each syllable has an id for set_word_timing; each line has timingVersion (pass it back to timing writes), its begin and end, and timingSource:",
       "by-hand, auto-aligned, auto-aligned-then-edited, or agent (your own edits, which still need a person to review them).",
-      "A line without word timing lists its syllable slots instead (slots), and a line you flagged has reviewFlag. Read lines again after edit_lines, insert_lines or delete_lines: ids can move.",
+      "astraReviewed indicates explicit approval of the current timing by Astra 6.3 or newer. A line without word timing lists its syllable slots instead (slots), and a line you flagged has reviewFlag. Read lines again after edit_lines, insert_lines or delete_lines: ids can move.",
       "Each syllable is one timing slot: `text` is the original lyrics in that slot, `transliteration` is the part of the reading Composer shows on it.",
       "The line's transliteration.split says whether that mapping is saved or estimated: an estimated split is Composer's guess, computed on the fly, and an exact one (two-space word breaks matched) carries no warning, so check it anyway when it matters.",
       "Issue codes: transliteration-alignment-needs-review (the reading was split across syllables by estimate; check it and fix it with align_transliteration),",

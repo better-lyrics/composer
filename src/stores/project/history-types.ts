@@ -5,6 +5,7 @@ import type { LinkGroup, LyricDoc } from "@braccato/insync/group";
 import type { LyricLine } from "@braccato/insync/line";
 import type { Part } from "@braccato/insync/part";
 import type { DocPassthrough } from "@braccato/insync/passthrough";
+import type { AlignedRuns } from "@/domain/alignment/aligned-runs";
 import type { AlignedTimings } from "@/domain/alignment/fingerprint";
 import type { SnapPoint } from "@/domain/snap-point/model";
 import type { BeatGrid } from "@/domain/tempo/beat-grid";
@@ -23,6 +24,9 @@ interface HistoryEntry {
   passthrough: DocPassthrough;
   customSnapPoints: SnapPoint[];
   beatGrid: BeatGrid | null;
+  alignedTimings: AlignedTimings;
+  alignedRuns: AlignedRuns;
+  astraReviews: AlignedTimings;
   agentTimings: AlignedTimings;
   reviewFlags: Record<string, string>;
   timestamp: number;

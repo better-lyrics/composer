@@ -52,7 +52,7 @@ interface ProjectSaveInput {
   agentTimings: AlignedTimings;
   agentModels: string[];
   reviewFlags: Record<string, string>;
-  alignmentNoticeDismissed: boolean;
+  astraReviews: AlignedTimings;
   unisonLyricId: string | null;
   playedRanges: PlayedRange[];
 }

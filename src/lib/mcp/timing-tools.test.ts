@@ -1,11 +1,17 @@
 import { mainBounds } from "@braccato/insync/line-bounds";
 import { mainTrack } from "@braccato/insync/line-track";
 import { beforeEach, expect, it } from "vitest";
-import { timingSource } from "@/domain/alignment/review-state";
+import { playedRanges, restorePlayedRanges } from "@/audio/playback-ranges";
+import { alignmentReview, timingSource } from "@/domain/alignment/review-state";
+import { timingVersion } from "@/domain/mcp/line-view";
+import { applySavedProject } from "@/lib/apply-saved-project";
 import { identifyAgent } from "@/lib/mcp/agent-identity";
 import { deleteLines } from "@/lib/mcp/line-rows-tool";
+import { runMcpTool } from "@/lib/mcp/run-tool";
 import { setLineTiming, setWordTiming } from "@/lib/mcp/timing-tools";
 import { adoptOpenProjectId } from "@/lib/open-project-session";
+import { buildSavedProject } from "@/lib/persistence";
+import { currentSaveInput } from "@/lib/project-snapshot";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine } from "@/test/factories";
@@ -101,4 +107,33 @@ it("regression: another client identifying itself cannot take credit for a timin
   identifyAgent({ model: "second" });
   setLineTiming({ agentKey, lines: [{ lineId: "a", begin: 4, end: 5 }] });
   expect(project().agentModels).toEqual(["first"]);
+});
+
+it("only explicit Astra 6.3+ approval of current timings survives save and waives an edit", async () => {
+  setLineTiming({ agentKey, lines: [{ lineId: "a", begin: 4, end: 5 }] });
+  const lines = [{ lineId: "a", timingVersion: timingVersion(project().lines[0]) }];
+  const mark = (key: string) => runMcpTool("mark_lines_reviewed", { agentKey: key, lines });
+  const eligible = identifyAgent({ model: "gpt-6.3-astra" }).agentKey;
+  const needsEdit = () => alignmentReview(project().lines, project(), [[0, 10]]).needsEdit;
+  expect(
+    (await mark(identifyAgent({ model: "Astra", version: "6.2", harness: "gpt-6.3-astra" }).agentKey)).isError,
+  ).toBe(true);
+  expect(needsEdit()).toBe(true);
+  expect((await mark(eligible)).isError).toBeFalsy();
+  project().undo();
+  expect(needsEdit()).toBe(true);
+  project().redo();
+  const saved = buildSavedProject(currentSaveInput());
+  project().reset();
+  applySavedProject(saved, "storage");
+  expect(needsEdit()).toBe(false);
+  expect(timingSource(project().lines[0], project().alignedTimings, project().agentTimings)).toBe("agent");
+  restorePlayedRanges([[0, 10]]);
+  setLineTiming({ agentKey, lines: [{ lineId: "a", begin: 6, end: 7 }] });
+  expect(playedRanges()).toEqual([
+    [0, 6],
+    [7, 10],
+  ]);
+  expect(needsEdit()).toBe(true);
+  expect((await mark(eligible)).isError).toBe(true);
 });

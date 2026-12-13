@@ -37,16 +37,27 @@ function withoutSpans(ranges: readonly PlayedRange[], spans: readonly Span[]): P
   return spans.reduce<PlayedRange[]>((kept, span) => withoutSpan(kept, span), [...ranges]);
 }
 
-function coversSpan(ranges: readonly PlayedRange[], begin: number, end: number): boolean {
-  const edge = Math.min(UPDATE_TOLERANCE_SECONDS, (end - begin) / 4);
-  let runStart = Number.NEGATIVE_INFINITY;
-  let reach = Number.NEGATIVE_INFINITY;
-  for (const [start, stop] of ranges.toSorted((a, b) => a[0] - b[0])) {
-    if (start > reach + UPDATE_TOLERANCE_SECONDS) runStart = start;
-    reach = Math.max(reach, stop);
-    if (runStart <= begin + edge && reach >= end - edge) return true;
-  }
-  return false;
+// Compile one lookup for a song so each line can check its span without sorting playback again.
+function playbackCoverage(ranges: readonly PlayedRange[]): (begin: number, end: number) => boolean {
+  const runs = mergeRanges(ranges);
+  return (begin, end) => {
+    const edge = Math.min(UPDATE_TOLERANCE_SECONDS, (end - begin) / 4);
+    let lo = 0;
+    let hi = runs.length;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (runs[mid][0] <= begin + edge) lo = mid + 1;
+      else hi = mid;
+    }
+    if (lo === 0) return false;
+    let reach = runs[lo - 1][1];
+    // Allow a small pause/resume gap inside a line, never a gap covering the whole line.
+    if (reach < begin + edge) return false;
+    while (reach < end - edge && lo < runs.length && runs[lo][0] <= reach + edge) {
+      reach = runs[lo++][1];
+    }
+    return reach >= end - edge;
+  };
 }
 
 function isPlayedRange(value: unknown): value is PlayedRange {
@@ -68,4 +79,4 @@ function readPlayedRanges(value: unknown): PlayedRange[] {
 // -- Exports ------------------------------------------------------------------
 
 export type { PlayedRange };
-export { coversSpan, mergeRanges, readPlayedRanges, withoutSpans };
+export { mergeRanges, playbackCoverage, readPlayedRanges, withoutSpans };
