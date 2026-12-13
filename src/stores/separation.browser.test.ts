@@ -10,12 +10,13 @@ import {
 import { SeparationWorker } from "@/audio/separation/worker-host";
 import { useAudioStore } from "@/stores/audio";
 import { isStemJobInUse, toggledStem, useSeparationStore } from "@/stores/separation";
+import { useSettingsStore } from "@/stores/settings";
 import { createAudioFile } from "@/test/audio-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // -- Helpers ------------------------------------------------------------------
 
-type ProcessResult = Awaited<ReturnType<SeparationWorker["process"]>>;
+type ProcessResult = Awaited<ReturnType<SeparationWorker<string>["process"]>>;
 
 const ENCODE_SECONDS = 60;
 
@@ -73,7 +74,7 @@ describe("refreshForCurrentSource", () => {
     it("clears the marker even when no cached stems exist for the job", async () => {
       const file = createAudioFile("no-stems.wav");
       const audioHash = await hashFile(file);
-      const jobKey = stemJobKey(audioHash, "fp16");
+      const jobKey = stemJobKey(audioHash, useSettingsStore.getState().vocalModelVariant);
 
       useAudioStore.getState().setSource({ type: "file", file });
       const refreshing = useSeparationStore.getState().refreshForCurrentSource();

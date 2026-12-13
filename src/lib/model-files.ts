@@ -6,6 +6,7 @@ import {
   VOCAL_MODEL_FILENAMES,
 } from "@/audio/separation/model-registry";
 import { ROFORMER_FILE_NAMES } from "@/audio/separation/roformer/model-parts";
+import { DICHROIC_VARIANTS, dichroicFile } from "@/audio/separation/dichroic/models";
 import {
   type KnownModelUrls,
   type ModelFile,
@@ -33,6 +34,7 @@ class ModelInUseError extends Error {
 function knownModelUrls(): KnownModelUrls {
   return {
     vocalFileNames: [...Object.values(VOCAL_MODEL_FILENAMES), ...RETIRED_VOCAL_MODEL_FILENAMES, ...ROFORMER_FILE_NAMES],
+    vocalUrls: DICHROIC_VARIANTS.map((variant) => dichroicFile(variant).url),
     beatUrl: BEAT_MODEL.url,
   };
 }
@@ -40,6 +42,8 @@ function knownModelUrls(): KnownModelUrls {
 function vocalVariantOfFile(url: string): VocalModelVariant | undefined {
   const name = modelFileName(url);
   if (ROFORMER_FILE_NAMES.includes(name)) return "roformer";
+  const dichroic = DICHROIC_VARIANTS.find((variant) => dichroicFile(variant).url === url);
+  if (dichroic) return dichroic;
   return (Object.keys(VOCAL_MODEL_FILENAMES) as HtdemucsVariant[]).find(
     (variant) => VOCAL_MODEL_FILENAMES[variant] === name,
   );

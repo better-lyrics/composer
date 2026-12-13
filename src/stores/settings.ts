@@ -1,3 +1,4 @@
+import type { DichroicVariant } from "@/audio/separation/dichroic/models";
 import type { BackgroundSeparator } from "@braccato/insync/background-vocal-brackets";
 import { DEFAULT_SPLIT_CHARACTER } from "@braccato/insync/split-character-text";
 import { DEFAULT_MIN_WORD_DURATION } from "@braccato/insync/word-spaces";
@@ -23,7 +24,7 @@ import { PREVIEW_SIDEBAR_WIDTH } from "@/utils/preview-sidebar-width";
 
 type GranularityDefault = "word" | "line";
 type PreviewRenderer = "braccato" | "am-lyrics";
-type VocalModelVariant = "fp16" | "fp32" | "roformer";
+type VocalModelVariant = "fp16" | "fp32" | "roformer" | DichroicVariant;
 type BooleanSettingKey = {
   [K in keyof SettingsState]: SettingsState[K] extends boolean ? K : never;
 }[keyof SettingsState];
@@ -195,7 +196,7 @@ const DEFAULTS: SettingsState = {
   previewRenderer: "braccato",
 
   autoSeparateOnImport: false,
-  vocalModelVariant: "fp16",
+  vocalModelVariant: "dichroic-4x",
   ...ALIGNMENT_SETTING_DEFAULTS,
 
   cobaltInstances: [],

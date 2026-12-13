@@ -33,6 +33,7 @@
     "@floating-ui/react": "^0.27.20",
     "@kawarp/core": "^1.4.0",
     "@lit/react": "^1.0.8",
+    "@litertjs/core": "2.6.0",
     "@sglkc/kuromoji": "1.1.0",
     "@tabler/icons-react": "^3.53.0",
     "@tanstack/react-query": "^5.108.4",

@@ -1,16 +1,20 @@
-import { VOCAL_MODEL_APPROX_BYTES } from "@/audio/separation/model-registry";
+import { VOCAL_MODEL_APPROX_BYTES, isCleanerModel } from "@/audio/separation/model-registry";
 import type { SeparationError, UnloadingModel } from "@/audio/separation/types";
 import { STEM_SLOTS } from "@/domain/stems/stem-slot";
 import { useRoformerSupport } from "@/hooks/useGpuChoice";
 import { useSeparationStore } from "@/stores/separation";
-import { useSettingsStore } from "@/stores/settings";
+import { type VocalModelVariant, useSettingsStore } from "@/stores/settings";
+import { useUIStore } from "@/stores/ui";
 import { Button } from "@/ui/button";
+import { IconButton } from "@/ui/icon-button";
 import { ModelErrorNotice } from "@/ui/model-error-notice";
 import { ModelProgress } from "@/ui/model-progress";
+import { VOCAL_MODEL_LABELS } from "@/ui/settings/vocal-model-setting";
 import { STEM_LABELS } from "@/ui/stem-labels";
 import { separationErrorCopy } from "@/ui/stem-sources/separation-error-copy";
 import { formatMegabytesOf, formatWholeMegabytes } from "@/utils/format-file-size";
 import { percent } from "@/utils/percent";
+import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 
 // -- Constants ----------------------------------------------------------------
 
@@ -76,11 +80,24 @@ const StemProgress: React.FC<{ downloading: boolean; fills: string; approxBytes:
 };
 
 // The RoFormer is much slower on a weak GPU, so the offer says so before it runs.
-function separateCopy(fills: string, highQuality: boolean, fromOtherModel: boolean): string {
-  if (fromOtherModel)
-    return "These stems are from the standard vocal model. High quality vocals take much longer on weaker GPUs.";
-  return `Makes the ${fills} from this song.${highQuality ? " High quality vocals take much longer on weaker GPUs." : ""}`;
+function separateCopy(fills: string, variant: VocalModelVariant, stemsModel: VocalModelVariant | null): string {
+  const slow = variant === "roformer" ? " High quality vocals take much longer on weaker GPUs." : "";
+  if (stemsModel) return `These stems are from ${VOCAL_MODEL_LABELS[stemsModel]}, which is less clean.${slow}`;
+  return `Makes the ${fills} from this song.${slow}`;
 }
+
+function separateTitle(variant: VocalModelVariant): string {
+  return variant === "roformer" ? "Separate with high quality vocals" : `Separate with ${VOCAL_MODEL_LABELS[variant]}`;
+}
+
+const ChooseModelButton: React.FC = () => (
+  <IconButton
+    label="Choose the vocal model"
+    icon={<IconAdjustmentsHorizontal className="size-4" />}
+    variant="ghost"
+    onClick={() => useUIStore.getState().openSettings({ target: { setting: "vocalModelVariant" } })}
+  />
+);
 
 const StemModelBlock: React.FC = () => {
   const status = useSeparationStore((s) => s.status);
@@ -88,7 +105,7 @@ const StemModelBlock: React.FC = () => {
   const stemUrls = useSeparationStore((s) => s.stemUrls);
   const modelCached = useSeparationStore((s) => s.modelCached);
   const hostingConfigured = useSeparationStore((s) => s.hostingConfigured);
-  const fromOtherModel = useSeparationStore((s) => s.stemsFromOtherModel);
+  const stemsModel = useSeparationStore((s) => s.stemsModel);
   const variant = useSettingsStore((s) => s.vocalModelVariant);
   const support = useRoformerSupport();
   const approxBytes = VOCAL_MODEL_APPROX_BYTES[variant];
@@ -114,30 +131,34 @@ const StemModelBlock: React.FC = () => {
       </>
     );
   }
-  // The upgrade from another model's stems is offered only where the RoFormer can run.
-  if (emptySlots.length === 0 && !(fromOtherModel && support?.supported)) return null;
+  // Stems from a less clean model can be made again with the picked one; the RoFormer only where it can run.
+  const upgrade =
+    stemsModel !== null &&
+    isCleanerModel(variant, stemsModel) &&
+    (variant !== "roformer" || support?.supported === true);
+  if (emptySlots.length === 0 && !upgrade) return null;
 
   return (
     <>
       <Separator />
       <div className="flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-medium text-composer-text">
-            {variant === "roformer" ? "Separate with high quality vocals" : "Separate with the vocal model"}
-          </p>
+          <p className="text-[13px] font-medium text-composer-text">{separateTitle(variant)}</p>
           <p className="mt-0.5 text-xs leading-[1.45] text-(--muted) text-pretty">
-            {separateCopy(fills, variant === "roformer", fromOtherModel)}
+            {separateCopy(fills, variant, emptySlots.length === 0 ? stemsModel : null)}
             {!modelCached && ` Needs a one-time ${formatWholeMegabytes(approxBytes)} download.`}
           </p>
         </div>
-        <Button
-          size="sm"
-          variant={emptySlots.length === STEM_SLOTS.length ? "primary" : "secondary"}
-          className="shrink-0"
-          onClick={() => void useSeparationStore.getState().separate()}
-        >
-          Separate
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <ChooseModelButton />
+          <Button
+            size="sm"
+            variant={emptySlots.length === STEM_SLOTS.length ? "primary" : "secondary"}
+            onClick={() => void useSeparationStore.getState().separate()}
+          >
+            Separate
+          </Button>
+        </div>
       </div>
     </>
   );

@@ -60,7 +60,7 @@ const VocalModelRows: React.FC<{ files: readonly ModelFile[]; busy: boolean }> =
     <ModelFileRow
       key={group[0].url}
       icon={IconMicrophone2}
-      label={variant === "roformer" ? `${VOCAL_MODEL_LABELS.roformer} model` : `${variant ?? "Vocal"} model file`}
+      label={variant ? `${VOCAL_MODEL_LABELS[variant]} model` : "Vocal model file"}
       files={group}
       totalBytes={modelFilesBytes(group)}
       busy={busy}

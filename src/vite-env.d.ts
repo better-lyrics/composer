@@ -7,4 +7,5 @@ declare module "*.css" {
 
 declare const __APP_VERSION__: string;
 declare const __ORT_VERSION__: string;
+declare const __LITERT_VERSION__: string;
 declare const __APP_COMMIT__: string;
