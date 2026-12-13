@@ -40,6 +40,27 @@ it("regression: undoing a deletion restores the line's review note", () => {
   expect(project().reviewFlags.a).toBe("Check the fade");
 });
 
+it("regression: redoing a syllable change requires listening again even with the same line bounds", () => {
+  const line = createLine({
+    id: "a",
+    text: "stay here",
+    words: [
+      { text: "stay", sep: " ", begin: 1, end: 2 },
+      { text: "here", begin: 2, end: 3 },
+    ],
+  });
+  project().restoreLyrics({ lines: [line] });
+  const syllableId = mainTrack(line).syllables[0].id;
+  setWordTiming({ agentKey, edits: [{ lineId: "a", syllableId, edge: "end", boundaryTo: 2.2 }] });
+  project().undo();
+  restorePlayedRanges([[0, 5]]);
+  project().redo();
+  expect(playedRanges()).toEqual([
+    [0, 1],
+    [3, 5],
+  ]);
+});
+
 it("regression: setting the main start preserves a backing vocal's lead", () => {
   project().restoreLyrics({
     lines: [

@@ -1,3 +1,5 @@
+import type { LyricLine } from "@braccato/insync/line";
+import { anyTrackBounds } from "@braccato/insync/line-bounds";
 import { projectAudioSource } from "@/audio/project-audio-source";
 import { mergeRanges, type PlayedRange, withoutSpans } from "@/domain/alignment/played-ranges";
 import { useAudioStore } from "@/stores/audio";
@@ -73,13 +75,25 @@ function restorePlayedRanges(ranges: PlayedRange[]): void {
   lastTime = null;
 }
 
-function forgetPlayedSpans(spans: readonly { begin: number; end: number }[]): void {
+function closePlayedRange(): boolean {
+  if (!open || scope?.session !== useProjectStore.getState().projectSession || scope.song !== currentSong())
+    return false;
+  closed = mergeRanges([...closed, open]);
+  open = null;
+  return true;
+}
+
+function forgetPlayedLines(lines: readonly LyricLine[]): void {
+  if (!lines.length) return;
   followSongScope();
-  closed = withoutSpans(playedRanges(), spans);
+  closed = withoutSpans(
+    playedRanges(),
+    lines.flatMap((line) => anyTrackBounds(line) ?? []),
+  );
   open = null;
   lastTime = null;
 }
 
 // -- Exports ------------------------------------------------------------------
 
-export { forgetPlayedSpans, notePlaybackTime, playedRanges, restorePlayedRanges };
+export { closePlayedRange, forgetPlayedLines, notePlaybackTime, playedRanges, restorePlayedRanges };

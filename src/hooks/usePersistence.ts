@@ -6,7 +6,8 @@ import { clearAudioFile, saveAudioFile, saveCurrentProject } from "@/lib/persist
 import {
   cancelPendingSave,
   debouncedSave,
-  flushPendingSaveQuietly,
+  flushBeforeLeaving,
+  queueListeningSave,
   saveOpenProjectNow,
 } from "@/lib/persistence-debounce";
 import { markPersistenceSettled } from "@/lib/persistence-settled";
@@ -125,8 +126,7 @@ function usePersistence(): void {
     if (!audio) return;
     const saveListening = () => {
       if (audio !== useAudioStore.getState().audioElement || isRestoringProject()) return;
-      const { alignedTimings, agentTimings } = useProjectStore.getState();
-      if (Object.keys(alignedTimings).length || Object.keys(agentTimings).length) commitProjectSave();
+      queueListeningSave();
     };
     audio.addEventListener("pause", saveListening);
     return () => audio.removeEventListener("pause", saveListening);
@@ -145,7 +145,7 @@ function usePersistence(): void {
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      flushPendingSaveQuietly();
+      flushBeforeLeaving();
       if (getSaveStatus() === "saved") return;
       e.preventDefault();
       return "";

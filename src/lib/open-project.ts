@@ -8,7 +8,7 @@ import {
   openProjectIdSnapshot,
 } from "@/lib/open-project-session";
 import { buildSavedProject } from "@/lib/persistence";
-import { cancelPendingSave, flushPendingSaveQuietly, holdSaves } from "@/lib/persistence-debounce";
+import { cancelPendingSave, flushBeforeLeaving, flushPendingSaveQuietly, holdSaves } from "@/lib/persistence-debounce";
 import { saveProjectAudio } from "@/lib/project-audio";
 import {
   createProjectId,
@@ -18,21 +18,21 @@ import {
   setOpenProjectId,
 } from "@/lib/project-repository";
 import {
-  EMPTY_RESTORE,
-  type RestorePayload,
   applyProjectToStores,
+  EMPTY_RESTORE,
   hasRestorableContent,
   hasStoredProject,
   loadProjectForRestore,
+  type RestorePayload,
 } from "@/lib/project-restore";
 import { buildSaveInput, openProjectView, storedAudioFile } from "@/lib/project-snapshot";
 import { clearAllProjects } from "@/lib/project-storage";
-import { ProjectDeletedError, isProjectDeleted } from "@/lib/project-tombstones";
+import { isProjectDeleted, ProjectDeletedError } from "@/lib/project-tombstones";
 import { saveResumePositionNow } from "@/lib/resume-position";
 import { awaitInFlightSaves, trackSave } from "@/lib/save-status";
 import { NewerProjectError } from "@/lib/saved-project";
-import { useGuideStore } from "@/stores/guide";
 import { useAudioStore } from "@/stores/audio";
+import { useGuideStore } from "@/stores/guide";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 import { saveOpenStemsTo } from "@/stores/stem-fork";
@@ -138,7 +138,7 @@ async function openProject(id: string): Promise<void> {
     appliedRequest = request;
     if (id === openProjectIdSnapshot()) return;
     markOpenProjectChanged();
-    flushPendingSaveQuietly();
+    flushBeforeLeaving();
     saveResumePositionNow();
     const currentTab = openProjectIdSnapshot() ? useProjectStore.getState().activeTab : undefined;
     adoptOpenProjectId(id);
@@ -157,7 +157,7 @@ async function openProject(id: string): Promise<void> {
 
 function createProject(): string {
   endStartupSaveHold();
-  flushPendingSaveQuietly();
+  flushBeforeLeaving();
   saveResumePositionNow();
   return openEmptyProject();
 }
@@ -253,14 +253,14 @@ async function forkOpenProject(): Promise<string> {
 
 // -- Exports ------------------------------------------------------------------
 
-export {
-  restoreOpenProject,
-  openProject,
-  createProject,
-  startSongInNewProject,
-  reloadOpenProject,
-  deleteProject,
-  closeAndClearAllProjects,
-  forkOpenProject,
-};
 export type { NewSongProject };
+export {
+  closeAndClearAllProjects,
+  createProject,
+  deleteProject,
+  forkOpenProject,
+  openProject,
+  reloadOpenProject,
+  restoreOpenProject,
+  startSongInNewProject,
+};

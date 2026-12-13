@@ -1,5 +1,6 @@
 import { pasteLyrics } from "@braccato/insync/commands/edit-text";
 import { beforeEach, describe, expect, it } from "vitest";
+import { notePlaybackTime, playedRanges } from "@/audio/playback-ranges";
 import { forkOpenProject, openProject, restoreOpenProject } from "@/lib/open-project";
 import {
   findOpenProjectId,
@@ -88,6 +89,28 @@ describe("openProject", () => {
     await expect.poll(async () => (await loadProjectRecord("a"))?.metadata.title).toBe("Alpha (edited)");
     await openProject("a");
     expect(openTitle()).toBe("Alpha (edited)");
+  });
+
+  it("regression: switching songs during playback keeps listening progress on the song being left", async () => {
+    await seedTwoProjects();
+    const project = useProjectStore.getState();
+    project.recordAlignedTimings([project.lines[0].id], null, new Map());
+    scheduleSaveOfStores();
+    const audio = new Audio();
+    useAudioStore.getState().registerAudioElement(audio);
+    audio.addEventListener("playing", notePlaybackTime);
+    audio.addEventListener("timeupdate", notePlaybackTime);
+    Object.defineProperty(audio, "paused", { value: false });
+    audio.currentTime = 1;
+    audio.dispatchEvent(new Event("playing"));
+    audio.currentTime = 2;
+    audio.dispatchEvent(new Event("timeupdate"));
+    expect(playedRanges()).toEqual([[1, 2]]);
+    await openProject("b");
+    expect(playedRanges()).toEqual([]);
+    await expect.poll(getSaveStatus).toBe("saved");
+    await openProject("a");
+    expect(playedRanges()).toEqual([[1, 2]]);
   });
 
   describe("edge cases", () => {

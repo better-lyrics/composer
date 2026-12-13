@@ -1,8 +1,7 @@
 import type { LyricCommand } from "@braccato/insync/commands/command";
 import { isRefused } from "@braccato/insync/commands/outcome";
 import type { LyricLine } from "@braccato/insync/line";
-import { anyTrackBounds } from "@braccato/insync/line-bounds";
-import { forgetPlayedSpans } from "@/audio/playback-ranges";
+import { forgetPlayedLines } from "@/audio/playback-ranges";
 import { fingerprintChanged } from "@/domain/alignment/fingerprint";
 import { timingVersion } from "@/domain/mcp/line-view";
 import { ToolInputError } from "@/domain/mcp/tool-args";
@@ -55,7 +54,7 @@ function markAgentTimingChanges(before: readonly LyricLine[], agent: string): st
   const after = useProjectStore.getState();
   const changed = after.lines.filter((line) => fingerprintChanged(byId.get(line.id), line));
   if (!changed.length) return [];
-  forgetPlayedSpans(changed.flatMap((line) => anyTrackBounds(line) ?? []));
+  forgetPlayedLines(changed);
   const ids = changed.map((line) => line.id);
   after.recordAgentTimings(ids, agent);
   return ids;
