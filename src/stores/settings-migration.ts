@@ -20,7 +20,7 @@ interface RetiredSettings {
 
 // -- Constants ----------------------------------------------------------------
 
-const SETTINGS_PERSIST_VERSION = 18;
+const SETTINGS_PERSIST_VERSION = 19;
 
 // -- Migration ----------------------------------------------------------------
 
@@ -64,6 +64,8 @@ function migrateSettings(persistedState: unknown, version: number): unknown {
   }
   // Before 17 every saved fp16 was forced back to fp32, the default, so a saved fp32 is the old default, not a choice.
   if (version < 17) next.vocalModelVariant = "fp16";
+  // HTDemucs fp16 was the default before 19, so a saved fp16 is the old default, not a choice.
+  if (version < 19 && next.vocalModelVariant === "fp16") next.vocalModelVariant = "dichroic-4x";
   const {
     librarySort,
     libraryView,
