@@ -23,6 +23,7 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
     description: [
       "Say which model you are before you time lyrics: your model name, its version, and the harness or app you run in.",
       "Composer records it on the project and in its exports and shared timing data, so people know which agents sync lyrics. Pass the returned agentKey with each timing write, text edit and get_sync_state call.",
+      "If canReviewTiming is true, you can call mark_lines_reviewed after checking the timing.",
     ].join(" "),
     inputSchema: {
       type: "object",
@@ -176,6 +177,29 @@ const SYNC_TOOL_DEFINITIONS: McpToolDefinition[] = [
         }),
       },
     },
+  },
+  {
+    name: "mark_lines_reviewed",
+    title: "Approve line timing",
+    description: [
+      "Only call this if identify_agent returned canReviewTiming: true. After listening and checking the final timing, approve each line you verified, including unchanged Auto-align output and your own corrections.",
+      "Pass the current timingVersion from get_lines or inspect_window. Flag uncertain lines with flag_for_review instead.",
+      "This leaves timing, authorship and flags intact. A person must still play every line before submitting to Unison.",
+    ].join(" "),
+    inputSchema: {
+      type: "object",
+      required: ["agentKey", "lines"],
+      properties: {
+        projectId: PROJECT_ID,
+        agentKey: AGENT_KEY,
+        lines: objectList(
+          ["lineId", "timingVersion"],
+          { lineId: { type: "string" }, timingVersion: TIMING_VERSION },
+          MAX_ROW_BATCH,
+        ),
+      },
+    },
+    annotations: { idempotentHint: true },
   },
   {
     name: "flag_for_review",

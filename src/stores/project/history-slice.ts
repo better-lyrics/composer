@@ -1,5 +1,8 @@
 import { isRefused } from "@braccato/insync/commands/outcome";
 import type { StateCreator } from "zustand";
+import { forgetPlayedLines } from "@/audio/playback-ranges";
+import { fingerprintChanged } from "@/domain/alignment/fingerprint";
+import { timingSource } from "@/domain/alignment/review-state";
 import { notifyPlacementBlocked, notifySharedTimingCopied } from "@/lib/shared-timing-signals";
 import { notifyTemplateSplit } from "@/lib/template-split-signals";
 import { commitCommand } from "@/stores/project/commit";
@@ -20,6 +23,22 @@ function createHistoryInitialState(): HistoryState {
   };
 }
 
+// Invalidate playback before save subscribers capture the restored timings.
+function restoreStep(state: ProjectStore, step: typeof undoState | typeof redoState) {
+  const next = step(state);
+  if (next.lines === state.lines) return next;
+  const before = new Map(state.lines.map((line) => [line.id, line]));
+  forgetPlayedLines(
+    next.lines.filter((line) => {
+      const previous = before.get(line.id);
+      if (previous && !fingerprintChanged(previous, line)) return false;
+      const source = timingSource(line, next.alignedTimings, next.agentTimings);
+      return source === "agent" || source === "auto-aligned";
+    }),
+  );
+  return next;
+}
+
 // -- Slice --------------------------------------------------------------------
 
 const createHistorySlice: StateCreator<ProjectStore, [], [], HistoryState & HistoryActions> = (set, get) => ({
@@ -38,9 +57,9 @@ const createHistorySlice: StateCreator<ProjectStore, [], [], HistoryState & Hist
     return outcome;
   },
 
-  undo: () => writingLyrics(get, "undo", () => set(undoState)),
+  undo: () => writingLyrics(get, "undo", () => set(restoreStep(get(), undoState))),
 
-  redo: () => writingLyrics(get, "redo", () => set(redoState)),
+  redo: () => writingLyrics(get, "redo", () => set(restoreStep(get(), redoState))),
 
   beginLyricBurst: () => {
     const { lines, parts, passthrough, reviewFlags, isDirtySinceHistory } = get();

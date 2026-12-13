@@ -36,7 +36,7 @@ function readyInput(overrides: Partial<SubmitCheckInput> = {}): SubmitCheckInput
     title: "Bohemian Rhapsody",
     artists: ["Queen"],
     lines: SYNCED_LINES,
-    alignmentTier: "reviewed",
+    alignmentReady: true,
     content: CLEAN_TTML,
     contentIsEdited: false,
     isrc: "GBUM71029604",
@@ -99,14 +99,14 @@ describe("submitChecks", () => {
   });
 
   describe("auto-align review", () => {
-    it("blocks untouched auto-align output", () => {
-      const result = submitChecks(readyInput({ alignmentTier: "untouched" }));
+    it("blocks incomplete timing review", () => {
+      const result = submitChecks(readyInput({ alignmentReady: false }));
       expect(result.checks.find((check) => check.id === "alignment")?.status).toBe("fail");
       expect(result.canSubmit).toBe(false);
     });
 
-    it("does not block mostly untouched output", () => {
-      const result = submitChecks(readyInput({ alignmentTier: "mostly-untouched" }));
+    it("allows a completed review", () => {
+      const result = submitChecks(readyInput({ alignmentReady: true }));
       expect(result.checks.find((check) => check.id === "alignment")?.status).toBe("pass");
       expect(result.canSubmit).toBe(true);
     });
@@ -174,8 +174,8 @@ describe("submitChecks", () => {
       expect(result.canSubmit).toBe(true);
     });
 
-    it("still blocks untouched auto-align output", () => {
-      expect(submitChecks(readyInput({ mode: "update", alignmentTier: "untouched" })).canSubmit).toBe(false);
+    it("still blocks incomplete timing review", () => {
+      expect(submitChecks(readyInput({ mode: "update", alignmentReady: false })).canSubmit).toBe(false);
     });
   });
 
@@ -185,7 +185,7 @@ describe("submitChecks", () => {
         videoId: undefined,
         title: "",
         lines: [...SYNCED_LINES, createLine({ text: "aku sayang" })],
-        alignmentTier: "untouched",
+        alignmentReady: false,
         content: PRETTY_TTML,
         isrc: "not-an-isrc",
         language: "xx_yy",
@@ -201,8 +201,8 @@ describe("submitChecks", () => {
         readyInput({ videoId: undefined }),
         readyInput({ title: "" }),
         readyInput({ lines: [createLine({ text: "aku sayang" })] }),
-        readyInput({ alignmentTier: "untouched" }),
-        readyInput({ alignmentTier: "mostly-untouched", isrc: undefined }),
+        readyInput({ alignmentReady: false }),
+        readyInput({ alignmentReady: true, isrc: undefined }),
         readyInput({ content: PRETTY_TTML, contentIsEdited: true }),
         readyInput({ isrc: undefined }),
       ];

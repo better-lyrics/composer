@@ -1,6 +1,5 @@
 import type { LyricLine } from "@braccato/insync/line";
-import { effectiveBounds } from "@braccato/insync/line-bounds";
-import { forgetPlayedSpans } from "@/audio/playback-ranges";
+import { forgetPlayedLines } from "@/audio/playback-ranges";
 import type { LineRuns, RunResult } from "@/domain/alignment/aligned-runs";
 import { type AlignerModel, alignerStamp } from "@/domain/alignment/build-tag";
 import { fingerprintChanged } from "@/domain/alignment/fingerprint";
@@ -29,7 +28,7 @@ function recordRealignedLines(
 ): string[] {
   const project = useProjectStore.getState();
   const realigned = project.lines.filter((line) => fingerprintChanged(before.get(line.id), line));
-  forgetPlayedSpans(realigned.flatMap((line) => effectiveBounds(line) ?? []));
+  forgetPlayedLines(realigned);
   const ids = realigned.map((line) => line.id);
   project.recordAlignedTimings(ids, model && alignerStamp(__APP_VERSION__, model), runsOf(applied, duration));
   return ids;

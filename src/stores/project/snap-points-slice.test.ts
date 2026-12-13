@@ -1,7 +1,7 @@
+import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "@/stores/project";
 import { emptyBody } from "@/stores/project/with-body";
 import { createLine, snapPoints } from "@/test/factories";
-import { beforeEach, describe, expect, it } from "vitest";
 
 // -- Helpers ------------------------------------------------------------------
 
@@ -326,6 +326,9 @@ describe("project snap points: drag = one undo step", () => {
           agents: [],
           parts: [],
           passthrough: {},
+          alignedTimings: {},
+          alignedRuns: {},
+          timingReviews: {},
           agentTimings: {},
           reviewFlags: {},
           customSnapPoints: topEntry,

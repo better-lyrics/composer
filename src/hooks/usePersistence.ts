@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { ProjectTab } from "@/domain/project/tab";
 import { restoreOpenProject } from "@/lib/open-project";
 import { openProjectIdSnapshot } from "@/lib/open-project-session";
@@ -5,23 +6,23 @@ import { clearAudioFile, saveAudioFile, saveCurrentProject } from "@/lib/persist
 import {
   cancelPendingSave,
   debouncedSave,
-  flushPendingSaveQuietly,
+  flushBeforeLeaving,
+  queueListeningSave,
   saveOpenProjectNow,
 } from "@/lib/persistence-debounce";
 import { markPersistenceSettled } from "@/lib/persistence-settled";
 import { setProjectLastTab } from "@/lib/project-repository";
 import { isRestoringProject } from "@/lib/project-restore";
-import { watchRememberedVolume } from "@/lib/remembered-volume";
-import { watchProjectTextVariant } from "@/lib/project-text-variant";
-import { watchResumePosition } from "@/lib/resume-position";
 import { buildSaveInput, hadStoredAudio, openProjectView, storedAudioFile } from "@/lib/project-snapshot";
+import { watchProjectTextVariant } from "@/lib/project-text-variant";
+import { watchRememberedVolume } from "@/lib/remembered-volume";
+import { watchResumePosition } from "@/lib/resume-position";
 import { getSaveStatus, onSaveRefusedAsNewer, trackSave } from "@/lib/save-status";
 import { NewerProjectError } from "@/lib/saved-project";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 import { showNewerProjectToast, showNewerSaveRefusedToast } from "@/utils/project-toast";
-import { useEffect } from "react";
 
 // -- Constants ----------------------------------------------------------------
 
@@ -119,6 +120,18 @@ function usePersistence(): void {
     });
   }, []);
 
+  // Save after the media element records its final played span, even when no lyrics changed.
+  const audio = useAudioStore((state) => state.audioElement);
+  useEffect(() => {
+    if (!audio) return;
+    const saveListening = () => {
+      if (audio !== useAudioStore.getState().audioElement || isRestoringProject()) return;
+      queueListeningSave();
+    };
+    audio.addEventListener("pause", saveListening);
+    return () => audio.removeEventListener("pause", saveListening);
+  }, [audio]);
+
   useEffect(() => watchRememberedVolume(), []);
 
   useEffect(() => {
@@ -132,7 +145,7 @@ function usePersistence(): void {
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      flushPendingSaveQuietly();
+      flushBeforeLeaving();
       if (getSaveStatus() === "saved") return;
       e.preventDefault();
       return "";

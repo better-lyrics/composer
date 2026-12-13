@@ -1,19 +1,25 @@
 import type { LyricLine } from "@braccato/insync/line";
-import { exportedBounds, isExportedLine } from "@braccato/insync/line-export";
+import { exportedBounds } from "@braccato/insync/line-export";
 import type { AlignmentCounts } from "@/domain/alignment/build-tag";
 import { type AlignedTimings, timingFingerprint } from "@/domain/alignment/fingerprint";
-import { coversSpan, mergeRanges, type PlayedRange } from "@/domain/alignment/played-ranges";
+import { type PlayedRange, playbackCoverage } from "@/domain/alignment/played-ranges";
 import { getSplitCharacter } from "@/utils/split-character";
 
 // -- Types --------------------------------------------------------------------
 
-type AlignmentReviewTier = "untouched" | "mostly-untouched" | "reviewed";
+interface ReviewData {
+  alignedTimings: AlignedTimings;
+  agentTimings?: AlignedTimings;
+  timingReviews?: AlignedTimings;
+  reviewFlags?: Record<string, string>;
+}
 
 interface AlignmentReview {
-  tier: AlignmentReviewTier;
-  untouchedCount: number;
   timedCount: number;
-  firstUntouchedLineId: string | null;
+  playedCount: number | null;
+  needsEdit: boolean;
+  flaggedCount: number;
+  nextLineId: string | null;
 }
 
 interface AlignmentBreakdown {
@@ -26,17 +32,7 @@ interface AlignmentBreakdown {
   lineStates: string;
 }
 
-// -- Constants ----------------------------------------------------------------
-
-const MOSTLY_UNTOUCHED_SHARE = 0.75;
-
 // -- Functions ----------------------------------------------------------------
-
-function tierFor(untouchedCount: number, timedCount: number): AlignmentReviewTier {
-  if (untouchedCount === 0) return "reviewed";
-  if (untouchedCount === timedCount) return "untouched";
-  return untouchedCount / timedCount >= MOSTLY_UNTOUCHED_SHARE ? "mostly-untouched" : "reviewed";
-}
 
 function isUntouched(line: LyricLine, alignedTimings: AlignedTimings): boolean {
   const aligned = alignedTimings[line.id];
@@ -52,26 +48,47 @@ function timingSource(line: LyricLine, alignedTimings: AlignedTimings, agentTimi
   return isUntouched(line, alignedTimings) ? "auto-aligned" : "auto-aligned-then-edited";
 }
 
-function isUnreviewed(source: TimingSource): boolean {
-  return source === "agent" || source === "auto-aligned";
-}
-
 function alignmentReview(
   lines: readonly LyricLine[],
-  alignedTimings: AlignedTimings,
-  agentTimings: AlignedTimings = {},
+  { alignedTimings, agentTimings = {}, timingReviews = {}, reviewFlags = {} }: ReviewData,
+  played: readonly PlayedRange[],
 ): AlignmentReview {
+  const split = getSplitCharacter();
+  const heard = playbackCoverage(played);
   let timedCount = 0;
-  let untouchedCount = 0;
-  let firstUntouchedLineId: string | null = null;
+  let playedCount = 0;
+  let flaggedCount = 0;
+  let edited = false;
+  let automated = false;
+  let unheard: string | null = null;
+  let flagged: string | null = null;
+  let unapproved: string | null = null;
   for (const line of lines) {
-    if (!isExportedLine(line, getSplitCharacter())) continue;
+    const bounds = exportedBounds(line, split);
+    if (!bounds) continue;
     timedCount++;
-    if (!isUnreviewed(timingSource(line, alignedTimings, agentTimings))) continue;
-    untouchedCount++;
-    firstUntouchedLineId ??= line.id;
+    if (heard(bounds.begin, bounds.end)) playedCount++;
+    else unheard ??= line.id;
+    if (reviewFlags[line.id]) {
+      flaggedCount++;
+      flagged ??= line.id;
+    }
+    const aligned = alignedTimings[line.id];
+    const agent = agentTimings[line.id];
+    if (aligned === undefined && agent === undefined) continue;
+    automated = true;
+    const current = timingFingerprint(line);
+    if (current !== aligned && current !== agent) edited = true;
+    else if (timingReviews[line.id] !== current) unapproved ??= line.id;
   }
-  return { tier: tierFor(untouchedCount, timedCount), untouchedCount, timedCount, firstUntouchedLineId };
+  const needsEdit = !edited && unapproved !== null;
+  return {
+    timedCount,
+    playedCount: automated ? playedCount : null,
+    needsEdit,
+    flaggedCount,
+    nextLineId: (automated ? unheard : null) ?? flagged ?? (needsEdit ? unapproved : null),
+  };
 }
 
 function alignmentBreakdown(
@@ -83,7 +100,7 @@ function alignmentBreakdown(
   const counts: AlignmentCounts = { untouched: 0, played: 0, fixed: 0, handSynced: 0 };
   const untouchedIds = new Set<string>();
   const states: string[] = [];
-  const playedRuns = mergeRanges(played);
+  const heard = playbackCoverage(played);
   for (const line of lines) {
     const bounds = exportedBounds(line, getSplitCharacter());
     if (!bounds) continue;
@@ -102,7 +119,7 @@ function alignmentBreakdown(
     } else {
       counts.untouched++;
       untouchedIds.add(line.id);
-      const wasPlayed = coversSpan(playedRuns, bounds.begin, bounds.end);
+      const wasPlayed = heard(bounds.begin, bounds.end);
       if (wasPlayed) counts.played++;
       states.push(wasPlayed ? "p" : "u");
     }

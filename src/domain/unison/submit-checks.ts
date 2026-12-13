@@ -2,7 +2,6 @@ import type { LyricLine } from "@braccato/insync/line";
 import { fullySyncedLineCount, isSyncableLine, type SyncGap, syncGaps } from "@braccato/insync/line-sync-progress";
 import { type ZeroLengthWordIssue, zeroLengthWordIssues } from "@braccato/insync/line-zero-length-words";
 import { normalizeLanguageTag } from "@braccato/insync/project-language";
-import type { AlignmentReview } from "@/domain/alignment/review-state";
 import { namedArtists } from "@/domain/project/display-title";
 import { precheckUnisonTtml, type UnisonTtmlProblem } from "@/domain/unison/ttml-precheck";
 import { isValidIsrc } from "@/utils/isrc";
@@ -33,7 +32,7 @@ interface SubmitCheckInput {
   title: string;
   artists: readonly string[];
   lines: readonly LyricLine[];
-  alignmentTier: AlignmentReview["tier"];
+  alignmentReady: boolean;
   content: string;
   contentIsEdited: boolean;
   isrc: string | undefined;
@@ -103,8 +102,8 @@ function syncedCheck({ lines }: SubmitCheckInput): SubmitCheck {
   return { id: "synced", status: "fail", syncedLineCount, lineCount, fix: { kind: "lines", issues: gaps } };
 }
 
-function alignmentCheck({ alignmentTier }: SubmitCheckInput): SubmitCheck {
-  if (alignmentTier !== "untouched") return { id: "alignment", status: "pass" };
+function alignmentCheck({ alignmentReady }: SubmitCheckInput): SubmitCheck {
+  if (alignmentReady) return { id: "alignment", status: "pass" };
   return { id: "alignment", status: "fail", fix: { kind: "action", action: "review-alignment" } };
 }
 

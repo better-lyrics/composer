@@ -1,8 +1,9 @@
+import type { LyricLine } from "@braccato/insync/line";
+import type { StateCreator } from "zustand";
 import { type AlignedRuns, type LineRuns, type RunResult, withAlignedRuns } from "@/domain/alignment/aligned-runs";
 import { type AlignedTimings, timingFingerprint } from "@/domain/alignment/fingerprint";
-import { commitReviewFlags, recordAgentStep } from "@/stores/project/history-helpers";
+import { commitReviewFlags, commitTimingReviews, recordTimingStep } from "@/stores/project/history-helpers";
 import type { ProjectStore } from "@/stores/project/types";
-import type { StateCreator } from "zustand";
 
 // -- Types --------------------------------------------------------------------
 
@@ -18,7 +19,8 @@ interface AlignmentReviewState {
   agentModels: string[];
   /** Lines an agent asked a person to check, with its note, until a person dismisses them. */
   reviewFlags: Record<string, string>;
-  alignmentNoticeDismissed: boolean;
+  /** Fingerprints explicitly checked by an eligible agent, independent of timing authorship. */
+  timingReviews: AlignedTimings;
 }
 
 interface AlignmentReviewActions {
@@ -30,8 +32,8 @@ interface AlignmentReviewActions {
   recordAgentTimings: (lineIds: readonly string[], agent: string) => void;
   /** Flags each line with its note; an empty note removes the flag. */
   setReviewFlags: (flags: ReadonlyArray<{ lineId: string; note: string }>) => void;
-  restoreAlignmentReview: (review: Omit<AlignmentReviewState, "alignmentNoticeDismissed">, dismissed: boolean) => void;
-  dismissAlignmentNotice: () => void;
+  markLinesReviewed: (reviews: AlignedTimings) => void;
+  restoreAlignmentReview: (review: AlignmentReviewState) => void;
 }
 
 // -- Initial State ------------------------------------------------------------
@@ -44,8 +46,17 @@ function createAlignmentReviewInitialState(): AlignmentReviewState {
     agentTimings: {},
     agentModels: [],
     reviewFlags: {},
-    alignmentNoticeDismissed: false,
+    timingReviews: {},
   };
+}
+
+function withFingerprints(previous: AlignedTimings, lines: readonly LyricLine[], ids: readonly string[]) {
+  const timings = { ...previous };
+  const wanted = new Set(ids);
+  for (const line of lines) {
+    if (wanted.has(line.id)) timings[line.id] = timingFingerprint(line);
+  }
+  return timings;
 }
 
 // -- Slice --------------------------------------------------------------------
@@ -57,28 +68,19 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
 
   recordAlignedTimings: (lineIds, aligner, ran) =>
     set((state) => {
-      const linesById = new Map(state.lines.map((line) => [line.id, line]));
-      const alignedTimings: AlignedTimings = { ...state.alignedTimings };
-      for (const id of lineIds) {
-        const line = linesById.get(id);
-        if (line) alignedTimings[id] = timingFingerprint(line);
-      }
+      const alignedTimings = withFingerprints(state.alignedTimings, state.lines, lineIds);
       const known = aligner === null || state.alignedWith.includes(aligner);
       const alignedWith = known ? state.alignedWith : [...state.alignedWith, aligner];
       const stamp = aligner === null ? null : alignedWith.indexOf(aligner);
       const alignedRuns = withAlignedRuns(state.alignedRuns, lineIds, ran, stamp);
-      return { alignedTimings, alignedWith, alignedRuns, alignmentNoticeDismissed: false, isDirty: true };
+      return recordTimingStep(state, { alignedTimings, alignedRuns, alignedWith }, lineIds);
     }),
 
   recordAgentTimings: (lineIds, agent) =>
     set((state) => {
-      const linesById = new Map(state.lines.map((line) => [line.id, line]));
-      const agentTimings: AlignedTimings = { ...state.agentTimings };
-      for (const id of lineIds) {
-        const line = linesById.get(id);
-        if (line) agentTimings[id] = timingFingerprint(line);
-      }
-      return recordAgentStep(state, agentTimings, agent);
+      const agentTimings = withFingerprints(state.agentTimings, state.lines, lineIds);
+      const agentModels = state.agentModels.includes(agent) ? state.agentModels : [...state.agentModels, agent];
+      return recordTimingStep(state, { agentTimings, agentModels }, lineIds);
     }),
 
   setReviewFlags: (flags) =>
@@ -91,24 +93,12 @@ const createAlignmentReviewSlice: StateCreator<ProjectStore, [], [], AlignmentRe
       return commitReviewFlags(state, reviewFlags);
     }),
 
-  restoreAlignmentReview: (
-    { alignedTimings, alignedWith, alignedRuns, agentTimings, agentModels, reviewFlags },
-    dismissed,
-  ) =>
-    set({
-      alignedTimings,
-      alignedWith,
-      alignedRuns,
-      agentTimings,
-      agentModels,
-      reviewFlags,
-      alignmentNoticeDismissed: dismissed,
-    }),
+  markLinesReviewed: (reviews) => set((state) => commitTimingReviews(state, reviews)),
 
-  dismissAlignmentNotice: () => set({ alignmentNoticeDismissed: true, isDirty: true }),
+  restoreAlignmentReview: (review) => set(review),
 });
 
 // -- Exports ------------------------------------------------------------------
 
-export { createAlignmentReviewInitialState, createAlignmentReviewSlice };
 export type { AlignmentReviewActions, AlignmentReviewState };
+export { createAlignmentReviewInitialState, createAlignmentReviewSlice };

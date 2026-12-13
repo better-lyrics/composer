@@ -56,17 +56,15 @@ function applySavedProject(project: SavedProject, origin: SavedProjectOrigin): s
   state.restoreImportedMetadataKeys((project.importedMetadataKeys ?? []).filter(isMetadataKey));
   state.setTtmlEditState(project.ttmlEditState ?? null);
   state.restoreUnisonLink(readUnisonLyricId(project.unisonLyricId));
-  state.restoreAlignmentReview(
-    {
-      alignedTimings: readAlignedTimings(project.alignedTimings),
-      alignedWith: readAlignedWith(project.alignedWith),
-      alignedRuns: readAlignedRuns(project.alignedRuns),
-      agentTimings: readAlignedTimings(project.agentTimings),
-      agentModels: readAlignedWith(project.agentModels),
-      reviewFlags: readAlignedTimings(project.reviewFlags),
-    },
-    project.alignmentNoticeDismissed === true,
-  );
+  state.restoreAlignmentReview({
+    alignedTimings: readAlignedTimings(project.alignedTimings),
+    alignedWith: readAlignedWith(project.alignedWith),
+    alignedRuns: readAlignedRuns(project.alignedRuns),
+    agentTimings: readAlignedTimings(project.agentTimings),
+    agentModels: readAlignedWith(project.agentModels),
+    reviewFlags: readAlignedTimings(project.reviewFlags),
+    timingReviews: readAlignedTimings(project.timingReviews),
+  });
   restorePlayedRanges(readPlayedRanges(project.playedRanges));
   if (origin === "file") state.clearHistory();
   state.markClean();

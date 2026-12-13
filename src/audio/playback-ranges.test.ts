@@ -6,8 +6,9 @@ import { resetAllStores } from "@/test/stores";
 
 // -- Helpers ------------------------------------------------------------------
 
-function playThrough(from: number, to: number): void {
+function playThrough(from: number, to: number, muted = false): void {
   const audio = new Audio();
+  audio.muted = muted;
   useAudioStore.getState().registerAudioElement(audio);
   Object.defineProperty(audio, "paused", { value: false });
   let time = from;
@@ -58,4 +59,14 @@ it("ignores playback from an audio element that is no longer the current one", (
   for (; time <= 45; time += 0.25) stale.dispatchEvent(new Event("timeupdate"));
 
   expect(playedRanges()).toEqual([[0, 5]]);
+});
+
+it("ignores muted playback and preserves gaps between separate listening runs", () => {
+  playThrough(0, 2);
+  playThrough(2, 5, true);
+  playThrough(5, 9);
+  expect(playedRanges()).toEqual([
+    [0, 2],
+    [5, 9],
+  ]);
 });
