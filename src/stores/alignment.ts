@@ -32,6 +32,7 @@ interface AlignmentError {
 
 interface AlignmentResult {
   aligned: number;
+  alignedLineIds: string[];
   /** Lines edited while alignment ran; their new timing was not applied. */
   skipped: number;
   /** Lines the model couldn't place, split by character count instead. */
@@ -118,7 +119,8 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
     const aligner: Aligner = hubertfaAligner;
     const project = useProjectStore.getState();
     const planned = planLines(project.lines, targets, options.realign ?? false);
-    if (planned.length === 0) return { aligned: 0, skipped: 0, fellBack: 0, unknownWords: [], guessedWords: [] };
+    if (planned.length === 0)
+      return { aligned: 0, alignedLineIds: [], skipped: 0, fellBack: 0, unknownWords: [], guessedWords: [] };
     // Claims the run and makes it cancellable before the first await.
     set({ status: "downloading", error: null, progress: { done: 0, total: 0 }, unloadingVocalModel: false });
     controller = new AbortController();
@@ -182,16 +184,23 @@ const useAlignmentStore = create<AlignmentState & AlignmentActions>((set, get) =
       const currentById = new Map(latest.lines.map((l) => [l.id, l]));
       const applied = appliedJobs(jobs, currentById);
       const applicable = alignedUpdates(applied, currentById);
+      let alignedLineIds: string[] = [];
       if (applicable.length > 0) {
         latest.commit(applyAlignedTimings(applicable));
         // Shared group copies change in the same write; linked siblings may be replaced with their timing unchanged.
-        recordRealignedLines(currentById, aligner.model(), applied, pcm.samples.length / pcm.sampleRate);
+        alignedLineIds = recordRealignedLines(
+          currentById,
+          aligner.model(),
+          applied,
+          pcm.samples.length / pcm.sampleRate,
+        );
         // Lines are tapped in Line mode; once they have word timing, refine words.
         latest.setGranularity("word");
       }
       set({ status: "idle", progress: { done: 0, total: 0 } });
       return {
         aligned: applicable.length,
+        alignedLineIds,
         skipped: alignedLineCount(jobs) - applicable.length,
         fellBack,
         unknownWords: [...unknownWords],

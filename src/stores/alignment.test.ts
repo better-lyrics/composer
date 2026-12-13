@@ -166,7 +166,14 @@ describe("alignment store", () => {
 
     const result = await useAlignmentStore.getState().alignLines();
 
-    expect(result).toEqual({ aligned: 1, skipped: 0, fellBack: 0, unknownWords: [], guessedWords: [] });
+    expect(result).toEqual({
+      aligned: 1,
+      alignedLineIds: ["L1"],
+      skipped: 0,
+      fellBack: 0,
+      unknownWords: [],
+      guessedWords: [],
+    });
     expect(useProjectStore.getState().alignedWith).toEqual([`${__APP_VERSION__} test-model`]);
     const [line, empty] = useProjectStore.getState().lines;
     expect(timedSyllables(mainTrack(line)).map((w) => w.text + w.sep)).toEqual(["hello ", "there"]);

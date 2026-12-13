@@ -18,6 +18,11 @@ audio in seconds and whether it is a file or from YouTube, never the audio or it
 version 2 from clients that have not updated. Deploy the worker before a Composer release that raises the version,
 or that release's payloads are rejected.
 
+Version 3 payloads can also carry `agents`: each AI agent (model, version and harness, as the agent named itself)
+that timed lines of the project over MCP. A line an agent timed has the review state `a`, so its timing is never
+counted as a person's. Clients send both from the release that added agent syncing; deploy the worker before that
+release, since it rejects unknown fields and states.
+
 It is a separate Wrangler project from Composer's static assets (the root `wrangler.jsonc`), on its own account.
 
 ## Endpoint

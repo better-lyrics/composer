@@ -4,7 +4,7 @@
 
 import { pasteLyrics } from "@braccato/insync/commands/edit-text";
 import { addGroupWithLines, removeGroup } from "@braccato/insync/commands/group-edits";
-import { pasteLines } from "@braccato/insync/commands/instance-rows";
+import { deleteLine, pasteLines } from "@braccato/insync/commands/instance-rows";
 import { refreshGeneratedLanguages } from "@braccato/insync/commands/languages";
 import { lineEditCommand } from "@braccato/insync/commands/line-edits";
 import { removeSinger, replaceLyrics } from "@braccato/insync/commands/lyrics-replace";
@@ -259,5 +259,16 @@ describe("history snapshot integrity", () => {
     expect(store().lines).toBe(committedLines);
     expect(store().lines[0]).toBe(committedLines[0]);
     expect(lineText(store().lines[0], DEFAULT_SPLIT_CHARACTER)).toBe("second");
+  });
+
+  it("regression: an amended step keeps the parts its command pruned", () => {
+    const store = useProjectStore.getState;
+    const lines = ["a", "b", "c"].map((id) => createLine({ id }));
+    store().commit(replaceLyrics(lines, [], store().agents, { parts: [{ id: "p1", lineIds: ["a", "b", "c"] }] }));
+    store().commit(deleteLine("a"));
+    store().commit(deleteLine("b"), "amend");
+
+    expect(store().parts).toEqual([{ id: "p1", lineIds: ["c"] }]);
+    expect(store().history[store().historyIndex].parts).toEqual(store().parts);
   });
 });

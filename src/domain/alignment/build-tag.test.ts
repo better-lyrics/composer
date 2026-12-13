@@ -50,6 +50,15 @@ describe("build tag", () => {
     expect(withBuildTag(TTML, TAG, { ...details, lineStates: "fh" })).not.toContain("composer:aligned");
   });
 
+  it("names the agents that timed lines, replacing an older list, even when no auto-aligned line is exported", () => {
+    const details = { aligners: [], lineStates: "hh", agents: ["gpt-6.3-astra via Codex"] };
+    const stale = TTML.replace("<tt ", '<tt composer:agents="old" ');
+    const tagged = withBuildTag(stale, { ...TAG, untouched: 0, fixed: 0 }, details);
+
+    expect(tagged.match(/composer:agents="[^"]*"/g)).toEqual(['composer:agents="gpt-6.3-astra via Codex"']);
+    expect(withBuildTag(stale, TAG, { ...details, agents: [] })).not.toContain("composer:agents");
+  });
+
   it("reads a changed character or a tag moved to another song as nothing", () => {
     const value = tagValue(withBuildTag(TTML, TAG));
     const flipped = value.slice(0, 7) + (value[7] === "a" ? "b" : "a");

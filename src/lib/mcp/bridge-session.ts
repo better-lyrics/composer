@@ -1,4 +1,8 @@
 import { MCP_TOOL_DEFINITIONS } from "@/domain/mcp/tool-definitions";
+import { clearAgentIdentities } from "@/lib/mcp/agent-identity";
+import { releaseClipAudio } from "@/lib/mcp/clip-audio";
+import { releasePitchAccess } from "@/lib/mcp/pitch-access";
+import { releaseVocalOnsets } from "@/lib/mcp/vocal-activity-tool";
 import { setMcpBridgeStatus } from "@/lib/mcp/bridge-status";
 import { runMcpTool } from "@/lib/mcp/run-tool";
 import { openProjectIdSnapshot, subscribeOpenProjectId } from "@/lib/open-project-session";
@@ -35,6 +39,17 @@ function parseEvent<T>(event: MessageEvent<string>): T | null {
     console.error(LOG_PREFIX, `unreadable ${event.type} event`, error);
     return null;
   }
+}
+
+function releaseProjectResources(): void {
+  clearAgentIdentities();
+  releaseMedia();
+}
+
+function releaseMedia(): void {
+  releaseClipAudio();
+  releasePitchAccess();
+  releaseVocalOnsets();
 }
 
 function projectState(): unknown {
@@ -101,7 +116,10 @@ function startMcpBridgeSession(bridgeUrl: string): () => void {
     next.addEventListener("call", (event) => {
       const call = parseEvent<BridgeToolCall>(event);
       if (!call) return;
-      post("/agent/result", { callId: call.callId, result: runMcpTool(call.name, call.arguments) });
+      const session = keys;
+      void runMcpTool(call.name, call.arguments).then((result) => {
+        if (!stopped && session === keys) post("/agent/result", { callId: call.callId, result });
+      });
     });
     next.addEventListener("error", () => {
       keys = null;
@@ -115,6 +133,7 @@ function startMcpBridgeSession(bridgeUrl: string): () => void {
   };
 
   const unsubscribeStore = useProjectStore.subscribe((state, previous) => {
+    if (state.projectSession !== previous.projectSession) releaseProjectResources();
     if (
       state.metadata !== previous.metadata ||
       state.lines.length !== previous.lines.length ||
@@ -123,7 +142,10 @@ function startMcpBridgeSession(bridgeUrl: string): () => void {
       scheduleState();
     }
   });
-  const unsubscribeProjectId = subscribeOpenProjectId(scheduleState);
+  const unsubscribeProjectId = subscribeOpenProjectId(() => {
+    releaseProjectResources();
+    scheduleState();
+  });
   window.addEventListener("focus", sendState);
   document.addEventListener("visibilitychange", sendState);
   connect();
@@ -137,10 +159,10 @@ function startMcpBridgeSession(bridgeUrl: string): () => void {
     unsubscribeProjectId();
     window.removeEventListener("focus", sendState);
     document.removeEventListener("visibilitychange", sendState);
-    setMcpBridgeStatus("off");
+    releaseProjectResources();
   };
 }
 
 // -- Exports ------------------------------------------------------------------
 
-export { startMcpBridgeSession };
+export { releaseMedia, startMcpBridgeSession };

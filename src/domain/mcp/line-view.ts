@@ -10,12 +10,17 @@ import { getLanguageReviewTracks } from "@braccato/insync/language-review";
 import type { LyricLine } from "@braccato/insync/line";
 import { isLineSynced, isWordSynced } from "@braccato/insync/line-predicates";
 import { backgroundText, lineText } from "@braccato/insync/line-text";
-import { roleWords } from "@braccato/insync/line-track";
+import { mainTrack, roleWords, untimedSyllablesOf } from "@braccato/insync/line-track";
 import type { WordTiming } from "@braccato/insync/word-timing";
+import { fnv1a } from "@braccato/insync/fnv1a";
+import { mainBounds } from "@braccato/insync/line-bounds";
+import { timingFingerprint } from "@/domain/alignment/fingerprint";
 
 // -- Types --------------------------------------------------------------------
 
 interface SyllableView {
+  /** The syllable's id for set_word_timing. Ids last until Composer reloads. */
+  id: string;
   text: string;
   begin: number;
   end: number;
@@ -26,8 +31,17 @@ interface LineView {
   lineId: string;
   number: number;
   text: string;
+  /** The singer's agent id, as get_project lists them. */
+  singer: string;
   backgroundText?: string;
   timing: "word" | "line" | "none";
+  /** Changes whenever the line's timing does; pass it back to timing writes to refuse a stale edit. */
+  timingVersion: string;
+  /** The line's span, for line timing; word timing is in the syllables. */
+  begin?: number;
+  end?: number;
+  /** Without word timing: the syllable slots set_line_timing's syllables time, in order. */
+  slots?: string[];
   syllables?: SyllableView[];
   backgroundSyllables?: SyllableView[];
   transliteration?: {
@@ -54,6 +68,7 @@ function syllables(words: WordTiming[] | undefined, pieces: LanguagePieces | und
   return words?.map((word) => {
     const reading = pieceOf(pieces, word)?.text;
     return {
+      id: word.id,
       text: word.text,
       begin: seconds(word.begin),
       end: seconds(word.end),
@@ -62,7 +77,16 @@ function syllables(words: WordTiming[] | undefined, pieces: LanguagePieces | und
   });
 }
 
+function spanOf(line: LyricLine): { begin?: number; end?: number } {
+  const bounds = mainBounds(line);
+  return bounds ? { begin: seconds(bounds.begin), end: seconds(bounds.end) } : {};
+}
+
 // -- Functions ----------------------------------------------------------------
+
+function timingVersion(line: LyricLine): string {
+  return fnv1a(timingFingerprint(line)).toString(36);
+}
 
 /**
  * Auto-align and lyric edits can leave syllables with no stored reading. Composer
@@ -135,8 +159,12 @@ function lineView(line: LyricLine, index: number, splitChar: string): LineView {
     lineId: line.id,
     number: index + 1,
     text: lineText(line, splitChar),
+    singer: mainTrack(line).agentId,
     ...(background ? { backgroundText: background } : {}),
     timing: isWordSynced(line) ? "word" : isLineSynced(line) ? "line" : "none",
+    timingVersion: timingVersion(line),
+    ...spanOf(line),
+    ...(isWordSynced(line) ? {} : { slots: untimedSyllablesOf(line, "main").map((slot) => slot.text) }),
     ...(words?.length ? { syllables: syllables(words, trackPieces(aligned, "main")) } : {}),
     ...(backgroundWords?.length ? { backgroundSyllables: syllables(backgroundWords, trackPieces(aligned, "bg")) } : {}),
     ...(track
@@ -175,4 +203,4 @@ function lineView(line: LyricLine, index: number, splitChar: string): LineView {
 
 // -- Exports ------------------------------------------------------------------
 
-export { lineIssues, lineView };
+export { lineIssues, lineView, timingVersion };

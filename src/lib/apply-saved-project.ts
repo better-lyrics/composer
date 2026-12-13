@@ -61,6 +61,9 @@ function applySavedProject(project: SavedProject, origin: SavedProjectOrigin): s
       alignedTimings: readAlignedTimings(project.alignedTimings),
       alignedWith: readAlignedWith(project.alignedWith),
       alignedRuns: readAlignedRuns(project.alignedRuns),
+      agentTimings: readAlignedTimings(project.agentTimings),
+      agentModels: readAlignedWith(project.agentModels),
+      reviewFlags: readAlignedTimings(project.reviewFlags),
     },
     project.alignmentNoticeDismissed === true,
   );

@@ -21,6 +21,8 @@ interface AlignmentDetails {
   aligners: readonly string[];
   /** One letter per exported line (`alignmentBreakdown`). */
   lineStates: string;
+  /** Every agent (model, version, harness) that timed lines of the project over MCP. */
+  agents?: readonly string[];
 }
 
 /** The alignment model a run used: its manifest id and its file's pinned checksum, when the manifest pins one. */
@@ -36,7 +38,7 @@ const CHECK_LIMIT = 16;
 const TAG_SPACE = 2 ** 41;
 const TAG_LENGTH = 8;
 const BUILD_ATTRIBUTE = /\scomposer:build="([0-9a-z]{8})"/;
-const ANY_BUILD_ATTRIBUTE = /\scomposer:(?:build|aligner|aligned)="[^"]*"/g;
+const ANY_BUILD_ATTRIBUTE = /\scomposer:(?:build|aligner|aligned|agents)="[^"]*"/g;
 const COMPOSER_NAMESPACE_DECLARATION = "xmlns:composer=";
 
 // -- Functions ----------------------------------------------------------------
@@ -111,6 +113,8 @@ function withBuildTag(
     // TTML edited by hand can hold other lines than the project's, and then the letters would name the wrong ones.
     if (lineStates.length === occurrences(untagged, "<p ")) attributes.push(`composer:aligned="${lineStates}"`);
   }
+  // Written whether or not Auto-align ran: an agent can time a song by hand too.
+  if (details.agents?.length) attributes.push(`composer:agents="${escapeXmlAttribute(details.agents.join("; "))}"`);
   return untagged.replace(ROOT_TT_TAG_REGEX, () => `${root.slice(0, -1)} ${attributes.join(" ")}>`);
 }
 

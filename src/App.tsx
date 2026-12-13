@@ -117,7 +117,7 @@ const AppShell: React.FC = () => {
   useLanguageAutoRefresh();
   useSplitInAllInstancesNotice();
   usePlacementBlockedNotice();
-  useMcpBridge();
+  useMcpBridge(isEditor);
   useRangePlayback();
   useProjectChannel();
   useProjectShortcuts(isEditor);

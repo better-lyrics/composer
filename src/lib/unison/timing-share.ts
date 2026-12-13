@@ -20,6 +20,7 @@ import { useSettingsStore } from "@/stores/settings";
 /** The project's timing, taken when the submission started, so a project switch mid-request can't swap it. */
 interface CapturedTiming {
   aligners: string[];
+  agents: string[];
   audio: SharedAudio | null;
   lines: SharedLine[];
 }
@@ -61,7 +62,7 @@ function captureTimingShare(): CapturedTiming | null {
   const { duration, source } = useAudioStore.getState();
   const loaded = source !== null && Number.isFinite(duration) && duration > 0;
   const audio = loaded ? { seconds: duration, source: source.type } : null;
-  return { aligners: project.alignedWith, audio, lines: shared };
+  return { aligners: project.alignedWith, agents: project.agentModels, audio, lines: shared };
 }
 
 async function post(captured: CapturedTiming, accepted: AcceptedSubmission): Promise<void> {
@@ -71,6 +72,7 @@ async function post(captured: CapturedTiming, accepted: AcceptedSubmission): Pro
     unison: { lyricId: accepted.lyricId, kind: accepted.kind },
     ttmlSha256: await sha256Hex(accepted.ttml),
     aligners: captured.aligners,
+    agents: captured.agents,
     audio: captured.audio,
     lines: captured.lines,
   };

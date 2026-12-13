@@ -326,6 +326,8 @@ describe("project snap points: drag = one undo step", () => {
           agents: [],
           parts: [],
           passthrough: {},
+          agentTimings: {},
+          reviewFlags: {},
           customSnapPoints: topEntry,
           beatGrid: null,
           timestamp: 1,

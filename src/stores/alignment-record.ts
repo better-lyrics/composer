@@ -26,15 +26,13 @@ function recordRealignedLines(
   model: AlignerModel | null,
   applied: readonly AlignedJob[],
   duration: number,
-): void {
+): string[] {
   const project = useProjectStore.getState();
   const realigned = project.lines.filter((line) => fingerprintChanged(before.get(line.id), line));
   forgetPlayedSpans(realigned.flatMap((line) => effectiveBounds(line) ?? []));
-  project.recordAlignedTimings(
-    realigned.map((line) => line.id),
-    model && alignerStamp(__APP_VERSION__, model),
-    runsOf(applied, duration),
-  );
+  const ids = realigned.map((line) => line.id);
+  project.recordAlignedTimings(ids, model && alignerStamp(__APP_VERSION__, model), runsOf(applied, duration));
+  return ids;
 }
 
 // -- Exports ------------------------------------------------------------------

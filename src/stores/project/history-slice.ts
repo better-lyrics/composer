@@ -43,8 +43,8 @@ const createHistorySlice: StateCreator<ProjectStore, [], [], HistoryState & Hist
   redo: () => writingLyrics(get, "redo", () => set(redoState)),
 
   beginLyricBurst: () => {
-    const { lines, parts, passthrough, isDirtySinceHistory } = get();
-    return { lines, parts, passthrough, wasPending: isDirtySinceHistory };
+    const { lines, parts, passthrough, reviewFlags, isDirtySinceHistory } = get();
+    return { lines, parts, passthrough, reviewFlags, wasPending: isDirtySinceHistory };
   },
 
   closeLyricBurst: (burst) => set((state) => commitPendingEdit(state, burst)),
