@@ -1,11 +1,10 @@
 import { noticeCpuFallback, resetCpuFallback } from "@/audio/cpu-fallback-notice";
 import { endWorkerCleanly } from "@/audio/end-worker";
-import type { HtdemucsVariant } from "@/audio/separation/model-registry";
 import type { ProcessOptions, ProcessResult } from "@/audio/separation/vocal-separator";
-import type { InboundMessage, OutboundMessage } from "@/audio/separation/worker";
+import type { SeparationInbound, SeparationOutbound } from "@/audio/separation/worker-protocol";
 
-interface InitOptions {
-  variant: HtdemucsVariant;
+interface InitOptions<Variant extends string> {
+  variant: Variant;
   forceWasm?: boolean;
   onProgress?: (loaded: number, total: number) => void;
 }
@@ -30,16 +29,23 @@ function workerError(message: string, code: string): Error {
   return err;
 }
 
-class SeparationWorker {
+/** Runs one vocal model's worker (HTDemucs on ORT, Dichroic on LiteRT): they answer the same messages. */
+class SeparationWorker<Variant extends string> {
   private worker: Worker | null = null;
   private initTimer: ReturnType<typeof setTimeout> | null = null;
   private currentResolve: ((value: unknown) => void) | null = null;
   private currentReject: ((reason: Error) => void) | null = null;
   private currentProgress: ((loaded: number, total: number) => void) | null = null;
 
+  private readonly createWorker: () => Worker;
+
+  constructor(createWorker: () => Worker) {
+    this.createWorker = createWorker;
+  }
+
   private ensureWorker(): Worker {
     if (!this.worker) {
-      const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+      const worker = this.createWorker();
       // A worker that was let go can still be shutting down; nothing it sends concerns the current one.
       const current = () => this.worker === worker;
       worker.addEventListener("error", (ev) => {
@@ -54,13 +60,16 @@ class SeparationWorker {
           this.failCurrent(workerError("Separation worker sent an unreadable message.", "worker-messageerror"));
         }
       });
-      worker.addEventListener("message", (ev: MessageEvent<OutboundMessage>) => current() && this.onMessage(ev.data));
+      worker.addEventListener(
+        "message",
+        (ev: MessageEvent<SeparationOutbound>) => current() && this.onMessage(ev.data),
+      );
       this.worker = worker;
     }
     return this.worker;
   }
 
-  private onMessage(msg: OutboundMessage) {
+  private onMessage(msg: SeparationOutbound) {
     if (msg.type === "shut-down") return;
     if (msg.type === "cpu-fallback") {
       noticeCpuFallback("separation", msg.reason);
@@ -126,11 +135,11 @@ class SeparationWorker {
     this.currentProgress = null;
   }
 
-  private post(message: InboundMessage, transfer?: Transferable[]) {
+  private post(message: SeparationInbound<Variant>, transfer?: Transferable[]) {
     this.ensureWorker().postMessage(message, transfer ?? []);
   }
 
-  async init(opts: InitOptions): Promise<void> {
+  async init(opts: InitOptions<Variant>): Promise<void> {
     resetCpuFallback("separation");
     await new Promise<unknown>((resolve, reject) => {
       this.currentResolve = resolve;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const VOCAL = ["https://m.example/htdemucs_fp16.onnx", "https://m.example/htdemucs_fp32.onnx"];
 const BEAT = "https://m.example/beat_this_small0_v1.onnx";
-const known = { vocalFileNames: ["htdemucs_fp16.onnx", "htdemucs_fp32.onnx"], beatUrl: BEAT };
+const known = { vocalFileNames: ["htdemucs_fp16.onnx", "htdemucs_fp32.onnx"], vocalUrls: [], beatUrl: BEAT };
 
 describe("groupModelFiles", () => {
   it("sorts each cached file under the feature that downloaded it", () => {

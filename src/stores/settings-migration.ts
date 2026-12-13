@@ -21,7 +21,7 @@ interface RetiredSettings {
 
 // -- Constants ----------------------------------------------------------------
 
-const SETTINGS_PERSIST_VERSION = 19;
+const SETTINGS_PERSIST_VERSION = 20;
 
 // -- Migration ----------------------------------------------------------------
 
@@ -67,6 +67,8 @@ function migrateSettings(persistedState: unknown, version: number): unknown {
   if (version < 17) next.vocalModelVariant = "fp16";
   // Earlier grants covered text editing only, before agents could hear audio and change timing.
   if (version < 19) next.mcpAccess = false;
+  // HTDemucs fp16 was the default before 20, so a saved fp16 is the old default, not a choice.
+  if (version < 20 && next.vocalModelVariant === "fp16") next.vocalModelVariant = "dichroic-4x";
   const {
     librarySort,
     libraryView,

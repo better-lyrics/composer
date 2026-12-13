@@ -13,7 +13,7 @@ import type { AudioSource } from "@/stores/audio";
 import { storeSeparatedStems } from "@/stores/separated-stem-write";
 import { runModelDownload } from "@/stores/separation-model-download";
 import { separateSongFile } from "@/stores/separation-pipeline";
-import { type VocalModelVariant, useSettingsStore } from "@/stores/settings";
+import { DEFAULTS, type VocalModelVariant, useSettingsStore } from "@/stores/settings";
 import { songKeyFor } from "@/stores/stem-sources";
 import { toast } from "sonner";
 
@@ -43,8 +43,8 @@ interface SeparationRun {
 
 // -- Constants ----------------------------------------------------------------
 
-/** What runs when the RoFormer can't: the default HTDemucs build. */
-const FALLBACK_VARIANT = "fp16" satisfies VocalModelVariant;
+/** What runs when the RoFormer can't: the default vocal model. */
+const FALLBACK_VARIANT = DEFAULTS.vocalModelVariant;
 const LOG_PREFIX = "[Separation]";
 // A worker's memory is freed a few seconds after it ends; the RoFormer waits that long before loading.
 const ALIGNER_SETTLE_MS = 5_000;
@@ -113,8 +113,8 @@ async function runnableModel(selected: VocalModelVariant): Promise<VocalModelVar
 }
 
 // The RoFormer can run out of GPU memory or lose its device partway through; the song is then separated again with
-// HTDemucs, so a failed run costs time but never leaves the user without stems.
-/** The model to run after `variant` ended without stems: HTDemucs after a RoFormer failure, otherwise none. */
+// the default model, so a failed run costs time but never leaves the user without stems.
+/** The model to run after `variant` ended without stems: the default model after a RoFormer failure, otherwise none. */
 function fallbackModel(
   variant: VocalModelVariant,
   status: SeparationStatus,
@@ -132,7 +132,7 @@ async function runSeparation(run: SeparationRun): Promise<boolean> {
   const { error, status } = run.get();
   const fallback = hadStems ? null : fallbackModel(variant, status, !run.isCurrentRun() || run.isCancelling());
   if (!fallback) return false;
-  console.warn(LOG_PREFIX, "the RoFormer failed; separating with HTDemucs", error);
+  console.warn(LOG_PREFIX, `the RoFormer failed; separating with ${FALLBACK_VARIANT}`, error);
   toast.warning("High quality vocals failed, so the standard vocal model is separating this song.", {
     description: error?.message,
   });

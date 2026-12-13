@@ -1,6 +1,6 @@
 import { pluralize } from "@braccato/insync/pluralize";
 import { type Icon, IconTrash } from "@tabler/icons-react";
-import { type ModelFile, modelFileName } from "@/domain/models/model-files";
+import { type ModelFile, modelFileLabel } from "@/domain/models/model-files";
 import { IconButton } from "@/ui/icon-button";
 import { cn } from "@/utils/cn";
 import { formatFileSize } from "@/utils/format-file-size";
@@ -27,7 +27,7 @@ const ROW_GRID = "grid grid-cols-[28px_minmax(0,1fr)_72px_28px] items-center gap
 const ModelFileDetail: React.FC<{ file: ModelFile }> = ({ file }) => (
   <li className={cn(ROW_GRID, "h-7")}>
     <span />
-    <span className="truncate text-xs text-composer-text-secondary select-text">{modelFileName(file.url)}</span>
+    <span className="truncate text-xs text-composer-text-secondary select-text">{modelFileLabel(file.url)}</span>
     <span className="text-right text-xs tabular-nums text-composer-text-muted select-text">
       {formatFileSize(file.bytes)}
     </span>
@@ -44,7 +44,7 @@ const ModelFileRow: React.FC<ModelFileRowProps> = ({
   note = "Downloaded",
   onRemove,
 }) => {
-  const name = files.length === 1 ? modelFileName(files[0].url) : pluralize(files.length, "file");
+  const name = files.length === 1 ? modelFileLabel(files[0].url) : pluralize(files.length, "file");
   return (
     <ul className="-mx-2 m-0 list-none p-0">
       <li className={cn("group h-11 rounded-lg hover:bg-(--layer-1)", ROW_GRID)}>

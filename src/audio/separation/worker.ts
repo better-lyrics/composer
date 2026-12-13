@@ -1,6 +1,5 @@
 /// <reference lib="webworker" />
-import type { CpuFallbackMessage } from "@/audio/cpu-fallback-notice";
-import { type ShutdownReply, type ShutdownRequest, answerShutdown } from "@/audio/end-worker";
+import { answerShutdown } from "@/audio/end-worker";
 import { gpuFailureReason } from "@/audio/gpu-device-errors";
 import { openModelSession } from "@/audio/open-model-session";
 import { type Backend, type Ort, type OrtSession, createSession } from "@/audio/ort-runtime";
@@ -8,27 +7,16 @@ import { chooseBackend, runnableVariant } from "@/audio/separation/backend-selec
 import { runChunkPipeline } from "@/audio/separation/chunk-pipeline";
 import { type Chunk, chunkCount, stitchChunks } from "@/audio/separation/chunker";
 import { denormalizeDemucsOutput, normalizeForDemucs } from "@/audio/separation/demucs-postprocess";
-import { fetchAndCacheModel, hasCachedModel, readCachedModel } from "@/audio/separation/model-cache";
+import { readCachedModel } from "@/audio/separation/model-cache";
 import { type HtdemucsVariant, type ModelDescriptor, getModelDescriptor } from "@/audio/separation/model-registry";
 import { describeError, log } from "@/audio/separation/worker-log";
+import { createModelBytesLoader } from "@/audio/separation/worker-model-bytes";
+import type { SeparationInbound, SeparationOutbound } from "@/audio/separation/worker-protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
 
-type InboundMessage =
-  | { type: "init"; variant: HtdemucsVariant; forceWasm?: boolean; profile?: boolean }
-  | { type: "process"; channels: Float32Array[]; totalFrames: number }
-  | { type: "cancel" }
-  | ShutdownRequest;
-
-type OutboundMessage =
-  | { type: "init-progress"; loaded: number; total: number }
-  | { type: "init-done" }
-  | { type: "process-progress"; processed: number; total: number }
-  | { type: "process-done"; vocals: Float32Array[]; numChannels: number; totalFrames: number }
-  | { type: "cancelled" }
-  | { type: "error"; code: string; message: string }
-  | CpuFallbackMessage
-  | ShutdownReply;
+type InboundMessage = SeparationInbound<HtdemucsVariant>;
+type OutboundMessage = SeparationOutbound;
 
 let ort: Ort | null = null;
 let session: OrtSession | null = null;
@@ -47,37 +35,7 @@ function onCpuFallback(reason: string) {
   post({ type: "cpu-fallback", reason });
 }
 
-const cancelHandlers = new Set<() => void>();
-
-// Resolves null once it has posted the error or the cancellation.
-async function loadModelBytes(descriptor: ModelDescriptor): Promise<ArrayBuffer | null> {
-  if (await hasCachedModel(descriptor)) {
-    const cached = await readCachedModel(descriptor);
-    if (!cached) {
-      post({ type: "error", code: "fetch-failed", message: "Model cache hit but read failed." });
-      return null;
-    }
-    post({ type: "init-progress", loaded: cached.byteLength, total: cached.byteLength });
-    return cached;
-  }
-  const ac = new AbortController();
-  const onCancel = () => ac.abort();
-  cancelHandlers.add(onCancel);
-  try {
-    return await fetchAndCacheModel(descriptor, ac.signal, (loaded, total) => {
-      post({ type: "init-progress", loaded, total });
-    });
-  } catch (err) {
-    if (cancelled || (err as Error)?.name === "AbortError") {
-      post({ type: "cancelled" });
-    } else {
-      post({ type: "error", code: "fetch-failed", message: (err as Error).message });
-    }
-    return null;
-  } finally {
-    cancelHandlers.delete(onCancel);
-  }
-}
+const modelLoader = createModelBytesLoader(post, () => cancelled);
 
 async function handleInit(variant: HtdemucsVariant, forceWasm?: boolean, profile?: boolean) {
   cancelled = false;
@@ -94,7 +52,7 @@ async function handleInit(variant: HtdemucsVariant, forceWasm?: boolean, profile
     return;
   }
   let descriptor = chosen;
-  const modelBytes = await loadModelBytes(descriptor);
+  const modelBytes = await modelLoader.load(descriptor);
   if (!modelBytes) return;
 
   // The fp16 build loaded for the GPU is slow on the CPU, so a move there swaps it for fp32.
@@ -103,7 +61,7 @@ async function handleInit(variant: HtdemucsVariant, forceWasm?: boolean, profile
     if (onWasm.variant === descriptor.variant) return modelBytes;
     log(onWasm.fallbackReason);
     descriptor = getModelDescriptor(onWasm.variant) ?? descriptor;
-    return loadModelBytes(descriptor);
+    return modelLoader.load(descriptor);
   };
   try {
     adapterHasTimestampQuery = choice.backend === "webgpu" ? choice.hasTimestampQuery : null;
@@ -230,10 +188,8 @@ self.addEventListener("message", (ev: MessageEvent<InboundMessage>) => {
     handleProcess(msg.channels, msg.totalFrames);
   } else if (msg.type === "cancel") {
     cancelled = true;
-    for (const h of cancelHandlers) h();
+    modelLoader.cancel();
   } else if (msg.type === "shutdown") {
     void answerShutdown(ort, [session], post);
   }
 });
-
-export type { InboundMessage, OutboundMessage };

@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import "vite-react-ssg";
+import litertPkg from "./node_modules/@litertjs/core/package.json";
 import ortPkg from "./node_modules/onnxruntime-web/package.json";
 import pkg from "./package.json";
 import { writeSeoAssets } from "./scripts/build-seo-assets";
@@ -29,6 +30,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __ORT_VERSION__: JSON.stringify(ortPkg.version),
+    __LITERT_VERSION__: JSON.stringify(litertPkg.version),
     __APP_COMMIT__: JSON.stringify(buildCommit()),
   },
   resolve: {
