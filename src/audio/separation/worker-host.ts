@@ -3,6 +3,7 @@ import { endWorkerCleanly } from "@/audio/end-worker";
 import type { HtdemucsVariant } from "@/audio/separation/model-registry";
 import type { ProcessOptions, ProcessResult } from "@/audio/separation/vocal-separator";
 import type { InboundMessage, OutboundMessage } from "@/audio/separation/worker";
+import { forwardModelRequests } from "@/lib/preview-storage/client";
 
 interface InitOptions {
   variant: HtdemucsVariant;
@@ -40,6 +41,7 @@ class SeparationWorker {
   private ensureWorker(): Worker {
     if (!this.worker) {
       const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+      forwardModelRequests(worker);
       // A worker that was let go can still be shutting down; nothing it sends concerns the current one.
       const current = () => this.worker === worker;
       worker.addEventListener("error", (ev) => {

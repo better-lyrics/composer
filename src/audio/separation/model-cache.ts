@@ -1,4 +1,7 @@
 import type { ModelDescriptor } from "@/audio/separation/model-registry";
+import { storageRequest } from "@/lib/preview-storage/client";
+import { onPreview } from "@/lib/preview-storage/origins";
+import type { ModelRequest } from "@/lib/preview-storage/protocol";
 
 const MODEL_CACHE_NAME = "composer-vocal-model-v1";
 const LOG_PREFIX = "[ModelCache]";
@@ -22,29 +25,47 @@ async function sha256Hex(bytes: ArrayBuffer | Uint8Array<ArrayBuffer>): Promise<
   return Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function verifyAndCache(model: CachedModel, bytes: ArrayBuffer | Uint8Array<ArrayBuffer>): Promise<void> {
-  if (model.sha256 && (await sha256Hex(bytes)) !== model.sha256) throw new IntegrityError(model.url);
+async function verifyAndCache(model: CachedModel, bytes: ArrayBuffer | Uint8Array<ArrayBuffer> | Blob): Promise<void> {
+  if (model.sha256 && (await sha256Hex(bytes instanceof Blob ? await bytes.arrayBuffer() : bytes)) !== model.sha256)
+    throw new IntegrityError(model.url);
   await storeInCache(model, bytes);
+}
+
+async function sharedModel(
+  model: CachedModel,
+  action: ModelRequest["action"],
+  signal?: AbortSignal,
+  progress?: DownloadProgress,
+): Promise<unknown> {
+  if (!onPreview()) return null;
+  try {
+    return await storageRequest({ kind: "model", action, url: model.url, sha256: model.sha256 }, signal, progress);
+  } catch (error) {
+    signal?.throwIfAborted();
+    console.warn(LOG_PREFIX, "could not use the main model cache", error);
+    return null;
+  }
 }
 
 async function hasCachedModel(model: CachedModel): Promise<boolean> {
   if (typeof caches === "undefined") return false;
   const cache = await caches.open(MODEL_CACHE_NAME);
   const hit = await cache.match(model.url);
-  return hit !== undefined;
+  return hit !== undefined || (await sharedModel(model, "has")) === true;
 }
 
 async function readCachedModel(model: CachedModel): Promise<ArrayBuffer | null> {
   if (typeof caches === "undefined") return null;
   const cache = await caches.open(MODEL_CACHE_NAME);
   const hit = await cache.match(model.url);
-  if (!hit) return null;
-  return hit.arrayBuffer();
+  if (hit) return hit.arrayBuffer();
+  const shared = await sharedModel(model, "read");
+  return shared instanceof ArrayBuffer ? shared : null;
 }
 
 // Caching is best effort: with little free storage the write fails, and the
 // model should still load for this session rather than fail outright.
-async function storeInCache(model: CachedModel, bytes: ArrayBuffer | Uint8Array): Promise<void> {
+async function storeInCache(model: CachedModel, bytes: ArrayBuffer | Uint8Array | Blob): Promise<void> {
   if (typeof caches === "undefined") return;
   try {
     const cache = await caches.open(MODEL_CACHE_NAME);
@@ -59,6 +80,8 @@ async function fetchAndCacheModel(
   signal: AbortSignal,
   onProgress: DownloadProgress,
 ): Promise<ArrayBuffer> {
+  const shared = await sharedModel(model, "download", signal, onProgress);
+  if (shared instanceof ArrayBuffer) return shared;
   const response = await fetch(model.url, { signal });
   if (!response.ok) {
     throw new Error(`Model fetch failed (${response.status} ${response.statusText})`);
@@ -102,5 +125,5 @@ async function fetchAndCacheModel(
   return merged.buffer;
 }
 
-export { MODEL_CACHE_NAME, hasCachedModel, readCachedModel, fetchAndCacheModel };
 export type { CachedModel };
+export { fetchAndCacheModel, hasCachedModel, MODEL_CACHE_NAME, readCachedModel, verifyAndCache };
