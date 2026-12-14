@@ -13,7 +13,7 @@ interface AlignmentReviewState {
   alignedWith: string[];
   /** What the run behind each line's fingerprint was given, per track, for lines timed since runs were kept. */
   alignedRuns: AlignedRuns;
-  /** The timing fingerprint each line had after an agent last changed it over MCP. */
+  /** The last agent timing for each line, until a new Auto-align run replaces it. */
   agentTimings: AlignedTimings;
   /** Every agent (model, version, harness) that timed lines of this project, in order of first use. */
   agentModels: string[];

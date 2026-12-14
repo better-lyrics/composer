@@ -77,12 +77,15 @@ function post(body: string, origin: string | null = ORIGIN): Request {
 describe("alignment timing worker", () => {
   it("stores a valid payload under its Unison lyric id", async () => {
     const e = env();
-    const response = await handle(post(JSON.stringify(payload())), e);
+    const submission = payload();
+    const lines = submission.lines as Record<string, unknown>[];
+    lines.push({ ...lines[2], state: "A" }, { ...lines[0], state: "F" });
+    const response = await handle(post(JSON.stringify(submission)), e);
     expect(response.status).toBe(204);
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe(ORIGIN);
     const [[key, value]] = [...e.bucket.objects];
     expect(key).toMatch(/^lyric\/4242\/\d{4}-\d{2}-\d{2}T[\d:.]+Z_[0-9a-f-]{36}\.json$/);
-    expect(JSON.parse(value).payload).toEqual(payload());
+    expect(JSON.parse(value).payload).toEqual(submission);
   });
 
   it("still takes version 2 from a client that has not updated, without the newer fields", async () => {

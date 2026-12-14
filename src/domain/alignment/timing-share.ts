@@ -23,13 +23,10 @@ interface SharedWord {
 }
 
 interface SharedLine {
-  /**
-   * `alignmentBreakdown`'s letter: h timed by hand, f auto-aligned then changed, u untouched, p untouched and played,
-   * a last timed by an agent.
-   */
+  /** The same per-line state as `composer:aligned`, from `alignmentBreakdown`. */
   state: string;
   text: string;
-  /** What auto-align gave the line, or null when it was timed by hand. */
+  /** What auto-align gave the line, or null when it never ran on this line. */
   aligned: FingerprintSpans | null;
   /**
    * The run that gave each track its `aligned` timing: the span the aligner was given, whether it fell back to an
