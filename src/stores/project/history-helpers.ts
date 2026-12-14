@@ -213,6 +213,16 @@ function amendCurrentStep(
   };
 }
 
+function withoutLineIds(previous: ProjectState["timingReviews"], ids: readonly string[]) {
+  let next = previous;
+  for (const id of ids) {
+    if (next[id] === undefined) continue;
+    if (next === previous) next = { ...previous };
+    delete next[id];
+  }
+  return next;
+}
+
 function recordTimingStep(
   state: ProjectState,
   timings:
@@ -220,13 +230,9 @@ function recordTimingStep(
     | Pick<ProjectState, "alignedTimings" | "alignedRuns" | "alignedWith">,
   ids: readonly string[],
 ) {
-  let timingReviews = state.timingReviews;
-  for (const id of ids) {
-    if (timingReviews[id] === undefined) continue;
-    if (timingReviews === state.timingReviews) timingReviews = { ...timingReviews };
-    delete timingReviews[id];
-  }
-  return amendCurrentStep(state, { ...timings, timingReviews });
+  const timingReviews = withoutLineIds(state.timingReviews, ids);
+  const agentTimings = "agentTimings" in timings ? timings.agentTimings : withoutLineIds(state.agentTimings, ids);
+  return amendCurrentStep(state, { ...timings, timingReviews, agentTimings });
 }
 
 function commitTimingReviews(state: ProjectState, reviews: ProjectState["timingReviews"]) {

@@ -18,10 +18,17 @@ audio in seconds and whether it is a file or from YouTube, never the audio or it
 version 2 from clients that have not updated. Deploy the worker before a Composer release that raises the version,
 or that release's payloads are rejected.
 
-Version 3 payloads can also carry `agents`: each AI agent (model, version and harness, as the agent named itself)
-that timed lines of the project over MCP. A line an agent timed has the review state `a`, so its timing is never
-counted as a person's. Clients send both from the release that added agent syncing; deploy the worker before that
-release, since it rejects unknown fields and states.
+Version 3 payloads can also carry `agents`, a list of the AI agents that timed lines over MCP. Each agent reports
+its model, version and harness.
+
+Each line's `state` matches its letter in `composer:aligned`. For agent timing, the letters are case-sensitive.
+
+- `a` means the line still has the agent's timing and has no recorded playback covering the line.
+- `A` means someone played through the line and kept the agent's timing.
+- `F` means a person changed the timing after the agent, even if Auto-align never ran on that line.
+
+Older clients used `a` for both playback states and `f` or `h` for subsequent edits. Deploy the worker before
+releasing a client that sends `A` or `F`, since the previous worker rejects unknown states.
 
 It is a separate Wrangler project from Composer's static assets (the root `wrangler.jsonc`), on its own account.
 
