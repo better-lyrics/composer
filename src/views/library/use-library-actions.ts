@@ -1,3 +1,6 @@
+import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import type { ProjectTab } from "@/domain/project/tab";
 import { openProject } from "@/lib/open-project";
 import {
@@ -11,9 +14,6 @@ import { useProjectStore } from "@/stores/project";
 import { useUIStore } from "@/stores/ui";
 import { EDITOR_PATH } from "@/utils/app-routes";
 import { reportOpenProjectFailure } from "@/utils/project-toast";
-import { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 
 // -- Types --------------------------------------------------------------------
 
@@ -41,13 +41,15 @@ function reportFailure(action: string, message: string): (error: unknown) => voi
 
 // -- Hook ---------------------------------------------------------------------
 
-function useLibraryActions(): LibraryActions {
+function useLibraryActions(open?: (id: string) => Promise<boolean>): LibraryActions {
   const navigate = useNavigate();
 
   return useMemo(
     () => ({
       open: (id: string, tab?: ProjectTab) => {
-        openProject(id).then(() => {
+        const opening = open ? open(id) : openProject(id);
+        opening.then((opened) => {
+          if (opened === false) return;
           if (tab) useProjectStore.getState().setActiveTab(tab);
           navigate(EDITOR_PATH);
         }, reportOpenProjectFailure);
@@ -65,7 +67,7 @@ function useLibraryActions(): LibraryActions {
       remove: deleteProjectsWithUndo,
       manageStorage: () => useUIStore.getState().openSettings({ target: { section: "storage" } }),
     }),
-    [navigate],
+    [navigate, open],
   );
 }
 

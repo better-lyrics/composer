@@ -1,4 +1,6 @@
-import { type ProjectIndexEntry, buildIndexEntry, storedLyricLines } from "@/domain/project/index-entry";
+import type { ChangeEvent } from "react";
+import { toast } from "sonner";
+import { buildIndexEntry, type ProjectIndexEntry, storedLyricLines } from "@/domain/project/index-entry";
 import { byMostRecentlyEdited } from "@/domain/project/library-order";
 import { readUnisonLyricId } from "@/domain/unison/lyric-id";
 import { noteGuideSignal } from "@/lib/guide-signals";
@@ -8,6 +10,7 @@ import { openProjectIdSnapshot } from "@/lib/open-project-session";
 import { hiddenProjectIdsSnapshot } from "@/lib/pending-deletions";
 import { flushPendingSave } from "@/lib/persistence-debounce";
 import { previousVersionsById } from "@/lib/pre-v4-records";
+import { confirmPreviewBundle, confirmPreviewCopy } from "@/lib/preview-storage/warning";
 import type { ProjectFile, StoredProjectFile } from "@/lib/project-file";
 import { type ProjectFileContents, parseProjectFileContents, savedProjectFromFile } from "@/lib/project-file-read";
 import {
@@ -24,8 +27,6 @@ import { reportStorageWriteError } from "@/lib/storage-signals";
 import { askImportConflict } from "@/ui/projects/import-conflict-choice";
 import { detectFileType } from "@/utils/lyrics-parsers/detect";
 import { formatProjectCount } from "@/utils/project-count";
-import type { ChangeEvent } from "react";
-import { toast } from "sonner";
 
 // -- Types --------------------------------------------------------------------
 
@@ -228,6 +229,7 @@ async function restoreBundleContents(
   previousVersions: readonly StoredProjectFile[],
 ): Promise<boolean> {
   try {
+    if (!(await confirmPreviewBundle(projects))) return false;
     const result = await restoreProjectBundle(projects, unreadable, previousVersions);
     showBundleRestoreToast(result);
     return result.restored > 0;
@@ -244,6 +246,7 @@ async function importProjectContents(contents: ProjectFileContents): Promise<str
     return null;
   }
   const projectFile = contents.project;
+  if (!(await confirmPreviewCopy(projectFile.lastOpenedOrigin))) return null;
   try {
     const conflict = findImportConflict(projectFile, await liveEntries());
     const choice = conflict ? await askImportConflict(conflict, projectFileSummary(conflict.file)) : "keep-both";
@@ -274,8 +277,6 @@ async function importProjectContents(contents: ProjectFileContents): Promise<str
   }
 }
 
-// -- Input wiring -------------------------------------------------------------
-
 async function importProjectFromInput(event: ChangeEvent<HTMLInputElement>): Promise<string | null> {
   const file = event.target.files?.[0];
   event.target.value = "";
@@ -284,16 +285,16 @@ async function importProjectFromInput(event: ChangeEvent<HTMLInputElement>): Pro
 
 // -- Exports ------------------------------------------------------------------
 
+export type { BundleRestore, ImportConflict, ProjectFileSummary };
 export {
   findImportConflict,
-  projectFileSummary,
-  replaceProjectFromFile,
-  restoreProjectBundle,
-  showBundleRestoreToast,
   importProjectContents,
-  restoreBundleContents,
   importProjectFile,
   importProjectFromInput,
+  projectFileSummary,
+  replaceProjectFromFile,
   reportUnreadableProjectFile,
+  restoreBundleContents,
+  restoreProjectBundle,
+  showBundleRestoreToast,
 };
-export type { ImportConflict, BundleRestore, ProjectFileSummary };

@@ -1,13 +1,13 @@
-import { type SavedProjectStem, type SavedProjectStems, storedStemBytes } from "@/domain/stems/saved-stems";
-import { isInlineData } from "@/domain/storage/stored-data";
 import { readWavLayout, withLeadingSilence } from "@/audio/wav-encode";
 import { measuredPrimingFrames } from "@/domain/stems/priming-evidence";
+import { type SavedProjectStem, type SavedProjectStems, storedStemBytes } from "@/domain/stems/saved-stems";
 import { STEM_SLOTS, type StemOrigin, type StemSlot } from "@/domain/stems/stem-slot";
+import { isInlineData } from "@/domain/storage/stored-data";
 import {
   APP_STATE_STORE_NAME,
+  getFromStore,
   PROJECT_INDEX_STORE_NAME,
   PROJECT_STEMS_STORE_NAME,
-  getFromStore,
   runTransaction,
 } from "@/lib/persistence-idb";
 import { notifyProjectIndexChanged } from "@/lib/project-index-changes";
@@ -126,7 +126,7 @@ async function writeProjectStems(id: string, change: StemsChange): Promise<void>
     reportStorageWriteError(error);
     throw error;
   }
-  notifyProjectIndexChanged();
+  notifyProjectIndexChanged(id, true);
 }
 
 // Stems of another song are replaced; a stem the user imported is never replaced by the model's output.

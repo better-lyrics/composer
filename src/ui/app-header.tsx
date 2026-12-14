@@ -1,14 +1,15 @@
+import { IconHelp, IconRoute, IconSettings } from "@tabler/icons-react";
+import { Link, useNavigate } from "react-router-dom";
 import { useUnisonFeatures } from "@/hooks/unison/useUnisonFeatures";
 import { HEADER_ICON_STYLES } from "@/ui/header-icon-styles";
 import { IconButton } from "@/ui/icon-button";
+import { PreviewStorage } from "@/ui/projects/preview-storage";
 import { ProjectBreadcrumb } from "@/ui/projects/project-breadcrumb";
 import { TabBar } from "@/ui/tab-bar";
 import { TabStrip } from "@/ui/tab-strip";
 import { ThemeMenu } from "@/ui/theme-menu";
 import { HeaderAccount } from "@/ui/unison/account-menu";
 import { type AppScreen, LIBRARY_PATH, UNISON_PATH } from "@/utils/app-routes";
-import { IconHelp, IconRoute, IconSettings } from "@tabler/icons-react";
-import { Link, useNavigate } from "react-router-dom";
 
 // -- Types --------------------------------------------------------------------
 
@@ -81,6 +82,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({ screen, onSettingsOpen, onHelpOpe
       {screen === "editor" ? <EditorBrand /> : <LibraryBrand />}
       {screen === "editor" ? <TabBar /> : unison ? <BrowseSwitcher screen={screen} /> : <span />}
       <div className="flex items-center justify-end gap-1 min-w-0">
+        <PreviewStorage />
         <ThemeMenu />
         <IconButton
           label="Settings"

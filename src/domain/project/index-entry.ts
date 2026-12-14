@@ -18,6 +18,12 @@ import { getSplitCharacter } from "@/utils/split-character";
 type ProjectAudioKind = "none" | "file" | "youtube";
 
 interface ProjectIndexEntry {
+  previewOrigin?: string;
+  previewSourceId?: string;
+  copiedFrom?: { id: string; mediaRevision?: number };
+  previewBackedUp?: boolean;
+  mediaRevision?: number;
+  restoreId?: string;
   id: string;
   title: string;
   artists: string[];

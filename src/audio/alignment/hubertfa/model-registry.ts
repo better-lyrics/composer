@@ -77,5 +77,5 @@ async function areAlignmentAssetsCached(assets: AlignmentAssets | null): Promise
 
 // -- Exports ------------------------------------------------------------------
 
-export { areAlignmentAssetsCached, resolveAlignmentAssets };
 export type { AlignmentAssets };
+export { areAlignmentAssetsCached, getAlignmentAssets, resolveAlignmentAssets };

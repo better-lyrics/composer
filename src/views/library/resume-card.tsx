@@ -9,6 +9,7 @@ import { Button } from "@/ui/button";
 import { KawarpBackdrop } from "@/ui/kawarp-backdrop";
 import { ProgressBar } from "@/ui/progress-bar";
 import { ProjectArt } from "@/ui/projects/project-art";
+import { ProjectOrigin } from "@/ui/projects/project-origin";
 import { cn } from "@/utils/cn";
 import { formatRelativeTimeInline } from "@/utils/format-relative-time";
 
@@ -80,7 +81,9 @@ const ResumeCard: React.FC<ResumeCardProps> = ({ project, now, onOpen, className
       <div className="flex items-center gap-5">
         <ProjectArt src={artSrc} size="hero" className="bg-white/10 [&_svg]:text-white" />
         <div className="flex-1 min-w-0">
-          <p className="mb-1.5 text-[13px] text-white/70">Edited {formatRelativeTimeInline(project.updatedAt, now)}</p>
+          <p className="mb-1.5 flex items-center gap-1.5 text-[13px] text-white/70">
+            Edited {formatRelativeTimeInline(project.updatedAt, now)} <ProjectOrigin project={project} />{" "}
+          </p>
           <h2
             id={titleId}
             className="text-[32px] font-bold leading-[1.1] tracking-[-0.015em] text-balance wrap-break-word line-clamp-2 select-text"
