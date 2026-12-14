@@ -125,7 +125,7 @@ function restoreProjectRecord(id: string, project: StoredProject, previousVersio
     (tx, abort, write) => whenRecordWritable(tx, abort, id, project, write),
     id,
     project,
-    undefined,
+    { restoreId: createProjectId() },
     previousVersion,
   );
 }
@@ -142,7 +142,7 @@ function restoreDeletedProjectRecord(
     },
     id,
     project,
-    undefined,
+    { restoreId: createProjectId() },
     previousVersion,
   );
 }

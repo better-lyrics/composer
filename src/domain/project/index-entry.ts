@@ -21,6 +21,7 @@ interface ProjectIndexEntry {
   previewOrigin?: string;
   previewBackedUp?: boolean;
   mediaRevision?: number;
+  restoreId?: string;
   id: string;
   title: string;
   artists: string[];

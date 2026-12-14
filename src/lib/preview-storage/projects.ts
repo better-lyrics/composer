@@ -23,6 +23,7 @@ interface ProjectSnapshot {
   stems?: SavedProjectStems;
   recordOnly?: boolean;
   mediaRevision?: number;
+  restoreId?: string;
 }
 
 async function readSnapshot(id: string, recordOnly = false): Promise<ProjectSnapshot | null> {
@@ -34,6 +35,7 @@ async function readSnapshot(id: string, recordOnly = false): Promise<ProjectSnap
     const record = tx.objectStore(PROJECT_RECORD_STORE_NAME).get(id);
     record.onsuccess = () => {
       if (!record.result) return;
+      const entry = index.result as ProjectIndexEntry | undefined;
       const saved = audio?.result as SavedAudioFile | undefined;
       const tracks = stems?.result as SavedProjectStems | undefined;
       for (const slot of STEM_SLOTS) {
@@ -42,7 +44,8 @@ async function readSnapshot(id: string, recordOnly = false): Promise<ProjectSnap
       }
       snapshot = {
         project: record.result,
-        mediaRevision: (index.result as ProjectIndexEntry | undefined)?.mediaRevision,
+        mediaRevision: entry?.mediaRevision,
+        restoreId: entry?.restoreId,
         recordOnly,
         audio: saved && new File([saved.data], saved.name, { type: saved.type }),
         stems: tracks,
@@ -60,7 +63,10 @@ async function markSnapshotBackedUp(id: string, snapshot: ProjectSnapshot): Prom
     request.onsuccess = () => {
       const entry = request.result as ProjectIndexEntry | undefined;
       if (!entry || entry.previewBackedUp) return;
-      current = entry.updatedAt === snapshot.project.savedAt && entry.mediaRevision === snapshot.mediaRevision;
+      current =
+        entry.updatedAt === snapshot.project.savedAt &&
+        entry.mediaRevision === snapshot.mediaRevision &&
+        entry.restoreId === snapshot.restoreId;
       if (current) index.put({ ...entry, previewBackedUp: true }, id);
     };
   });
@@ -122,7 +128,10 @@ function writeCopy(
 // previewOrigin, so even a stale preview in another tab can no longer write to it.
 async function savePreviewCopy(origin: string, localId: string, snapshot: ProjectSnapshot): Promise<string | null> {
   validateSnapshot(snapshot);
-  const key = `preview-copy:${origin}:${localId}`;
+  // A bundle reuses the local id but starts a new history without the original media.
+  const key = snapshot.restoreId
+    ? `preview-restore:${origin}:${snapshot.restoreId}`
+    : `preview-copy:${origin}:${localId}`;
   let savedId: string | null = null;
   await runTransaction([...PROJECT_DATA_STORES, APP_STATE_STORE_NAME], "readwrite", (tx, abort) => {
     const state = tx.objectStore(APP_STATE_STORE_NAME);

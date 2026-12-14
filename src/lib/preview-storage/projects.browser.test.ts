@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
 import { markSnapshotBackedUp, readSnapshot, savePreviewCopy, storeSelectedCopy } from "@/lib/preview-storage/projects";
 import { loadProjectAudio, saveProjectAudio } from "@/lib/project-audio";
+import { restoreProjectBundle } from "@/lib/project-import";
 import {
   listProjectIndex,
   loadProjectIndexEntry,
   markProjectOpened,
+  removeProjectData,
   saveProjectRecord,
 } from "@/lib/project-repository";
 import { loadProjectRecord } from "@/lib/project-storage";
@@ -47,4 +49,26 @@ it("regression: a late backup cannot mark another tab’s replacement audio as s
   await saveProjectAudio("a", createAudioFile("second.wav"));
   await markSnapshotBackedUp("a", snapshot);
   expect((await loadProjectIndexEntry("a"))?.previewBackedUp).toBeFalsy();
+});
+
+it("regression: restoring a deleted project starts a separate backup that keeps receiving edits", async () => {
+  const origin = "https://pr-18.dev.composer.betterlyrics.org";
+  const backup = async (recordOnly = false) => {
+    const snapshot = await readSnapshot("a", recordOnly);
+    if (!snapshot) throw new Error("Missing snapshot");
+    return savePreviewCopy(origin, "a", snapshot);
+  };
+  await saveProjectRecord("a", storedProject());
+  await saveProjectAudio("a", createAudioFile("original.wav"));
+  const original = await backup();
+  if (!original) throw new Error("Missing backup");
+  await removeProjectData("a");
+  await restoreProjectBundle([{ ...storedProject(), projectId: "a" }], 0, []);
+  const restored = await backup();
+  if (!restored) throw new Error("Missing restored backup");
+  expect(restored).not.toBe(original);
+  await saveProjectRecord("a", storedProject(songTitled("Edited after restore")));
+  expect(await backup(true)).toBe(restored);
+  expect((await loadProjectRecord(restored))?.metadata.title).toBe("Edited after restore");
+  expect((await loadProjectAudio(original))?.name).toBe("original.wav");
 });

@@ -26,6 +26,7 @@ interface IndexViewFields {
 }
 
 interface IndexEntryContext {
+  restoreId?: string;
   // The loaded lines the record was saved from, so the entry never reads the saved lines back.
   lines?: readonly LyricLine[];
   view?: IndexViewFields;
@@ -74,7 +75,7 @@ function carriedIndexFields(entry: ProjectIndexEntry): IndexCarriedFields {
 
 function writeIndexEntry(
   tx: IDBTransaction,
-  { id, project, lines, view = {}, audioBytes, onFirstEntry }: IndexEntryWrite,
+  { id, project, lines, view = {}, restoreId, audioBytes, onFirstEntry }: IndexEntryWrite,
 ): void {
   const lyricLines = lines ?? storedLyricLines(project.lines);
   const index = tx.objectStore(PROJECT_INDEX_STORE_NAME);
@@ -86,6 +87,7 @@ function writeIndexEntry(
       const lastTab = view.lastTab ?? carried.lastTab;
       const textVariant = view.textVariant ?? carried.textVariant;
       const next = indexEntryForProject(id, project, lyricLines, { ...carried, lastTab, textVariant });
+      if (entry.restoreId) next.restoreId = entry.restoreId;
       if (entry.mediaRevision !== undefined) next.mediaRevision = entry.mediaRevision;
       index.put(audioBytes === undefined ? next : patchMedia(next, { storedAudioBytes: audioBytes }), id);
       return;
@@ -102,7 +104,9 @@ function writeIndexEntry(
           openedAt: project.savedAt,
           ...view,
         };
-        index.put(indexEntryForProject(id, project, lyricLines, carried), id);
+        const next = indexEntryForProject(id, project, lyricLines, carried);
+        if (restoreId) next.restoreId = restoreId;
+        index.put(next, id);
         if (count.result === 0) onFirstEntry?.();
       };
     };
