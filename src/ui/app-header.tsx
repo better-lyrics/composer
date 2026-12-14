@@ -1,7 +1,6 @@
 import { IconHelp, IconRoute, IconSettings } from "@tabler/icons-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUnisonFeatures } from "@/hooks/unison/useUnisonFeatures";
-import { onPreview } from "@/lib/preview-storage/origins";
 import { HEADER_ICON_STYLES } from "@/ui/header-icon-styles";
 import { IconButton } from "@/ui/icon-button";
 import { PreviewStorage } from "@/ui/projects/preview-storage";
@@ -83,7 +82,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({ screen, onSettingsOpen, onHelpOpe
       {screen === "editor" ? <EditorBrand /> : <LibraryBrand />}
       {screen === "editor" ? <TabBar /> : unison ? <BrowseSwitcher screen={screen} /> : <span />}
       <div className="flex items-center justify-end gap-1 min-w-0">
-        {onPreview() && <PreviewStorage />}
+        <PreviewStorage />
         <ThemeMenu />
         <IconButton
           label="Settings"

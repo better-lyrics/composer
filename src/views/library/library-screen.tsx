@@ -74,12 +74,21 @@ function focusedProjectId(): string | undefined {
     : undefined;
 }
 
-const LibraryScreen: React.FC = () => {
-  const { entries, stored, local = NO_PROJECTS, open, error, fetchedAt, fresh } = useAvailableProjects();
+function useLibraryProjects() {
+  const projects = useAvailableProjects();
+  const { fresh, stored } = projects;
   const location = useLocation();
   const [landing, setLanding] = useState(
-    () => location.key === PAGE_LOAD_LOCATION_KEY && screenForPath(location.pathname) === "library",
+    () => !onPreview() && location.key === PAGE_LOAD_LOCATION_KEY && screenForPath(location.pathname) === "library",
   );
+  useEffect(() => {
+    if (landing && fresh) setLanding(false);
+  }, [landing, fresh]);
+  return { ...projects, redirect: landing && fresh && stored?.length === 0 };
+}
+
+const LibraryScreen: React.FC = () => {
+  const { entries, local = NO_PROJECTS, open, error, fetchedAt, redirect } = useLibraryProjects();
   const view = useSettingsStore((state) => state.libraryView);
   const setSetting = useSettingsStore((state) => state.set);
   const [chosenSort, setSort] = useState<LibraryOrder>(() => useSettingsStore.getState().librarySort);
@@ -120,10 +129,6 @@ const LibraryScreen: React.FC = () => {
   useLayoutEffect(() => {
     byIdRef.current = byId;
   });
-
-  useEffect(() => {
-    if (landing && fresh) setLanding(false);
-  }, [landing, fresh]);
 
   useEffect(() => {
     const timer = setTimeout(() => setFirstPaint(false), FIRST_PAINT_MS);
@@ -180,7 +185,7 @@ const LibraryScreen: React.FC = () => {
     },
   });
 
-  if (landing && fresh && stored?.length === 0 && !onPreview()) return <Navigate to={EDITOR_PATH} replace />;
+  if (redirect) return <Navigate to={EDITOR_PATH} replace />;
 
   const collection: ProjectCollectionProps = {
     projects: visible,

@@ -5,7 +5,7 @@ import { MAIN_PROJECTS_KEY, useMainProjects } from "@/hooks/useAvailableProjects
 import { sharePreviewModels } from "@/lib/model-files";
 import { type BackupStatus, startPreviewBackups } from "@/lib/preview-storage/backups";
 import { setStorageFrame } from "@/lib/preview-storage/client";
-import { MAIN_ORIGIN } from "@/lib/preview-storage/origins";
+import { MAIN_ORIGIN, onPreview } from "@/lib/preview-storage/origins";
 import { BRIDGE, BRIDGE_URL, LOG_PREFIX } from "@/lib/preview-storage/protocol";
 import { useAlignmentStore } from "@/stores/alignment";
 import { useSeparationStore } from "@/stores/separation";
@@ -67,6 +67,7 @@ const Connection: React.FC<{ reset: () => void }> = ({ reset }) => {
         ref={iframe}
         hidden
         title="Composer storage"
+        // react-doctor-disable-next-line react-doctor/iframe-missing-sandbox -- Only preview subdomains embed main. Its script needs the main origin for IndexedDB and Cache Storage.
         sandbox="allow-scripts allow-same-origin"
         src={`${BRIDGE_URL}#${params}`}
         referrerPolicy="no-referrer"
@@ -88,6 +89,7 @@ const Connection: React.FC<{ reset: () => void }> = ({ reset }) => {
 
 const PreviewStorage: React.FC = () => {
   const [session, reset] = useState(0);
+  if (!onPreview()) return null;
   return <Connection key={session} reset={() => reset((n) => n + 1)} />;
 };
 
