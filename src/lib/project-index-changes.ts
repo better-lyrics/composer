@@ -1,3 +1,6 @@
+import { MAIN_ORIGIN } from "@/lib/preview-storage/origins";
+import { announceProjectWrite } from "@/lib/project-channel";
+
 // -- Constants ----------------------------------------------------------------
 
 const LOG_PREFIX = "[ProjectIndexChanges]";
@@ -10,6 +13,8 @@ const listeners = new Set<Listener>();
 // -- Public API ---------------------------------------------------------------
 
 function notifyProjectIndexChanged(id?: string, mediaChanged = false): void {
+  // View-only patches have no id. Deletions already send their own message.
+  if (id && globalThis.location?.origin === MAIN_ORIGIN) announceProjectWrite();
   for (const listener of listeners) {
     try {
       listener(id, mediaChanged);
