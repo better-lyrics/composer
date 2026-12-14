@@ -1,4 +1,5 @@
 import { AudioEngine } from "@/audio/audio-engine";
+import { useUnisonFeatures } from "@/hooks/unison/useUnisonFeatures";
 import { useAutoSeparate } from "@/hooks/useAutoSeparate";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
@@ -14,27 +15,32 @@ import { useMusicBrainzMatch } from "@/hooks/useMusicBrainzMatch";
 import { usePanicRecovery } from "@/hooks/usePanicRecovery";
 import { usePersistence } from "@/hooks/usePersistence";
 import { usePitchTrack } from "@/hooks/usePitchTrack";
-import { useShortcutPresetIntro } from "@/hooks/useShortcutPresetIntro";
-import { useSpaceHabitHint } from "@/hooks/useSpaceHabitHint";
 import { usePlacementBlockedNotice } from "@/hooks/usePlacementBlockedNotice";
-import { useSplitInAllInstancesNotice } from "@/hooks/useSplitInAllInstancesNotice";
 import { useProjectChannel } from "@/hooks/useProjectChannel";
 import { useProjectShortcuts } from "@/hooks/useProjectShortcuts";
 import { useResolveYouTubeTunnel } from "@/hooks/useResolveYouTubeTunnel";
 import { useSaveShortcut } from "@/hooks/useSaveShortcut";
-import { useUnisonFeatures } from "@/hooks/unison/useUnisonFeatures";
+import { useShortcutPresetIntro } from "@/hooks/useShortcutPresetIntro";
+import { useSpaceHabitHint } from "@/hooks/useSpaceHabitHint";
+import { useSplitInAllInstancesNotice } from "@/hooks/useSplitInAllInstancesNotice";
 import { useStorageMaintenance } from "@/hooks/useStorageMaintenance";
 import { useVocalOnsetSnapPoints } from "@/hooks/useVocalOnsetSnapPoints";
 import { appQueryClient } from "@/lib/app-query-client";
 import { wireFrameLoop } from "@/lib/frame-loop-wiring";
 import { commitAllPendingDeletions } from "@/lib/pending-deletions";
+import { onPreview } from "@/lib/preview-storage/origins";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useUIStore } from "@/stores/ui";
 import { GuideCard } from "@/tour/guide-card";
 import { useTour } from "@/tour/use-tour";
+import { PreviewStorage } from "@/ui/projects/preview-storage";
 import { useRangePlayback } from "@/views/timeline/use-range-playback";
 import "@/tour/tour-theme.css";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { domAnimation, LazyMotion } from "motion/react";
+import { Activity, useCallback, useEffect, useEffectEvent, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AppHeader } from "@/ui/app-header";
 import { HelpModal } from "@/ui/help-modal";
 import { OverlayHosts } from "@/ui/overlay-hosts";
@@ -45,10 +51,6 @@ import { EditorScreen } from "@/views/editor-screen";
 import { LibraryScreen } from "@/views/library/library-screen";
 import { LyricsImportModalHost } from "@/views/lyrics-import-modal/lyrics-import-modal-host";
 import { UnisonScreen } from "@/views/unison/unison-screen";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { LazyMotion, domAnimation } from "motion/react";
-import { Activity, useCallback, useEffect, useEffectEvent, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 // -- Constants ----------------------------------------------------------------
 
@@ -162,6 +164,7 @@ const AppShell: React.FC = () => {
   return (
     <div data-screen={screen} className="flex flex-col h-screen bg-composer-bg-dark text-composer-text">
       <MusicBrainzWarmup />
+      {onPreview() && <PreviewStorage />}
       <AppHeader
         screen={screen}
         onSettingsOpen={() => openSettings()}

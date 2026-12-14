@@ -153,6 +153,11 @@ const ProjectRowContent: React.FC<ProjectItemProps> = ({
           className="block max-w-full truncate text-left text-sm font-medium text-composer-text cursor-pointer outline-none after:absolute after:inset-0 after:rounded-[inherit]"
         >
           {title}
+          {project.previewOrigin && (
+            <span className="ml-2 text-xs text-composer-accent-text" title={project.previewOrigin}>
+              Preview copy
+            </span>
+          )}
         </button>
         <div className={cn("truncate text-[13px]", hasArtists(project.artists) ? ROW_MUTED : ROW_PLACEHOLDER)}>
           {displayArtists(project.artists)}

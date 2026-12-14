@@ -112,6 +112,16 @@ The Timeline only redraws while something moves. Separation, pitch tracking, ali
 
 Projects save as you go and every edit can be undone. If the browser still holds something, the recovery page can bring it back. Singers, names, groups and background vocals all survive a round trip through TTML.
 
+### Working on preview URLs
+
+Every HTTPS preview at `*.dev.composer.betterlyrics.org` connects automatically to `https://composer.betterlyrics.org` in the same browser profile. **Only deploy trusted code to these hosts.** Any build there can read the entire main library, including local audio, stems and compatible cached models, and save preview projects and models on main without an access prompt.
+
+- Choose **Open from main** on a preview to open a separate copy with its media. A warning identifies projects last opened at another URL.
+- New and edited projects back up automatically. Revisit an older preview URL running this version to back up projects previously saved only there. Wait for backups to finish before closing the tab.
+- Open a **Preview copy** in the main library to keep that version. Later edits from the preview start a separate backup. Deleting a project on one site leaves copies on other sites intact.
+
+The main site must serve `/storage-bridge` before previews can connect. If sharing is unavailable, export a `.composer` file from the original URL. Keep the audio separately.
+
 ## Standards
 
 Composer emits a restricted subset of **TTML 1** ([W3C Recommendation, Nov 2018](https://www.w3.org/TR/2018/REC-ttml1-20181108/)). Word-span times are absolute and timestamps omit the hours field when it is zero, so the output is not strict TTML 1. Linked groups and per-instance metadata use foreign-namespace extensions, which the spec allows and downstream tools can ignore.

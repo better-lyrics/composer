@@ -99,6 +99,11 @@ const ProjectCardContent: React.FC<ProjectItemProps> = ({
           className="mt-0.5 block max-w-full truncate text-left font-medium text-composer-text cursor-pointer outline-none after:absolute after:inset-0 after:rounded-[inherit]"
         >
           {title}
+          {project.previewOrigin && (
+            <span className="ml-2 text-xs text-composer-accent-text" title={project.previewOrigin}>
+              Preview copy
+            </span>
+          )}
         </button>
         <div
           className={cn(

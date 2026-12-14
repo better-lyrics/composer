@@ -104,19 +104,19 @@ async function readProjectFile(file: File): Promise<ProjectFile> {
 }
 
 function savedProjectFromFile(file: ProjectFile, savedAt: number): SavedProject {
-  const { projectId: _projectId, ...project } = file;
+  const { projectId: _projectId, lastOpenedOrigin: _origin, ...project } = file;
   return { ...project, version: SAVED_PROJECT_VERSION, savedAt, hasUnexportedImport: true };
 }
 
 // -- Exports ------------------------------------------------------------------
 
+export type { ProjectFileContents };
 export {
+  isProjectFileName,
   PROJECT_FILE_ACCEPT,
   PROJECT_FILE_EXTENSIONS,
   PROJECT_FILE_EXTENSIONS_LABEL,
-  isProjectFileName,
   parseProjectFileContents,
   readProjectFile,
   savedProjectFromFile,
 };
-export type { ProjectFileContents };
