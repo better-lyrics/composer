@@ -24,9 +24,11 @@ it("keeps preview autosaves together until the main site takes over the copy", a
   const first = await save("First");
   if (!first) throw new Error("Missing copy");
   expect(await save("Second")).toBe(first);
+  expect((await loadProjectIndexEntry(first))?.previewSourceId).toBe("a");
   expect((await loadProjectRecord(first))?.metadata.title).toBe("Second");
   expect((await loadProjectAudio(first))?.name).toBe("local.wav");
   await markProjectOpened(first, Date.now());
+  expect((await loadProjectIndexEntry(first))?.previewSourceId).toBeUndefined();
   expect(await save("Third")).not.toBe(first);
   expect((await loadProjectRecord(first))?.metadata.title).toBe("Second");
   expect((await loadProjectRecord("a"))?.metadata.title).toBe("Original");
@@ -34,7 +36,7 @@ it("keeps preview autosaves together until the main site takes over the copy", a
 });
 
 it("does not back up a freshly opened main project again on reload, but backs up its first edit", async () => {
-  const id = await storeSelectedCopy({ project: storedProject() });
+  const id = await storeSelectedCopy({ project: storedProject() }, "main-id");
   await markProjectOpened(id, Date.now());
   expect((await loadProjectIndexEntry(id))?.previewBackedUp).toBe(true);
   await saveProjectRecord(id, storedProject(songTitled("Edited")));
@@ -71,4 +73,12 @@ it("regression: restoring a deleted project starts a separate backup that keeps 
   expect(await backup(true)).toBe(restored);
   expect((await loadProjectRecord(restored))?.metadata.title).toBe("Edited after restore");
   expect((await loadProjectAudio(original))?.name).toBe("original.wav");
+});
+
+it("keeps a shared project linked until the local copy’s media changes", async () => {
+  const id = await storeSelectedCopy({ project: storedProject(), mediaRevision: 7 }, "main-id");
+  await markProjectOpened(id, Date.now());
+  expect((await loadProjectIndexEntry(id))?.copiedFrom).toEqual({ id: "main-id", mediaRevision: 7 });
+  await saveProjectAudio(id, createAudioFile("replacement.wav"));
+  expect((await loadProjectIndexEntry(id))?.copiedFrom).toBeUndefined();
 });

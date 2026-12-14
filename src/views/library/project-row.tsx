@@ -1,5 +1,6 @@
 import { IconDots } from "@tabler/icons-react";
 import { memo } from "react";
+import type { AvailableProject } from "@/domain/project/available-projects";
 import { displayArtists, displayTitle, hasArtists } from "@/domain/project/display-title";
 import type { ProjectIndexEntry } from "@/domain/project/index-entry";
 import { hasLyrics, progressDescription, projectStage, syncedPercent } from "@/domain/project/progress";
@@ -11,6 +12,7 @@ import type { MenuAnchor } from "@/ui/menu";
 import { menuTriggerProps } from "@/ui/menu-trigger-props";
 import { ProgressBar } from "@/ui/progress-bar";
 import { ProjectArt } from "@/ui/projects/project-art";
+import { ProjectOrigin } from "@/ui/projects/project-origin";
 import { SyncedBadge } from "@/ui/projects/synced-badge";
 import { SelectCheckbox } from "@/ui/select-checkbox";
 import { cn } from "@/utils/cn";
@@ -31,7 +33,7 @@ interface LibraryUnison {
 }
 
 interface ProjectItemProps {
-  project: ProjectIndexEntry;
+  project: AvailableProject;
   now: number;
   isSelected: boolean;
   isMenuOpen: boolean;
@@ -116,6 +118,7 @@ const ProjectRowContent: React.FC<ProjectItemProps> = ({
       data-selected={isSelected || undefined}
       data-menu={isMenuOpen || undefined}
       onContextMenu={(event) => {
+        if (project.mainId) return;
         event.preventDefault();
         onOpenMenu(project.id, { kind: "point", x: event.clientX, y: event.clientY, within: event.currentTarget });
       }}
@@ -127,37 +130,38 @@ const ProjectRowContent: React.FC<ProjectItemProps> = ({
           size="row"
           className={cn(
             "[&_svg]:transition-opacity [&_svg]:duration-100",
-            "group-hover/row:[&_svg]:opacity-0 group-data-selected/row:[&_svg]:opacity-0 group-data-[selecting=true]/list:[&_svg]:opacity-0",
+            !project.mainId &&
+              "group-hover/row:[&_svg]:opacity-0 group-data-selected/row:[&_svg]:opacity-0 group-data-[selecting=true]/list:[&_svg]:opacity-0",
           )}
         />
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-0 rounded-md bg-black/45 pointer-events-none transition-opacity duration-100",
-            REVEAL_ON_ROW,
-            "group-data-selected/row:opacity-100",
-          )}
-        />
-        <SelectCheckbox
-          label={`Select ${title}`}
-          checked={isSelected}
-          onToggle={(range) => onToggleSelect(project.id, range)}
-          className={cn("absolute inset-0 z-2 m-auto checked:opacity-100 focus-visible:opacity-100", REVEAL_ON_ROW)}
-        />
+        {!project.mainId && (
+          <>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-0 rounded-md bg-black/45 pointer-events-none transition-opacity duration-100",
+                REVEAL_ON_ROW,
+                "group-data-selected/row:opacity-100",
+              )}
+            />
+            <SelectCheckbox
+              label={`Select ${title}`}
+              checked={isSelected}
+              onToggle={(range) => onToggleSelect(project.id, range)}
+              className={cn("absolute inset-0 z-2 m-auto checked:opacity-100 focus-visible:opacity-100", REVEAL_ON_ROW)}
+            />
+          </>
+        )}
       </div>
       <div className="min-w-0">
         <button
           type="button"
           data-row-open
           onClick={() => onOpen(project.id)}
-          className="block max-w-full truncate text-left text-sm font-medium text-composer-text cursor-pointer outline-none after:absolute after:inset-0 after:rounded-[inherit]"
+          className="flex items-center gap-1.5 max-w-full text-left text-sm font-medium text-composer-text cursor-pointer outline-none after:absolute after:inset-0 after:rounded-[inherit]"
         >
-          {title}
-          {project.previewOrigin && (
-            <span className="ml-2 text-xs text-composer-accent-text" title={project.previewOrigin}>
-              Preview copy
-            </span>
-          )}
+          <span className="truncate">{title}</span>
+          <ProjectOrigin project={project} />
         </button>
         <div className={cn("truncate text-[13px]", hasArtists(project.artists) ? ROW_MUTED : ROW_PLACEHOLDER)}>
           {displayArtists(project.artists)}
@@ -167,21 +171,28 @@ const ProjectRowContent: React.FC<ProjectItemProps> = ({
         {project.album || "No album"}
       </div>
       <RowProgress project={project} />
-      {unison && <UnisonCell project={project} unison={unison} className={UNISON_COLUMN} />}
+      {unison &&
+        (project.mainId ? (
+          <span className={UNISON_COLUMN} />
+        ) : (
+          <UnisonCell project={project} unison={unison} className={UNISON_COLUMN} />
+        ))}
       <div className="min-w-0">
         <AudioStatusLabel project={project} />
       </div>
       <div className={cn("text-right whitespace-nowrap text-[13px] tabular-nums", ROW_MUTED)}>
         {formatRelativeTime(project.updatedAt, now)}
       </div>
-      <IconButton
-        variant="ghost"
-        label={`More actions for ${title}`}
-        icon={<IconDots aria-hidden="true" className="size-4" />}
-        {...menuTriggerProps(isMenuOpen)}
-        onClick={(event) => onOpenMenu(project.id, { kind: "element", element: event.currentTarget })}
-        className="absolute top-3.5 right-3 z-1 size-7 hover:bg-(--layer-2) hover:text-composer-text opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-menu/row:opacity-100"
-      />
+      {!project.mainId && (
+        <IconButton
+          variant="ghost"
+          label={`More actions for ${title}`}
+          icon={<IconDots aria-hidden="true" className="size-4" />}
+          {...menuTriggerProps(isMenuOpen)}
+          onClick={(event) => onOpenMenu(project.id, { kind: "element", element: event.currentTarget })}
+          className="absolute top-3.5 right-3 z-1 size-7 hover:bg-(--layer-2) hover:text-composer-text opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-menu/row:opacity-100"
+        />
+      )}
     </li>
   );
 };

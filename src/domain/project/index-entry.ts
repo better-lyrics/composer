@@ -19,6 +19,8 @@ type ProjectAudioKind = "none" | "file" | "youtube";
 
 interface ProjectIndexEntry {
   previewOrigin?: string;
+  previewSourceId?: string;
+  copiedFrom?: { id: string; mediaRevision?: number };
   previewBackedUp?: boolean;
   mediaRevision?: number;
   restoreId?: string;

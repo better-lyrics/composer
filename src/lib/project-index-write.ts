@@ -115,7 +115,13 @@ function writeIndexEntry(
 
 // Media writes can replace a file without changing its size or the project timestamp.
 function patchMedia(entry: ProjectIndexEntry, patch: IndexPatch): ProjectIndexEntry {
-  const { previewOrigin: _preview, previewBackedUp: _saved, ...local } = entry;
+  const {
+    previewOrigin: _preview,
+    previewSourceId: _id,
+    copiedFrom: _source,
+    previewBackedUp: _saved,
+    ...local
+  } = entry;
   return { ...local, ...patch, mediaRevision: (entry.mediaRevision ?? 0) + 1 };
 }
 
@@ -125,7 +131,7 @@ function patchIndexEntry(tx: IDBTransaction, id: string, patch: IndexPatch, onWr
   request.onsuccess = () => {
     const entry = request.result as ProjectIndexEntry | undefined;
     if (entry) {
-      const { previewOrigin: _preview, ...local } = entry;
+      const { previewOrigin: _preview, previewSourceId: _id, ...local } = entry;
       const mediaChanged = "storedAudioBytes" in patch || "storedStemBytes" in patch;
       index.put(mediaChanged ? patchMedia(entry, patch) : { ...local, ...patch }, id);
       onWritten?.();

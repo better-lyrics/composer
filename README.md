@@ -116,11 +116,11 @@ Projects save as you go and every edit can be undone. If the browser still holds
 
 Every HTTPS preview at `*.dev.composer.betterlyrics.org` connects automatically to `https://composer.betterlyrics.org` in the same browser profile. **Only deploy trusted code to these hosts.** Any build there can read the entire main library, including local audio, stems and compatible cached models, and save preview projects and models on main without an access prompt.
 
-- Choose **Open from main** on a preview to open a separate copy with its media. A warning identifies projects last opened at another URL.
+- Shared projects appear alongside local projects in the library and project switcher. Hover over the warning triangle to see where a project came from. Opening it on a preview creates a separate copy with its audio and stems.
 - New and edited projects back up automatically. Revisit an older preview URL running this version to back up projects previously saved only there. Wait for backups to finish before closing the tab.
-- Open a **Preview copy** in the main library to keep that version. Later edits from the preview start a separate backup. Deleting a project on one site leaves copies on other sites intact.
+- Open a project marked with a warning triangle in the main library to keep that version. Later edits from the preview start a separate backup. Deleting a project on one site leaves copies on other sites intact.
 
-The main site must serve `/storage-bridge` before previews can connect. If sharing is unavailable, export a `.composer` file from the original URL. Keep the audio separately.
+The main site must serve `/storage-bridge` before previews can connect. If sharing fails, click the warning triangle in the header to retry. If it stays unavailable, export a `.composer` file from the original URL. Keep the audio separately.
 
 ## Standards
 

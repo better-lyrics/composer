@@ -1,10 +1,25 @@
 import { MAIN_ORIGIN, onPreview } from "@/lib/preview-storage/origins";
 import { BRIDGE, type StorageRequest, type StorageResults } from "@/lib/preview-storage/protocol";
 
-let frame: Window | null = null;
+let frame: Window | null | undefined;
 
-function setStorageFrame(target: Window | null): void {
+const subscribers = new Set<() => void>();
+
+function subscribeStorageFrame(listener: () => void) {
+  subscribers.add(listener);
+  return () => {
+    subscribers.delete(listener);
+  };
+}
+
+function storageConnection() {
+  if (frame) return "connected";
+  return frame === undefined && onPreview() ? "connecting" : "unavailable";
+}
+
+function setStorageFrame(target: Window | null | undefined): void {
   frame = target;
+  for (const notify of subscribers) notify();
 }
 
 function send(request: StorageRequest, port: MessagePort): void {
@@ -71,4 +86,4 @@ function storageRequest<T extends StorageRequest>(
   });
 }
 
-export { forwardModelRequests, setStorageFrame, storageRequest };
+export { forwardModelRequests, setStorageFrame, storageConnection, storageRequest, subscribeStorageFrame };

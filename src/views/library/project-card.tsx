@@ -8,6 +8,7 @@ import { IconButton } from "@/ui/icon-button";
 import { menuTriggerProps } from "@/ui/menu-trigger-props";
 import { ProgressBar } from "@/ui/progress-bar";
 import { ProjectArt } from "@/ui/projects/project-art";
+import { ProjectOrigin } from "@/ui/projects/project-origin";
 import { SyncedBadge } from "@/ui/projects/synced-badge";
 import { SelectCheckbox } from "@/ui/select-checkbox";
 import { cn } from "@/utils/cn";
@@ -55,6 +56,7 @@ const ProjectCardContent: React.FC<ProjectItemProps> = ({
       data-selected={isSelected || undefined}
       data-menu={isMenuOpen || undefined}
       onContextMenu={(event) => {
+        if (project.mainId) return;
         event.preventDefault();
         onOpenMenu(project.id, { kind: "point", x: event.clientX, y: event.clientY, within: event.currentTarget });
       }}
@@ -66,44 +68,44 @@ const ProjectCardContent: React.FC<ProjectItemProps> = ({
           size="card"
           className="group-data-selected/card:shadow-[0_0_0_2px_var(--color-composer-accent)]"
         />
-        <SelectCheckbox
-          label={`Select ${title}`}
-          checked={isSelected}
-          onToggle={(range) => onToggleSelect(project.id, range)}
-          className={cn("absolute top-2.5 left-2.5 z-2 pointer-events-auto checked:opacity-100", REVEAL_ON_CARD)}
-        />
-        {unison && (
-          <UnisonArtLink
-            project={project}
-            unison={unison}
-            className="absolute bottom-2 left-2 z-2 pointer-events-auto"
-          />
+        {!project.mainId && (
+          <>
+            <SelectCheckbox
+              label={`Select ${title}`}
+              checked={isSelected}
+              onToggle={(range) => onToggleSelect(project.id, range)}
+              className={cn("absolute top-2.5 left-2.5 z-2 pointer-events-auto checked:opacity-100", REVEAL_ON_CARD)}
+            />
+            {unison && (
+              <UnisonArtLink
+                project={project}
+                unison={unison}
+                className="absolute bottom-2 left-2 z-2 pointer-events-auto"
+              />
+            )}
+            <IconButton
+              variant="ghost"
+              label={`More actions for ${title}`}
+              icon={<IconDots aria-hidden="true" className="size-5" />}
+              {...menuTriggerProps(isMenuOpen)}
+              onClick={(event) => onOpenMenu(project.id, { kind: "element", element: event.currentTarget })}
+              className={cn(
+                "absolute top-2 right-2 z-2 pointer-events-auto bg-black/50 text-white hover:bg-black/70 hover:text-white group-data-menu/card:opacity-100",
+                REVEAL_ON_CARD,
+              )}
+            />
+          </>
         )}
-        <IconButton
-          variant="ghost"
-          label={`More actions for ${title}`}
-          icon={<IconDots aria-hidden="true" className="size-5" />}
-          {...menuTriggerProps(isMenuOpen)}
-          onClick={(event) => onOpenMenu(project.id, { kind: "element", element: event.currentTarget })}
-          className={cn(
-            "absolute top-2 right-2 z-2 pointer-events-auto bg-black/50 text-white hover:bg-black/70 hover:text-white group-data-menu/card:opacity-100",
-            REVEAL_ON_CARD,
-          )}
-        />
       </div>
       <div className="min-w-0">
         <button
           type="button"
           data-row-open
           onClick={() => onOpen(project.id)}
-          className="mt-0.5 block max-w-full truncate text-left font-medium text-composer-text cursor-pointer outline-none after:absolute after:inset-0 after:rounded-[inherit]"
+          className="mt-0.5 flex items-center gap-1.5 max-w-full text-left font-medium text-composer-text cursor-pointer outline-none after:absolute after:inset-0 after:rounded-[inherit]"
         >
-          {title}
-          {project.previewOrigin && (
-            <span className="ml-2 text-xs text-composer-accent-text" title={project.previewOrigin}>
-              Preview copy
-            </span>
-          )}
+          <span className="truncate">{title}</span>
+          <ProjectOrigin project={project} />
         </button>
         <div
           className={cn(
@@ -120,7 +122,7 @@ const ProjectCardContent: React.FC<ProjectItemProps> = ({
           <AudioStatusLabel project={project} compact />
         </span>
         <span className="flex shrink-0 items-center gap-2">
-          {unison && <UnisonCardChip project={project} unison={unison} />}
+          {!project.mainId && unison && <UnisonCardChip project={project} unison={unison} />}
           <CardProgressLabel project={project} compact={Boolean(unison && project.unisonLyricId)} />
         </span>
       </div>

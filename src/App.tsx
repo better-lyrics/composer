@@ -28,13 +28,11 @@ import { useVocalOnsetSnapPoints } from "@/hooks/useVocalOnsetSnapPoints";
 import { appQueryClient } from "@/lib/app-query-client";
 import { wireFrameLoop } from "@/lib/frame-loop-wiring";
 import { commitAllPendingDeletions } from "@/lib/pending-deletions";
-import { onPreview } from "@/lib/preview-storage/origins";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useUIStore } from "@/stores/ui";
 import { GuideCard } from "@/tour/guide-card";
 import { useTour } from "@/tour/use-tour";
-import { PreviewStorage } from "@/ui/projects/preview-storage";
 import { useRangePlayback } from "@/views/timeline/use-range-playback";
 import "@/tour/tour-theme.css";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -164,7 +162,6 @@ const AppShell: React.FC = () => {
   return (
     <div data-screen={screen} className="flex flex-col h-screen bg-composer-bg-dark text-composer-text">
       <MusicBrainzWarmup />
-      {onPreview() && <PreviewStorage />}
       <AppHeader
         screen={screen}
         onSettingsOpen={() => openSettings()}

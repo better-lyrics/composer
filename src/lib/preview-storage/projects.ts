@@ -96,7 +96,7 @@ function validateSnapshot({ project, audio, stems }: ProjectSnapshot): void {
 
 function writeCopy(
   tx: IDBTransaction,
-  origin: string | undefined,
+  source: { origin?: string; id: string },
   id: string,
   snapshot: ProjectSnapshot,
   previous?: ProjectIndexEntry,
@@ -110,10 +110,14 @@ function writeCopy(
     storedStemBytes: recordOnly ? previous?.storedStemBytes : storedStemBytes(stems),
   });
   tx.objectStore(PROJECT_RECORD_STORE_NAME).put(copy, id);
-  if (origin) {
-    index.previewOrigin = origin;
+  if (source.origin) {
+    index.previewOrigin = source.origin;
+    index.previewSourceId = source.id;
     index.mediaRevision = snapshot.mediaRevision;
-  } else index.previewBackedUp = true;
+  } else {
+    index.previewBackedUp = true;
+    index.copiedFrom = { id: source.id, mediaRevision: snapshot.mediaRevision };
+  }
   tx.objectStore(PROJECT_INDEX_STORE_NAME).put(index, id);
   if (recordOnly) return;
   const files = tx.objectStore(PROJECT_AUDIO_STORE_NAME);
@@ -147,7 +151,7 @@ async function savePreviewCopy(origin: string, localId: string, snapshot: Projec
         )
           throw new Error("A newer copy is already stored");
         const id = previous?.id ?? createProjectId();
-        writeCopy(tx, origin, id, snapshot, previous);
+        writeCopy(tx, { origin, id: snapshot.restoreId ?? localId }, id, snapshot, previous);
         if (!previous) state.put(id, key);
         savedId = id;
       } catch (error) {
@@ -164,10 +168,10 @@ async function savePreviewCopy(origin: string, localId: string, snapshot: Projec
   return savedId;
 }
 
-async function storeSelectedCopy(snapshot: ProjectSnapshot): Promise<string> {
+async function storeSelectedCopy(snapshot: ProjectSnapshot, mainId: string): Promise<string> {
   validateSnapshot(snapshot);
   const id = createProjectId();
-  await runTransaction(PROJECT_DATA_STORES, "readwrite", (tx) => writeCopy(tx, undefined, id, snapshot));
+  await runTransaction(PROJECT_DATA_STORES, "readwrite", (tx) => writeCopy(tx, { id: mainId }, id, snapshot));
   notifyProjectIndexChanged();
   return id;
 }

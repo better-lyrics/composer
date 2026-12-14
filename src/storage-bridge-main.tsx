@@ -2,6 +2,7 @@ import { handleModelRequest } from "@/lib/preview-storage/models";
 import { MAIN_ORIGIN, previewAlias } from "@/lib/preview-storage/origins";
 import { readSnapshot, savePreviewCopy } from "@/lib/preview-storage/projects";
 import { BRIDGE, LOG_PREFIX, type StorageRequest } from "@/lib/preview-storage/protocol";
+import { subscribeProjectChanges } from "@/lib/project-channel";
 import { listProjectIndex } from "@/lib/project-repository";
 
 async function handle(origin: string, request: StorageRequest, port: MessagePort) {
@@ -27,6 +28,11 @@ function startFrame(origin: string): void {
         port.postMessage({ error: "Main Composer storage unavailable" });
       })
       .finally(() => port.close());
+  });
+  const refresh = () => window.parent.postMessage({ bridge: BRIDGE, kind: "projects-changed" }, origin);
+  const stop = subscribeProjectChanges(refresh, refresh);
+  window.addEventListener("pagehide", (event) => {
+    if (!event.persisted) stop();
   });
   window.parent.postMessage({ bridge: BRIDGE, kind: "ready" }, origin);
 }
