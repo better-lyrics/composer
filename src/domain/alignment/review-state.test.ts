@@ -187,7 +187,17 @@ describe("alignmentBreakdown", () => {
     ).toBe(true);
 
     const personEdited = agentTimed.map((line, i) => (i === 0 ? nudged(line, 0.05) : line));
-    expect(alignmentBreakdown(personEdited, fingerprintsOf(SONG), [], agentTimings).lineStates).toBe("fauuuuuu");
+    expect(alignmentBreakdown(personEdited, fingerprintsOf(SONG), [], agentTimings).lineStates).toBe("Fauuuuuu");
+  });
+
+  it("distinguishes playback from a person's correction even when only an agent timed the lines", () => {
+    const lines = [SONG[0], SONG[1], nudged(SONG[2], 0.05)];
+    const result = alignmentBreakdown(lines, {}, [[16, 24]], fingerprintsOf(SONG));
+    expect(result).toEqual({
+      lineStates: "aAF",
+      counts: { untouched: 2, played: 1, fixed: 1, handSynced: 0 },
+      untouchedIds: new Set(["L1", "L2"]),
+    });
   });
 
   it("counts only lines the export writes", () => {

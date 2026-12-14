@@ -26,8 +26,8 @@ interface AlignmentBreakdown {
   counts: AlignmentCounts;
   untouchedIds: Set<string>;
   /**
-   * One letter per exported line, in order: h timed by hand, f auto-aligned then changed, u untouched, p untouched and
-   * played, a last timed by an agent (`agentTimings`).
+   * One letter per exported line, in order. Hand timing is h. Auto-align gives u (unplayed), p (played) or
+   * f (retimed by a person). The corresponding states for agent timing are a, A and F.
    */
   lineStates: string;
 }
@@ -105,23 +105,20 @@ function alignmentBreakdown(
     const bounds = exportedBounds(line, getSplitCharacter());
     if (!bounds) continue;
     const source = timingSource(line, alignedTimings, agentTimings);
-    if (source === "by-hand") {
-      counts.handSynced++;
-      states.push("h");
-    } else if (source === "auto-aligned-then-edited") {
-      counts.fixed++;
-      states.push("f");
-    } else if (source === "agent") {
-      // Counted with untouched lines so the build tag's counts keep meaning "not reviewed by a person".
-      counts.untouched++;
-      untouchedIds.add(line.id);
-      states.push("a");
-    } else {
+    const hasAgentTiming = agentTimings[line.id] !== undefined;
+    if (source === "agent" || source === "auto-aligned") {
       counts.untouched++;
       untouchedIds.add(line.id);
       const wasPlayed = heard(bounds.begin, bounds.end);
       if (wasPlayed) counts.played++;
-      states.push(wasPlayed ? "p" : "u");
+      if (source === "agent") states.push(wasPlayed ? "A" : "a");
+      else states.push(wasPlayed ? "p" : "u");
+    } else if (hasAgentTiming || source === "auto-aligned-then-edited") {
+      counts.fixed++;
+      states.push(hasAgentTiming ? "F" : "f");
+    } else {
+      counts.handSynced++;
+      states.push("h");
     }
   }
   return { counts, untouchedIds, lineStates: states.join("") };
