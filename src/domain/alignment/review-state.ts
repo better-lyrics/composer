@@ -106,7 +106,8 @@ function alignmentBreakdown(
     if (!bounds) continue;
     const source = timingSource(line, alignedTimings, agentTimings);
     const hasAgentTiming = agentTimings[line.id] !== undefined;
-    if (source === "agent" || source === "auto-aligned") {
+    // Matching an older Auto-align result can itself be a person's correction to the agent's timing.
+    if (source === "agent" || (source === "auto-aligned" && !hasAgentTiming)) {
       counts.untouched++;
       untouchedIds.add(line.id);
       const wasPlayed = heard(bounds.begin, bounds.end);

@@ -1,8 +1,9 @@
+import { pasteLines } from "@braccato/insync/commands/instance-rows";
 import { mainBounds } from "@braccato/insync/line-bounds";
 import { mainTrack } from "@braccato/insync/line-track";
 import { beforeEach, expect, it } from "vitest";
 import { playedRanges, restorePlayedRanges } from "@/audio/playback-ranges";
-import { alignmentReview, timingSource } from "@/domain/alignment/review-state";
+import { alignmentBreakdown, alignmentReview, timingSource } from "@/domain/alignment/review-state";
 import { timingVersion } from "@/domain/mcp/line-view";
 import { applySavedProject } from "@/lib/apply-saved-project";
 import { identifyAgent } from "@/lib/mcp/agent-identity";
@@ -16,6 +17,7 @@ import { currentSaveInput } from "@/lib/project-snapshot";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { createGroup, createLine } from "@/test/factories";
+import { fieldUpdates } from "@/test/field-updates";
 
 const project = useProjectStore.getState;
 let agentKey: string;
@@ -32,6 +34,24 @@ it("regression: undoing a second agent edit keeps the first timing unreviewed", 
   project().undo();
   const { lines, alignedTimings, agentTimings } = project();
   expect(timingSource(lines[0], alignedTimings, agentTimings)).toBe("agent");
+});
+
+it("regression: restoring Auto-align timing by hand after an agent edit differs from running Auto-align again", () => {
+  function exportedState() {
+    const { lines, alignedTimings, agentTimings } = project();
+    return alignmentBreakdown(lines, alignedTimings, [], agentTimings).lineStates;
+  }
+  project().restoreLyrics({ lines: [createLine({ id: "a", text: "stay", begin: 1, end: 2 })] });
+  project().recordAlignedTimings(["a"], null, new Map());
+  setLineTiming({ agentKey, lines: [{ lineId: "a", begin: 4, end: 5 }] });
+  const restore = pasteLines(fieldUpdates([{ id: "a", updates: { begin: 1, end: 2 } }]));
+  project().commit(restore);
+  expect(exportedState()).toBe("F");
+  project().undo();
+  expect(exportedState()).toBe("a");
+  project().commit(restore);
+  project().recordAlignedTimings(["a"], null, new Map());
+  expect(exportedState()).toBe("u");
 });
 
 it("regression: undoing a deletion restores the line's review note", () => {
