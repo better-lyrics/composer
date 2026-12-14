@@ -51,16 +51,16 @@ function storageRequest<T extends StorageRequest>(
     };
     signal?.addEventListener("abort", abort, { once: true });
     timer = setTimeout(abort, timeout);
-    port1.onmessage = ({ data }) => {
-      if (data.progress) {
+    port1.onmessage = ({ data: reply }) => {
+      if (reply.progress) {
         clearTimeout(timer);
         timer = setTimeout(abort, timeout);
-        progress?.(data.loaded, data.total);
+        progress?.(reply.loaded, reply.total);
         return;
       }
       finish();
-      if (data.error) reject(new Error(data.error));
-      else resolve(data.result);
+      if (reply.error) reject(new Error(reply.error));
+      else resolve(reply.result);
     };
     try {
       send(request, port2);

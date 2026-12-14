@@ -3,7 +3,7 @@ import { sharePreviewModels } from "@/lib/model-files";
 import { type BackupStatus, startPreviewBackups } from "@/lib/preview-storage/backups";
 import { setStorageFrame } from "@/lib/preview-storage/client";
 import { MAIN_ORIGIN } from "@/lib/preview-storage/origins";
-import { BRIDGE, BRIDGE_URL } from "@/lib/preview-storage/protocol";
+import { BRIDGE, BRIDGE_URL, LOG_PREFIX } from "@/lib/preview-storage/protocol";
 import { useAlignmentStore } from "@/stores/alignment";
 import { useSeparationStore } from "@/stores/separation";
 import { Button } from "@/ui/button";
@@ -39,7 +39,7 @@ const Connection: React.FC<{ reset: () => void }> = ({ reset }) => {
       setStorageFrame(target);
       stop = startPreviewBackups(setStatus);
       refreshModels();
-      void sharePreviewModels().catch((error) => console.warn("[PreviewStorage] model cache unavailable", error));
+      void sharePreviewModels().catch((error) => console.warn(LOG_PREFIX, "model cache unavailable", error));
     }
     window.addEventListener("message", onMessage);
     return () => {

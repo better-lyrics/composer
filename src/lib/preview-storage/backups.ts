@@ -1,9 +1,8 @@
-import type { ProjectIndexEntry } from "@/domain/project/index-entry";
 import { hiddenProjectIdsSnapshot } from "@/lib/pending-deletions";
-import { PROJECT_INDEX_STORE_NAME, runTransaction } from "@/lib/persistence-idb";
 import { getPersistenceSettled } from "@/lib/persistence-settled";
 import { storageRequest } from "@/lib/preview-storage/client";
-import { readSnapshot } from "@/lib/preview-storage/projects";
+import { markSnapshotBackedUp, readSnapshot } from "@/lib/preview-storage/projects";
+import { LOG_PREFIX } from "@/lib/preview-storage/protocol";
 import { subscribeProjectIndexChanges } from "@/lib/project-index-changes";
 import { listProjectIndex } from "@/lib/project-repository";
 
@@ -13,18 +12,10 @@ async function backUp(id: string, recordOnly: boolean, pending: Map<string, bool
   const snapshot = await readSnapshot(id, recordOnly);
   if (!snapshot || hiddenProjectIdsSnapshot().has(id)) return;
   const result = await storageRequest({ kind: "save", id, snapshot });
-  // Opening the previous backup on main makes the next save a new copy with all its media.
+  // Main needs a full snapshot after taking over a copy or when another tab changed its media.
   if (result === null && recordOnly) return backUp(id, false, pending);
   if (typeof result !== "string") throw new Error("Could not back up the project");
-  await runTransaction([PROJECT_INDEX_STORE_NAME], "readwrite", (tx) => {
-    const index = tx.objectStore(PROJECT_INDEX_STORE_NAME);
-    const request = index.get(id);
-    request.onsuccess = () => {
-      const entry = request.result as ProjectIndexEntry | undefined;
-      if (entry?.updatedAt === snapshot.project.savedAt && !pending.has(id))
-        index.put({ ...entry, previewBackedUp: true }, id);
-    };
-  });
+  if (!pending.has(id) && !(await markSnapshotBackedUp(id, snapshot))) pending.set(id, true);
 }
 
 function startPreviewBackups(report: (status: BackupStatus) => void) {
@@ -47,7 +38,7 @@ function startPreviewBackups(report: (status: BackupStatus) => void) {
         sent.add(id);
         failed.delete(id);
       } catch (error) {
-        console.error("[PreviewStorage] backup failed", error);
+        console.error(LOG_PREFIX, "backup failed", error);
         sent.delete(id);
         failed.add(id);
       }
@@ -77,7 +68,7 @@ function startPreviewBackups(report: (status: BackupStatus) => void) {
   const stop = subscribeProjectIndexChanges(queue);
   window.addEventListener("beforeunload", beforeUnload);
   resume().catch((error) => {
-    console.error("[PreviewStorage] cannot resume backups", error);
+    console.error(LOG_PREFIX, "cannot resume backups", error);
     if (!stopped) report("failed");
   });
   return () => {

@@ -9,7 +9,7 @@ import {
   runTransaction,
 } from "@/lib/persistence-idb";
 import { notifyProjectIndexChanged } from "@/lib/project-index-changes";
-import { patchIndexEntry } from "@/lib/project-index-write";
+import { patchIndexEntry, patchMedia } from "@/lib/project-index-write";
 import { whenProjectWritable } from "@/lib/project-tombstones";
 import type { SavedAudioFile } from "@/lib/saved-project";
 import { notifyStorageSignal } from "@/lib/storage-signals";
@@ -110,7 +110,7 @@ async function deleteCachedYouTubeAudio(shouldRemove: ProjectInUse): Promise<Aud
       const id = String(cursor.key);
       if (isCachedYouTubeAudio(entry) && shouldRemove(id)) {
         audio.delete(id);
-        cursor.update({ ...entry, storedAudioBytes: 0 });
+        cursor.update(patchMedia(entry, { storedAudioBytes: 0 }));
         removal.projects += 1;
         removal.bytes += entry.storedAudioBytes;
       }

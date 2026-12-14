@@ -22,6 +22,7 @@ interface ProjectSnapshot {
   audio?: File;
   stems?: SavedProjectStems;
   recordOnly?: boolean;
+  mediaRevision?: number;
 }
 
 async function readSnapshot(id: string, recordOnly = false): Promise<ProjectSnapshot | null> {
@@ -29,6 +30,7 @@ async function readSnapshot(id: string, recordOnly = false): Promise<ProjectSnap
   await runTransaction(PROJECT_DATA_STORES, "readonly", (tx) => {
     const audio = recordOnly ? null : tx.objectStore(PROJECT_AUDIO_STORE_NAME).get(id);
     const stems = recordOnly ? null : tx.objectStore(PROJECT_STEMS_STORE_NAME).get(id);
+    const index = tx.objectStore(PROJECT_INDEX_STORE_NAME).get(id);
     const record = tx.objectStore(PROJECT_RECORD_STORE_NAME).get(id);
     record.onsuccess = () => {
       if (!record.result) return;
@@ -40,6 +42,7 @@ async function readSnapshot(id: string, recordOnly = false): Promise<ProjectSnap
       }
       snapshot = {
         project: record.result,
+        mediaRevision: (index.result as ProjectIndexEntry | undefined)?.mediaRevision,
         recordOnly,
         audio: saved && new File([saved.data], saved.name, { type: saved.type }),
         stems: tracks,
@@ -47,6 +50,21 @@ async function readSnapshot(id: string, recordOnly = false): Promise<ProjectSnap
     };
   });
   return snapshot;
+}
+
+async function markSnapshotBackedUp(id: string, snapshot: ProjectSnapshot): Promise<boolean> {
+  let current = true;
+  await runTransaction([PROJECT_INDEX_STORE_NAME], "readwrite", (tx) => {
+    const index = tx.objectStore(PROJECT_INDEX_STORE_NAME);
+    const request = index.get(id);
+    request.onsuccess = () => {
+      const entry = request.result as ProjectIndexEntry | undefined;
+      if (!entry || entry.previewBackedUp) return;
+      current = entry.updatedAt === snapshot.project.savedAt && entry.mediaRevision === snapshot.mediaRevision;
+      if (current) index.put({ ...entry, previewBackedUp: true }, id);
+    };
+  });
+  return current;
 }
 
 function validateSnapshot({ project, audio, stems }: ProjectSnapshot): void {
@@ -86,8 +104,10 @@ function writeCopy(
     storedStemBytes: recordOnly ? previous?.storedStemBytes : storedStemBytes(stems),
   });
   tx.objectStore(PROJECT_RECORD_STORE_NAME).put(copy, id);
-  if (origin) index.previewOrigin = origin;
-  else index.previewBackedUp = true;
+  if (origin) {
+    index.previewOrigin = origin;
+    index.mediaRevision = snapshot.mediaRevision;
+  } else index.previewBackedUp = true;
   tx.objectStore(PROJECT_INDEX_STORE_NAME).put(index, id);
   if (recordOnly) return;
   const files = tx.objectStore(PROJECT_AUDIO_STORE_NAME);
@@ -110,9 +130,13 @@ async function savePreviewCopy(origin: string, localId: string, snapshot: Projec
     const write = (entry?: ProjectIndexEntry) => {
       try {
         const previous = entry?.previewOrigin === origin ? entry : undefined;
-        if (previous && previous.updatedAt > snapshot.project.savedAt)
+        if (snapshot.recordOnly && (!previous || previous.mediaRevision !== snapshot.mediaRevision)) return;
+        if (
+          previous &&
+          (previous.updatedAt > snapshot.project.savedAt ||
+            (previous.mediaRevision ?? 0) > (snapshot.mediaRevision ?? 0))
+        )
           throw new Error("A newer copy is already stored");
-        if (!previous && snapshot.recordOnly) return;
         const id = previous?.id ?? createProjectId();
         writeCopy(tx, origin, id, snapshot, previous);
         if (!previous) state.put(id, key);
@@ -140,4 +164,4 @@ async function storeSelectedCopy(snapshot: ProjectSnapshot): Promise<string> {
 }
 
 export type { ProjectSnapshot };
-export { readSnapshot, savePreviewCopy, storeSelectedCopy };
+export { markSnapshotBackedUp, readSnapshot, savePreviewCopy, storeSelectedCopy };

@@ -14,6 +14,7 @@ import {
   modelFileName,
 } from "@/domain/models/model-files";
 import { storageRequest } from "@/lib/preview-storage/client";
+import { LOG_PREFIX } from "@/lib/preview-storage/protocol";
 import { notifyStorageSignal } from "@/lib/storage-signals";
 import { useAlignmentStore } from "@/stores/alignment";
 import { useBeatDetectionStore } from "@/stores/beat-detection";
@@ -81,7 +82,7 @@ async function sharePreviewModel(cache: Cache, request: Request): Promise<void> 
   if ((await storageRequest({ kind: "model", action: "offer", url })) !== true) return;
   const file = await (await cache.match(request))?.blob();
   if (file && !(await storageRequest({ kind: "model", action: "store", url, file })))
-    console.warn("[PreviewStorage] model remains local", url);
+    console.warn(LOG_PREFIX, "model remains local", url);
 }
 
 async function sharePreviewModels(): Promise<void> {
@@ -92,7 +93,7 @@ async function sharePreviewModels(): Promise<void> {
       // react-doctor-disable-next-line react-doctor/async-await-in-loop -- checksum verification can hold hundreds of MB per model in memory
       await sharePreviewModel(cache, request);
     } catch (error) {
-      console.warn("[PreviewStorage] could not share cached model", error);
+      console.warn(LOG_PREFIX, "could not share cached model", error);
     }
   }
 }

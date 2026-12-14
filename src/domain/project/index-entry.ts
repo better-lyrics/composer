@@ -20,6 +20,7 @@ type ProjectAudioKind = "none" | "file" | "youtube";
 interface ProjectIndexEntry {
   previewOrigin?: string;
   previewBackedUp?: boolean;
+  mediaRevision?: number;
   id: string;
   title: string;
   artists: string[];

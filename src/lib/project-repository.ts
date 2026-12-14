@@ -157,6 +157,7 @@ async function saveProjectRecordWithAudio(id: string, project: StoredProject, au
       writeIndexEntry(tx, {
         id,
         project,
+        audioBytes: audio?.size,
         onFirstEntry: () => {
           createdFirstEntry = true;
         },

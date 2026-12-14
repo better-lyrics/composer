@@ -2,6 +2,7 @@ import type { ProjectIndexEntry } from "@/domain/project/index-entry";
 import { MAIN_ORIGIN } from "@/lib/preview-storage/origins";
 import type { ProjectSnapshot } from "@/lib/preview-storage/projects";
 
+const LOG_PREFIX = "[PreviewStorage]";
 const BRIDGE_URL = `${MAIN_ORIGIN}/storage-bridge`;
 const BRIDGE = "composer-storage-v2";
 
@@ -24,4 +25,4 @@ interface StorageResults {
 }
 
 export type { ModelBackup, ModelRequest, StorageRequest, StorageResults };
-export { BRIDGE, BRIDGE_URL };
+export { BRIDGE, BRIDGE_URL, LOG_PREFIX };

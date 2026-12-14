@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { displayArtists, displayTitle } from "@/domain/project/display-title";
 import type { ProjectIndexEntry } from "@/domain/project/index-entry";
@@ -14,6 +15,7 @@ import { Modal } from "@/ui/modal";
 import { EDITOR_PATH } from "@/utils/app-routes";
 import { formatShortDate } from "@/utils/format-relative-time";
 
+const LOG_PREFIX = "[PreviewAccess]";
 const PAGE_SIZE = 6;
 
 interface ProjectPickerProps {
@@ -90,17 +92,20 @@ const ProjectPicker: React.FC<ProjectPickerProps> = ({ entries, busy, openCopy }
 };
 
 const PreviewAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const [entries, setEntries] = useState<ProjectIndexEntry[]>();
+  const {
+    data: entries,
+    isError,
+    isPending,
+  } = useQuery({
+    queryKey: ["preview-storage", "projects"],
+    queryFn: ({ signal }) => storageRequest({ kind: "list" }, signal),
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 0,
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  useEffect(() => {
-    storageRequest({ kind: "list" }).then(setEntries, (err) => {
-      console.error("[PreviewAccess] cannot list projects", err);
-      setError("Couldn’t load projects from main. Close and try again.");
-    });
-  }, []);
   const openCopy = async (entry: ProjectIndexEntry) => {
     setBusy(true);
     setError("");
@@ -114,7 +119,7 @@ const PreviewAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       onClose();
       warnPreviewCopy(entry.previewOrigin ?? MAIN_ORIGIN);
     } catch (err) {
-      console.error("[PreviewAccess] unable to open a copy", err);
+      console.error(LOG_PREFIX, "unable to open a copy", err);
       setBusy(false);
       setError("Couldn’t open a copy. The original is unchanged.");
     }
@@ -134,7 +139,8 @@ const PreviewAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       </p>
       {entries && <ProjectPicker entries={entries} busy={busy} openCopy={openCopy} />}
       {error && <p role="alert">{error}</p>}
-      {!entries && !error && (
+      {isError && <p role="alert">Couldn’t load projects from main. Close and try again.</p>}
+      {isPending && (
         <p className="text-sm" role="status">
           Loading projects…
         </p>

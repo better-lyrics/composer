@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { savePreviewCopy, storeSelectedCopy } from "@/lib/preview-storage/projects";
-import { loadProjectAudio } from "@/lib/project-audio";
+import { markSnapshotBackedUp, readSnapshot, savePreviewCopy, storeSelectedCopy } from "@/lib/preview-storage/projects";
+import { loadProjectAudio, saveProjectAudio } from "@/lib/project-audio";
 import {
   listProjectIndex,
   loadProjectIndexEntry,
@@ -37,4 +37,14 @@ it("does not back up a freshly opened main project again on reload, but backs up
   expect((await loadProjectIndexEntry(id))?.previewBackedUp).toBe(true);
   await saveProjectRecord(id, storedProject(songTitled("Edited")));
   expect((await loadProjectIndexEntry(id))?.previewBackedUp).toBeFalsy();
+});
+
+it("regression: a late backup cannot mark another tab’s replacement audio as saved", async () => {
+  await saveProjectRecord("a", storedProject());
+  await saveProjectAudio("a", createAudioFile("first.wav"));
+  const snapshot = await readSnapshot("a");
+  if (!snapshot) throw new Error("Missing snapshot");
+  await saveProjectAudio("a", createAudioFile("second.wav"));
+  await markSnapshotBackedUp("a", snapshot);
+  expect((await loadProjectIndexEntry("a"))?.previewBackedUp).toBeFalsy();
 });

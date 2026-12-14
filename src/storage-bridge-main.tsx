@@ -1,7 +1,7 @@
 import { handleModelRequest } from "@/lib/preview-storage/models";
 import { MAIN_ORIGIN, previewAlias } from "@/lib/preview-storage/origins";
 import { readSnapshot, savePreviewCopy } from "@/lib/preview-storage/projects";
-import { BRIDGE, type StorageRequest } from "@/lib/preview-storage/protocol";
+import { BRIDGE, LOG_PREFIX, type StorageRequest } from "@/lib/preview-storage/protocol";
 import { listProjectIndex } from "@/lib/project-repository";
 
 async function handle(origin: string, request: StorageRequest, port: MessagePort) {
@@ -23,7 +23,7 @@ function startFrame(origin: string): void {
         port.postMessage({ result }, result instanceof ArrayBuffer ? [result] : []);
       })
       .catch((error) => {
-        console.error("[PreviewStorage] request failed", error);
+        console.error(LOG_PREFIX, "request failed", error);
         port.postMessage({ error: "Main Composer storage unavailable" });
       })
       .finally(() => port.close());
