@@ -42,6 +42,7 @@ function startPreviewBackups(report: (status: BackupStatus) => void) {
       if (stopped) return;
       pending.delete(id);
       try {
+        // react-doctor-disable-next-line react-doctor/async-await-in-loop -- edits can requeue this id while its previous snapshot is saving
         await backUp(id, !media && sent.has(id), pending);
         sent.add(id);
         failed.delete(id);

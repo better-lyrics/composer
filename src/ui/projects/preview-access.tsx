@@ -16,13 +16,83 @@ import { formatShortDate } from "@/utils/format-relative-time";
 
 const PAGE_SIZE = 6;
 
-const PreviewAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const [entries, setEntries] = useState<ProjectIndexEntry[]>();
+interface ProjectPickerProps {
+  entries: ProjectIndexEntry[];
+  busy: boolean;
+  openCopy: (entry: ProjectIndexEntry) => void;
+}
+
+const ProjectPicker: React.FC<ProjectPickerProps> = ({ entries, busy, openCopy }) => {
   const [query, search] = useState("");
   const [offset, setOffset] = useState(0);
+  const [now] = useState(Date.now);
+  const projects = recentProjects(entries, { query, limit: offset + PAGE_SIZE + 1, excludeId: undefined });
+  if (!entries.length)
+    return (
+      <p role="status" className="text-sm">
+        No projects on main yet.
+      </p>
+    );
+  return (
+    <>
+      <input
+        type="search"
+        aria-label="Search projects"
+        value={query}
+        disabled={busy}
+        onChange={(e) => {
+          setOffset(0);
+          search(e.target.value);
+        }}
+        placeholder="Search projects"
+        className="w-full rounded-lg p-2 bg-(--layer-2) text-sm"
+      />
+      <div>
+        {projects.slice(offset, offset + PAGE_SIZE).map((entry) => (
+          <Button
+            variant="ghost"
+            key={entry.id}
+            disabled={busy}
+            onClick={() => openCopy(entry)}
+            className="w-full h-12 justify-between text-left text-composer-text"
+          >
+            <span className="min-w-0">
+              <span className="block truncate">{displayTitle(entry.title)}</span>
+              <span className="block text-xs text-(--muted) truncate">
+                {displayArtists(entry.artists)} · {new URL(entry.previewOrigin ?? MAIN_ORIGIN).host}
+              </span>
+            </span>
+            <span className="shrink-0 text-xs text-(--muted)">{formatShortDate(entry.updatedAt, now)}</span>
+          </Button>
+        ))}
+        {(offset > 0 || projects.length > PAGE_SIZE) && (
+          <div className="flex justify-between mt-2">
+            <Button size="sm" disabled={busy || offset === 0} onClick={() => setOffset(offset - PAGE_SIZE)}>
+              Previous
+            </Button>
+            <Button
+              size="sm"
+              disabled={busy || projects.length <= offset + PAGE_SIZE}
+              onClick={() => setOffset(offset + PAGE_SIZE)}
+            >
+              Next
+            </Button>
+          </div>
+        )}
+      </div>
+      {!projects.length && (
+        <p role="status" className="text-sm">
+          No matching projects
+        </p>
+      )}
+    </>
+  );
+};
+
+const PreviewAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const [entries, setEntries] = useState<ProjectIndexEntry[]>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [now] = useState(Date.now);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -31,7 +101,6 @@ const PreviewAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       setError("Couldn’t load projects from main. Close and try again.");
     });
   }, []);
-  const projects = recentProjects(entries ?? [], { query, limit: offset + PAGE_SIZE + 1, excludeId: undefined });
   const openCopy = async (entry: ProjectIndexEntry) => {
     setBusy(true);
     setError("");
@@ -63,68 +132,16 @@ const PreviewAccess: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       <p className="text-sm text-(--label)">
         Open a copy with audio and stems. Preview edits are backed up separately on the main site.
       </p>
-      {entries && entries.length > 0 && (
-        <>
-          <input
-            type="search"
-            aria-label="Search projects"
-            value={query}
-            disabled={busy}
-            onChange={(e) => {
-              setOffset(0);
-              search(e.target.value);
-            }}
-            placeholder="Search projects"
-            className="w-full rounded-lg p-2 bg-(--layer-2) text-sm"
-          />
-          <div>
-            {projects.slice(offset, offset + PAGE_SIZE).map((entry) => (
-              <Button
-                variant="ghost"
-                key={entry.id}
-                disabled={busy}
-                onClick={() => openCopy(entry)}
-                className="w-full h-12 justify-between text-left text-composer-text"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate">{displayTitle(entry.title)}</span>
-                  <span className="block text-xs text-(--muted) truncate">
-                    {displayArtists(entry.artists)} · {new URL(entry.previewOrigin ?? MAIN_ORIGIN).host}
-                  </span>
-                </span>
-                <span className="shrink-0 text-xs text-(--muted)">{formatShortDate(entry.updatedAt, now)}</span>
-              </Button>
-            ))}
-            {(offset > 0 || projects.length > PAGE_SIZE) && (
-              <div className="flex justify-between mt-2">
-                <Button size="sm" disabled={busy || offset === 0} onClick={() => setOffset(offset - PAGE_SIZE)}>
-                  Previous
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={busy || projects.length <= offset + PAGE_SIZE}
-                  onClick={() => setOffset(offset + PAGE_SIZE)}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-          </div>
-        </>
-      )}
-      {error ? (
-        <p role="alert">{error}</p>
-      ) : (
+      {entries && <ProjectPicker entries={entries} busy={busy} openCopy={openCopy} />}
+      {error && <p role="alert">{error}</p>}
+      {!entries && !error && (
         <p className="text-sm" role="status">
-          {busy
-            ? "Opening copy…"
-            : !entries
-              ? "Loading projects…"
-              : !entries.length
-                ? "No projects on main yet."
-                : !projects.length
-                  ? "No matching projects"
-                  : null}
+          Loading projects…
+        </p>
+      )}
+      {busy && (
+        <p className="text-sm" role="status">
+          Opening copy…
         </p>
       )}
     </Modal>

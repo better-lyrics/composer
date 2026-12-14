@@ -56,6 +56,7 @@ const Connection: React.FC<{ reset: () => void }> = ({ reset }) => {
         ref={iframe}
         hidden
         title="Composer storage"
+        sandbox="allow-scripts allow-same-origin"
         src={`${BRIDGE_URL}#${params}`}
         referrerPolicy="no-referrer"
       />

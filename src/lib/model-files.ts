@@ -76,16 +76,21 @@ function modelKindBusy(kind: ModelKind): boolean {
 
 // -- Writes -------------------------------------------------------------------
 
+async function sharePreviewModel(cache: Cache, request: Request): Promise<void> {
+  const url = request.url;
+  if ((await storageRequest({ kind: "model", action: "offer", url })) !== true) return;
+  const file = await (await cache.match(request))?.blob();
+  if (file && !(await storageRequest({ kind: "model", action: "store", url, file })))
+    console.warn("[PreviewStorage] model remains local", url);
+}
+
 async function sharePreviewModels(): Promise<void> {
   if (typeof caches === "undefined") return;
   const cache = await caches.open(MODEL_CACHE_NAME);
   for (const request of await cache.keys()) {
-    const url = request.url;
     try {
-      if ((await storageRequest({ kind: "model", action: "offer", url })) !== true) continue;
-      const file = await (await cache.match(request))?.blob();
-      if (file && !(await storageRequest({ kind: "model", action: "store", url, file })))
-        console.warn("[PreviewStorage] model remains local", url);
+      // react-doctor-disable-next-line react-doctor/async-await-in-loop -- checksum verification can hold hundreds of MB per model in memory
+      await sharePreviewModel(cache, request);
     } catch (error) {
       console.warn("[PreviewStorage] could not share cached model", error);
     }
