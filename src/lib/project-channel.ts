@@ -39,15 +39,32 @@ function announceProjectsDeleted(ids: readonly string[]): void {
   senderChannel.postMessage(message);
 }
 
-function subscribeProjectsDeleted(listener: (ids: string[]) => void): () => void {
+function announcePreviewBackup(): void {
+  if (typeof BroadcastChannel === "undefined") return;
+  senderChannel ??= new BroadcastChannel(PROJECT_CHANNEL_NAME);
+  senderChannel.postMessage("preview-backup");
+}
+
+function subscribeProjectChanges(onDeleted: (ids: string[]) => void, onBackup?: () => void): () => void {
   if (typeof BroadcastChannel === "undefined") return () => undefined;
   const channel = new BroadcastChannel(PROJECT_CHANNEL_NAME);
   channel.onmessage = (event: MessageEvent<unknown>) => {
-    if (isProjectsDeletedMessage(event.data) && event.data.sender !== TAB_ID) listener(event.data.ids);
+    if (event.data === "preview-backup") onBackup?.();
+    if (isProjectsDeletedMessage(event.data) && event.data.sender !== TAB_ID) onDeleted(event.data.ids);
   };
   return () => channel.close();
 }
 
+function subscribeProjectsDeleted(listener: (ids: string[]) => void): () => void {
+  return subscribeProjectChanges(listener);
+}
+
 // -- Exports ------------------------------------------------------------------
 
-export { PROJECT_CHANNEL_NAME, announceProjectsDeleted, subscribeProjectsDeleted };
+export {
+  announcePreviewBackup,
+  announceProjectsDeleted,
+  PROJECT_CHANNEL_NAME,
+  subscribeProjectChanges,
+  subscribeProjectsDeleted,
+};

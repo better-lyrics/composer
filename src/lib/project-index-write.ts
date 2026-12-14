@@ -109,7 +109,9 @@ function patchIndexEntry(tx: IDBTransaction, id: string, patch: IndexPatch, onWr
   request.onsuccess = () => {
     const entry = request.result as ProjectIndexEntry | undefined;
     if (entry) {
-      index.put({ ...entry, ...patch }, id);
+      const { previewOrigin: _preview, ...local } = entry;
+      if ("storedAudioBytes" in patch || "storedStemBytes" in patch) delete local.previewBackedUp;
+      index.put({ ...local, ...patch }, id);
       onWritten?.();
     }
   };

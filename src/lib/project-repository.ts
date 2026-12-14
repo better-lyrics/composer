@@ -106,7 +106,7 @@ function writeProjectRecord(
       });
     });
   }).then(() => {
-    notifyProjectIndexChanged();
+    notifyProjectIndexChanged(id);
     if (createdFirstEntry) protectStorageForFirstProject();
   });
 }
@@ -163,7 +163,7 @@ async function saveProjectRecordWithAudio(id: string, project: StoredProject, au
       });
     });
   });
-  notifyProjectIndexChanged();
+  notifyProjectIndexChanged(id, true);
   if (createdFirstEntry) protectStorageForFirstProject();
   if (saved) notifyStorageSignal("media-stored");
 }
@@ -195,7 +195,7 @@ function updateProjectRecord(id: string, update: ProjectUpdate): Promise<void> {
         writeIndexEntry(tx, { id, project: next });
       };
     });
-  }).then(notifyProjectIndexChanged);
+  }).then(() => notifyProjectIndexChanged(id));
 }
 
 // -- Index --------------------------------------------------------------------

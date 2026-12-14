@@ -4,21 +4,22 @@ const LOG_PREFIX = "[ProjectIndexChanges]";
 
 // -- Module state ---------------------------------------------------------------
 
-const listeners = new Set<() => void>();
+type Listener = (id?: string, mediaChanged?: boolean) => void;
+const listeners = new Set<Listener>();
 
 // -- Public API ---------------------------------------------------------------
 
-function notifyProjectIndexChanged(): void {
+function notifyProjectIndexChanged(id?: string, mediaChanged = false): void {
   for (const listener of listeners) {
     try {
-      listener();
+      listener(id, mediaChanged);
     } catch (error) {
       console.error(LOG_PREFIX, "an index change listener failed", error);
     }
   }
 }
 
-function subscribeProjectIndexChanges(listener: () => void): () => void {
+function subscribeProjectIndexChanges(listener: Listener): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
