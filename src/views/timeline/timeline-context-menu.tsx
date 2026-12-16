@@ -16,6 +16,7 @@ import { Menu, type MenuAnchor, MenuItem, MenuLabel, MenuRadioItem, MenuSeparato
 import { SingerTag } from "@/ui/singer-tag";
 import { getSplitCharacter } from "@/utils/split-character";
 import { CopyCutMenuItems, PasteHereMenuItem } from "@/views/timeline/clipboard-menu-items";
+import { ExpressionMenu, ExpressionMenuItem } from "@/views/timeline/expression-menu";
 import {
   loopSelection,
   playSelection,
@@ -175,6 +176,7 @@ function WordMenuSection({ targets, clearContextMenu, target }: SectionProps & {
   const { handleToggleExplicit, handleDeleteWord } = actions;
   const { handleSplitIntoWords, handleAutoAlign } = useLineMenuActions(targets, clearContextMenu);
   const word = toAddress(target);
+  if (target.expression) return <ExpressionMenu address={word} />;
   const playedWords = clickedSelectionCount === null ? [word] : selectedWords;
   const noun =
     clickedSelectionCount !== null && clickedSelectionCount > 1 ? pluralize(clickedSelectionCount, "word") : "word";
@@ -189,6 +191,7 @@ function WordMenuSection({ targets, clearContextMenu, target }: SectionProps & {
         clearContextMenu={clearContextMenu}
       />
       <WordEditMenuItems targets={targets} actions={actions} />
+      {playedWords.length === 1 && <ExpressionMenuItem address={word} />}
       {splitIntoWordsInfo && (
         <>
           <MenuSeparator />

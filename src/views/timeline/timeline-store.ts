@@ -20,7 +20,7 @@ import {
 // -- Types ---------------------------------------------------------------------
 
 type ContextMenuTarget =
-  | ({ kind: "word" } & SyllableAddress)
+  | ({ kind: "word"; expression?: true } & SyllableAddress)
   | { kind: "track"; lineId: string; lineIndex: number; time: number; type: "word" | "bg" }
   | { kind: "gutter"; lineId: string; lineIndex: number }
   | { kind: "group-banner"; groupId: string; instanceIdx: number; source: "gutter" | "banner" };

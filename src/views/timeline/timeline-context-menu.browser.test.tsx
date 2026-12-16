@@ -53,6 +53,18 @@ describe("TimelineContextMenu", () => {
     expect(useTimelineStore.getState().contextMenu).toBeNull();
   });
 
+  it("adds a vocal cue to one timed syllable", async () => {
+    const line = createLine({ words: [createWord({ text: "Stay", begin: 0, end: 1 })] });
+    useProjectStore.setState({ lines: [line] });
+    openWordContextMenu(line.id);
+    await render(<TimelineContextMenu />);
+    findButton(/Vocal expression/)?.click();
+    await expect.poll(() => findButton(/Stretch/) !== undefined).toBe(true);
+    findButton(/Stretch/)?.click();
+    const word = roleWords(useProjectStore.getState().lines[0], "main")?.[0];
+    expect(word?.passthrough?.attrs).toContainEqual(["bl:stretch", "0:0 0.45:1 1:0"]);
+  });
+
   it("toggles word explicit flag when the 'Mark explicit' action is invoked", async () => {
     const line = createLine({
       words: [createWord({ text: "darn", begin: 0, end: 1 })],
