@@ -26,6 +26,7 @@ interface IndexViewFields {
 }
 
 interface IndexEntryContext {
+  restoreId?: string;
   // The loaded lines the record was saved from, so the entry never reads the saved lines back.
   lines?: readonly LyricLine[];
   view?: IndexViewFields;
@@ -34,6 +35,7 @@ interface IndexEntryContext {
 interface IndexEntryWrite extends IndexEntryContext {
   id: string;
   project: StoredProject;
+  audioBytes?: number;
   onFirstEntry?: () => void;
 }
 
@@ -71,7 +73,10 @@ function carriedIndexFields(entry: ProjectIndexEntry): IndexCarriedFields {
 
 // -- Writing ------------------------------------------------------------------
 
-function writeIndexEntry(tx: IDBTransaction, { id, project, lines, view = {}, onFirstEntry }: IndexEntryWrite): void {
+function writeIndexEntry(
+  tx: IDBTransaction,
+  { id, project, lines, view = {}, restoreId, audioBytes, onFirstEntry }: IndexEntryWrite,
+): void {
   const lyricLines = lines ?? storedLyricLines(project.lines);
   const index = tx.objectStore(PROJECT_INDEX_STORE_NAME);
   const previous = index.get(id);
@@ -81,7 +86,10 @@ function writeIndexEntry(tx: IDBTransaction, { id, project, lines, view = {}, on
       const carried = carriedIndexFields(entry);
       const lastTab = view.lastTab ?? carried.lastTab;
       const textVariant = view.textVariant ?? carried.textVariant;
-      index.put(indexEntryForProject(id, project, lyricLines, { ...carried, lastTab, textVariant }), id);
+      const next = indexEntryForProject(id, project, lyricLines, { ...carried, lastTab, textVariant });
+      if (entry.restoreId) next.restoreId = entry.restoreId;
+      if (entry.mediaRevision !== undefined) next.mediaRevision = entry.mediaRevision;
+      index.put(audioBytes === undefined ? next : patchMedia(next, { storedAudioBytes: audioBytes }), id);
       return;
     }
     const count = index.count();
@@ -96,11 +104,25 @@ function writeIndexEntry(tx: IDBTransaction, { id, project, lines, view = {}, on
           openedAt: project.savedAt,
           ...view,
         };
-        index.put(indexEntryForProject(id, project, lyricLines, carried), id);
+        const next = indexEntryForProject(id, project, lyricLines, carried);
+        if (restoreId) next.restoreId = restoreId;
+        index.put(next, id);
         if (count.result === 0) onFirstEntry?.();
       };
     };
   };
+}
+
+// Media writes can replace a file without changing its size or the project timestamp.
+function patchMedia(entry: ProjectIndexEntry, patch: IndexPatch): ProjectIndexEntry {
+  const {
+    previewOrigin: _preview,
+    previewSourceId: _id,
+    copiedFrom: _source,
+    previewBackedUp: _saved,
+    ...local
+  } = entry;
+  return { ...local, ...patch, mediaRevision: (entry.mediaRevision ?? 0) + 1 };
 }
 
 function patchIndexEntry(tx: IDBTransaction, id: string, patch: IndexPatch, onWritten?: () => void): void {
@@ -109,7 +131,9 @@ function patchIndexEntry(tx: IDBTransaction, id: string, patch: IndexPatch, onWr
   request.onsuccess = () => {
     const entry = request.result as ProjectIndexEntry | undefined;
     if (entry) {
-      index.put({ ...entry, ...patch }, id);
+      const { previewOrigin: _preview, previewSourceId: _id, ...local } = entry;
+      const mediaChanged = "storedAudioBytes" in patch || "storedStemBytes" in patch;
+      index.put(mediaChanged ? patchMedia(entry, patch) : { ...local, ...patch }, id);
       onWritten?.();
     }
   };
@@ -118,4 +142,4 @@ function patchIndexEntry(tx: IDBTransaction, id: string, patch: IndexPatch, onWr
 // -- Exports ------------------------------------------------------------------
 
 export type { IndexEntryContext, IndexPatch, IndexViewFields };
-export { indexEntryForProject, patchIndexEntry, writeIndexEntry };
+export { indexEntryForProject, patchIndexEntry, patchMedia, writeIndexEntry };

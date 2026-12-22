@@ -1,4 +1,5 @@
 import type { Bounds } from "@braccato/insync/word-bounds";
+import { MAIN_ORIGIN, previewAlias } from "@/lib/preview-storage/origins";
 
 // -- Interfaces ----------------------------------------------------------------
 
@@ -52,11 +53,10 @@ const PARENT_ORIGIN_PARAM = "parent";
 // preview's animation work leaves the Timeline's main thread. workers.dev is on the
 // Public Suffix List, so it is a different site from betterlyrics.org.
 const FRAME_ORIGIN_BY_APP_ORIGIN: Readonly<Record<string, string>> = {
-  "https://composer.betterlyrics.org": "https://composer.boidushyabhattacharya.workers.dev",
+  [MAIN_ORIGIN]: "https://composer.boidushyabhattacharya.workers.dev",
 };
 
 // Branch previews: <alias>.dev.composer.betterlyrics.org is also served at <alias>-composer.<subdomain>.workers.dev.
-const PREVIEW_DEPLOYMENT_HOST_SUFFIX = ".dev.composer.betterlyrics.org";
 const PREVIEW_DEPLOYMENT_FRAME_HOST_SUFFIX = "-composer.boidushyabhattacharya.workers.dev";
 
 const SWAPPED_LOCAL_HOSTS: Readonly<Record<string, string>> = { localhost: "127.0.0.1", "127.0.0.1": "localhost" };
@@ -73,10 +73,8 @@ function swappedLocalOrigin(origin: string): string | null {
 }
 
 function previewDeploymentFrameOrigin(origin: string): string | null {
-  const { protocol, hostname } = new URL(origin);
-  if (protocol !== "https:" || !hostname.endsWith(PREVIEW_DEPLOYMENT_HOST_SUFFIX)) return null;
-  const alias = hostname.slice(0, -PREVIEW_DEPLOYMENT_HOST_SUFFIX.length);
-  return alias && !alias.includes(".") ? `https://${alias}${PREVIEW_DEPLOYMENT_FRAME_HOST_SUFFIX}` : null;
+  const alias = previewAlias(origin);
+  return alias ? `https://${alias}${PREVIEW_DEPLOYMENT_FRAME_HOST_SUFFIX}` : null;
 }
 
 function previewFrameOrigin(appOrigin: string): string | null {

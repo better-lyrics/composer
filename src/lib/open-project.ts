@@ -8,7 +8,15 @@ import {
   openProjectIdSnapshot,
 } from "@/lib/open-project-session";
 import { buildSavedProject } from "@/lib/persistence";
-import { cancelPendingSave, flushBeforeLeaving, flushPendingSaveQuietly, holdSaves } from "@/lib/persistence-debounce";
+import {
+  cancelPendingSave,
+  flushBeforeLeaving,
+  flushPendingSave,
+  flushPendingSaveQuietly,
+  holdSaves,
+} from "@/lib/persistence-debounce";
+import { storageRequest } from "@/lib/preview-storage/client";
+import { storeSelectedCopy } from "@/lib/preview-storage/projects";
 import { saveProjectAudio } from "@/lib/project-audio";
 import {
   createProjectId,
@@ -117,6 +125,19 @@ async function restoreOpenProject(): Promise<void> {
 
 async function isOpenable(id: string, payload: RestorePayload): Promise<boolean> {
   return hasStoredProject(payload) && !(await isProjectDeleted(id));
+}
+
+async function openSharedProject(mainId: string): Promise<boolean> {
+  const request = ++latestRequest;
+  const snapshot = await storageRequest({ kind: "load", id: mainId });
+  if (request !== latestRequest) return false;
+  if (!snapshot) throw new Error("Project no longer available");
+  await flushPendingSave();
+  if (request !== latestRequest) return false;
+  const id = await storeSelectedCopy(snapshot, mainId);
+  if (request !== latestRequest) return false;
+  await openProject(id);
+  return id === openProjectIdSnapshot();
 }
 
 async function openProject(id: string): Promise<void> {
@@ -260,6 +281,7 @@ export {
   deleteProject,
   forkOpenProject,
   openProject,
+  openSharedProject,
   reloadOpenProject,
   restoreOpenProject,
   startSongInNewProject,

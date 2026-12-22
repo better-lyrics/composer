@@ -3,13 +3,13 @@ import { isCachedYouTubeAudio } from "@/domain/storage/stored-audio";
 import { storedDataBytes } from "@/domain/storage/stored-data";
 import {
   APP_STATE_STORE_NAME,
+  getFromStore,
   PROJECT_AUDIO_STORE_NAME,
   PROJECT_INDEX_STORE_NAME,
-  getFromStore,
   runTransaction,
 } from "@/lib/persistence-idb";
 import { notifyProjectIndexChanged } from "@/lib/project-index-changes";
-import { patchIndexEntry } from "@/lib/project-index-write";
+import { patchIndexEntry, patchMedia } from "@/lib/project-index-write";
 import { whenProjectWritable } from "@/lib/project-tombstones";
 import type { SavedAudioFile } from "@/lib/saved-project";
 import { notifyStorageSignal } from "@/lib/storage-signals";
@@ -40,7 +40,7 @@ async function saveProjectAudio(id: string, file: File): Promise<void> {
       patchIndexEntry(tx, id, { storedAudioBytes: storedDataBytes(saved.data) });
     });
   });
-  notifyProjectIndexChanged();
+  notifyProjectIndexChanged(id, true);
   notifyStorageSignal("media-stored");
 }
 
@@ -61,7 +61,7 @@ async function deleteProjectAudio(id: string, isInUse: ProjectInUse = NEVER_IN_U
     };
   });
   if (outcome.deletion === "removed") {
-    notifyProjectIndexChanged();
+    notifyProjectIndexChanged(id, true);
     notifyStorageSignal("media-removed");
   }
   return outcome.deletion;
@@ -110,7 +110,7 @@ async function deleteCachedYouTubeAudio(shouldRemove: ProjectInUse): Promise<Aud
       const id = String(cursor.key);
       if (isCachedYouTubeAudio(entry) && shouldRemove(id)) {
         audio.delete(id);
-        cursor.update({ ...entry, storedAudioBytes: 0 });
+        cursor.update(patchMedia(entry, { storedAudioBytes: 0 }));
         removal.projects += 1;
         removal.bytes += entry.storedAudioBytes;
       }
@@ -135,12 +135,12 @@ function clearCachedYouTubeAudio(isInUse: ProjectInUse): Promise<AudioRemoval> {
 
 // -- Exports ------------------------------------------------------------------
 
+export type { AudioRemoval };
 export {
-  saveProjectAudio,
-  loadProjectAudio,
-  deleteProjectAudio,
-  removeCachedYouTubeAudio,
   clearCachedYouTubeAudio,
+  deleteProjectAudio,
+  loadProjectAudio,
+  removeCachedYouTubeAudio,
+  saveProjectAudio,
   unindexedAudioBytes,
 };
-export type { AudioRemoval };

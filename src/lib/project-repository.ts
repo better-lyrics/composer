@@ -106,7 +106,7 @@ function writeProjectRecord(
       });
     });
   }).then(() => {
-    notifyProjectIndexChanged();
+    notifyProjectIndexChanged(id);
     if (createdFirstEntry) protectStorageForFirstProject();
   });
 }
@@ -125,7 +125,7 @@ function restoreProjectRecord(id: string, project: StoredProject, previousVersio
     (tx, abort, write) => whenRecordWritable(tx, abort, id, project, write),
     id,
     project,
-    undefined,
+    { restoreId: createProjectId() },
     previousVersion,
   );
 }
@@ -142,7 +142,7 @@ function restoreDeletedProjectRecord(
     },
     id,
     project,
-    undefined,
+    { restoreId: createProjectId() },
     previousVersion,
   );
 }
@@ -157,13 +157,14 @@ async function saveProjectRecordWithAudio(id: string, project: StoredProject, au
       writeIndexEntry(tx, {
         id,
         project,
+        audioBytes: audio?.size,
         onFirstEntry: () => {
           createdFirstEntry = true;
         },
       });
     });
   });
-  notifyProjectIndexChanged();
+  notifyProjectIndexChanged(id, true);
   if (createdFirstEntry) protectStorageForFirstProject();
   if (saved) notifyStorageSignal("media-stored");
 }
@@ -195,7 +196,7 @@ function updateProjectRecord(id: string, update: ProjectUpdate): Promise<void> {
         writeIndexEntry(tx, { id, project: next });
       };
     });
-  }).then(notifyProjectIndexChanged);
+  }).then(() => notifyProjectIndexChanged(id));
 }
 
 // -- Index --------------------------------------------------------------------

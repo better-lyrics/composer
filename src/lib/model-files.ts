@@ -7,12 +7,14 @@ import {
 } from "@/audio/separation/model-registry";
 import { ROFORMER_FILE_NAMES } from "@/audio/separation/roformer/model-parts";
 import {
+  groupModelFiles,
   type KnownModelUrls,
   type ModelFile,
   type ModelKind,
-  groupModelFiles,
   modelFileName,
 } from "@/domain/models/model-files";
+import { storageRequest } from "@/lib/preview-storage/client";
+import { LOG_PREFIX } from "@/lib/preview-storage/protocol";
 import { notifyStorageSignal } from "@/lib/storage-signals";
 import { useAlignmentStore } from "@/stores/alignment";
 import { useBeatDetectionStore } from "@/stores/beat-detection";
@@ -75,6 +77,27 @@ function modelKindBusy(kind: ModelKind): boolean {
 
 // -- Writes -------------------------------------------------------------------
 
+async function sharePreviewModel(cache: Cache, request: Request): Promise<void> {
+  const url = request.url;
+  if ((await storageRequest({ kind: "model", action: "offer", url })) !== true) return;
+  const file = await (await cache.match(request))?.blob();
+  if (file && !(await storageRequest({ kind: "model", action: "store", url, file })))
+    console.warn(LOG_PREFIX, "model remains local", url);
+}
+
+async function sharePreviewModels(): Promise<void> {
+  if (typeof caches === "undefined") return;
+  const cache = await caches.open(MODEL_CACHE_NAME);
+  for (const request of await cache.keys()) {
+    try {
+      // react-doctor-disable-next-line react-doctor/async-await-in-loop -- checksum verification can hold hundreds of MB per model in memory
+      await sharePreviewModel(cache, request);
+    } catch (error) {
+      console.warn(LOG_PREFIX, "could not share cached model", error);
+    }
+  }
+}
+
 async function removeModelFiles(kind: ModelKind, onlyUrls?: readonly string[]): Promise<void> {
   if (modelKindBusy(kind)) throw new ModelInUseError(kind);
   if (typeof caches === "undefined") return;
@@ -95,4 +118,12 @@ async function removeModelFiles(kind: ModelKind, onlyUrls?: readonly string[]): 
 
 // -- Exports ------------------------------------------------------------------
 
-export { ModelInUseError, knownModelUrls, listModelFiles, modelKindBusy, removeModelFiles, vocalVariantOfFile };
+export {
+  knownModelUrls,
+  listModelFiles,
+  ModelInUseError,
+  modelKindBusy,
+  removeModelFiles,
+  sharePreviewModels,
+  vocalVariantOfFile,
+};
