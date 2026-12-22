@@ -1,9 +1,11 @@
 // @vitest-environment node
 
+import { splitWordIntoSyllables } from "@braccato/insync/single-word-syllable-split";
 import { wordFromSpaced } from "@braccato/insync/word-spaced-words";
 import type { WordTiming } from "@braccato/insync/word-timing";
 import { describe, expect, it } from "vitest";
 import { newSyllableGroups, retimeInnerBoundaries } from "@/domain/alignment/syllable-retime";
+import { splitWordIntoWords } from "@/utils/word-split";
 
 const word = (text: string, begin: number, end: number, joinsNext = false): WordTiming =>
   wordFromSpaced({ text, begin, end, joinsNext });
@@ -11,14 +13,26 @@ const word = (text: string, begin: number, end: number, joinsNext = false): Word
 describe("newSyllableGroups", () => {
   it("finds the groups a split made, not the ones already there", () => {
     const before = [word("hel", 0, 0.5, true), word("lo ", 0.5, 1), word("yellow", 1, 2)];
-    const after = [word("hel", 0, 0.5, true), word("lo ", 0.5, 1), word("yel", 1, 1.5, true), word("low", 1.5, 2)];
+    const after = before.toSpliced(2, 1, ...splitWordIntoSyllables({ word: before[2], splitPoints: [3] }));
     expect(newSyllableGroups(before, after)).toEqual([[2, 3]]);
   });
 
-  it("counts a group that gained a syllable as new", () => {
+  it("regression: splitting a block into separate words leaves the joined syllables on both sides alone", () => {
+    const block = word("la, la-", 1.1, 2, true);
+    const before = [word("la-", 0, 0.8, true), block, word("la", 2.2, 3)];
+    // Copying timing to a linked instance and back can round the original boundaries.
+    const after = before.toSpliced(1, 1, ...splitWordIntoWords(block, [4])).map((piece) => ({
+      ...piece,
+      begin: piece.begin + 30 - 30,
+      end: piece.end + 30 - 30,
+    }));
+    expect(newSyllableGroups(before, after)).toEqual([]);
+  });
+
+  it("only retimes the newly split part of an existing syllable group", () => {
     const before = [word("ba", 0, 0.5, true), word("nana", 0.5, 1.5)];
-    const after = [word("ba", 0, 0.5, true), word("na", 0.5, 1, true), word("na", 1, 1.5)];
-    expect(newSyllableGroups(before, after)).toEqual([[0, 2]]);
+    const after = before.toSpliced(1, 1, ...splitWordIntoSyllables({ word: before[1], splitPoints: [2] }));
+    expect(newSyllableGroups(before, after)).toEqual([[1, 2]]);
   });
 });
 

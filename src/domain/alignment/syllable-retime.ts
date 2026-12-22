@@ -7,27 +7,25 @@ import type { WordInterval } from "@/domain/alignment/words";
 
 // -- Types --------------------------------------------------------------------
 
-/** First and last word index of one syllable group. */
+/** First and last indices of joined pieces from one original block. */
 type GroupRange = [number, number];
-
-interface SyllableGroupBounds {
-  startIndex: number;
-  endIndex: number;
-}
 
 // -- Functions ----------------------------------------------------------------
 
-function groupKey(words: readonly WordTiming[], { startIndex, endIndex }: SyllableGroupBounds): string {
-  return `${words[startIndex].begin}|${words[endIndex].end}|${endIndex - startIndex}`;
-}
-
-/** Syllable groups in `after` that `before` didn't have, or that gained or lost syllables. */
-function newSyllableGroups(before: readonly WordTiming[] | undefined, after: WordTiming[]): GroupRange[] {
-  const previous = before ?? [];
-  const kept = new Set(computeSyllableGroups(previous).map((group) => groupKey(previous, group)));
-  return computeSyllableGroups(after).flatMap((group): GroupRange[] =>
-    kept.has(groupKey(after, group)) ? [] : [[group.startIndex, group.endIndex]],
-  );
+function newSyllableGroups(before: readonly WordTiming[] | undefined, after: readonly WordTiming[]): GroupRange[] {
+  // The first piece keeps the original ID even when shared timing rounds its start.
+  const originalIds = new Set(before?.map((word) => word.id));
+  const ranges: GroupRange[] = [];
+  for (const { startIndex, endIndex } of computeSyllableGroups(after)) {
+    let first = startIndex;
+    for (let i = startIndex + 1; i <= endIndex; i++) {
+      if (!originalIds.has(after[i].id)) continue;
+      if (i - first > 1) ranges.push([first, i - 1]);
+      first = i;
+    }
+    if (first < endIndex) ranges.push([first, endIndex]);
+  }
+  return ranges;
 }
 
 /**
