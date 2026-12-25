@@ -56,10 +56,13 @@ const TimelineSection: React.FC = () => (
 
     <HelpTopic title="Audio scrub preview">
       <p className={PROSE}>
-        When you scrub the playhead (drag it, or scroll the wheel over the waveform), Composer plays a short bit of
-        audio at the playhead position, at normal pitch. Use it to find a word by ear without pressing play. Faster
-        scrubs play more snippets, slower scrubs play fewer. The preview matches your main volume and stays silent when
-        the audio is muted. If it gets in the way, turn off <SettingLink setting="audioScrubPreview" />.
+        When you scrub the playhead (drag it, or scroll the wheel over the waveform), Composer plays the audio under it,
+        like moving a record by hand. Use it to find a word by ear without pressing play. Drag backward and it plays in
+        reverse; hold the playhead still mid-drag and the sound under it keeps ringing until you let go. Turn off{" "}
+        <SettingLink setting="audioScrubSustain" /> to have it fade after a moment instead, as it always does when you
+        scrub with the wheel. With <SettingLink setting="preservePitch" /> on, the pitch stays put however fast you
+        drag; with it off, fast drags sound higher and slow ones lower. The preview matches your main volume and stays
+        silent when the audio is muted. If it gets in the way, turn off <SettingLink setting="audioScrubPreview" />.
       </p>
       <p className={`${PROSE} mt-2`}>
         If you've separated the song into stems, scrubbing follows the stem you have selected: pick "Vocals" from the

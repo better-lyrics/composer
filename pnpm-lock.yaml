@@ -58,6 +58,9 @@ importers:
       '@wavesurfer/react':
         specifier: ^1.0.14
         version: 1.0.14(react@19.3.1)(wavesurfer.js@7.12.12)
+      bibby:
+        specifier: ^0.2.0
+        version: 0.2.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -106,9 +109,6 @@ importers:
       react-virtuoso:
         specifier: ^4.18.24
         version: 4.18.24(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      signalsmith-stretch:
-        specifier: 1.3.2
-        version: 1.3.2
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1547,6 +1547,9 @@ packages:
   bcp-47@2.1.2:
     resolution: {integrity: sha512-wsv86UuNFuPnVieKLyECTT+CP1WSAHeoIg5P3xu2kA9Z+7fVPoKt7dxzSeEhtJel0AI+NW3fIW3KtTKQKUCngg==}
 
+  bibby@0.2.0:
+    resolution: {integrity: sha512-0MCvm2QfJY3x9qlYLnCUYDuiUVkiMw8wb11+DszPLZxDjRHD34pOpc6U2FZJ2IdqWEsPEsD/C45HcLadFkEVww==}
+
   browserslist@4.29.3:
     resolution: {integrity: sha512-1R4kiYKXGViqEN0CnoDrXc1StD9niAwu+j2dukWzrD4bJgsD4lDmEp0CRbc6E/vYJIfTHwPmwyaKtVSudICdPA==}
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
@@ -2414,9 +2417,6 @@ packages:
 
   siginfo@2.0.0:
     resolution: {integrity: sha512-ybx0WO1/8bSBLEWXZvEd7gMW3Sn3JFlW3TvX1nREbDLRNQNaeNN8WK0meBwPdAaOI7TtRRRJn/Es1zhrrCHu7g==}
-
-  signalsmith-stretch@1.3.2:
-    resolution: {integrity: sha512-tJqRbwPCoWLSHXwO29UQ75u72IwPsHns3RG+TKzuOAp7OduJiJMzEtz32JEFbPFQcTR7aiKCIVc+/Kzw8bMZUw==}
 
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
@@ -3909,6 +3909,8 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
+  bibby@0.2.0: {}
+
   browserslist@4.29.3:
     dependencies:
       baseline-browser-mapping: 2.11.28
@@ -4845,8 +4847,6 @@ snapshots:
     optional: true
 
   siginfo@2.0.0: {}
-
-  signalsmith-stretch@1.3.2: {}
 
   sirv@3.0.2:
     dependencies:

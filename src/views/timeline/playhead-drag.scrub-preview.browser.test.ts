@@ -1,6 +1,8 @@
+import type { BibbyMedia } from "@/audio/bibby-media";
 import { scrubPreview } from "@/audio/scrub-preview";
 import { useSettingsStore } from "@/stores/settings";
-import { makeSineBuffer } from "@/test/audio-fixtures";
+import { createAudioFile } from "@/test/audio-fixtures";
+import { loadedBibbyMedia, releaseMedia } from "@/test/playback-media";
 import { createPlayheadDrag, type PlayheadDragConfig } from "@/views/timeline/playhead-drag";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -25,13 +27,17 @@ function makeFakeMouseEvent(clientX: number): React.MouseEvent {
 }
 
 describe("playhead-drag scrub preview", () => {
-  beforeEach(() => {
-    scrubPreview.useBuffer(makeSineBuffer(10));
+  let media: BibbyMedia;
+
+  beforeEach(async () => {
+    media = await loadedBibbyMedia(createAudioFile("silence.wav", 10));
+    media.muted = true;
   });
 
   afterEach(() => {
     scrubPreview.stop();
-    scrubPreview.useBuffer(null);
+    releaseMedia(media);
+    useSettingsStore.setState({ audioScrubPreview: true });
   });
 
   it("schedules scrub-preview snippets during a drag", async () => {

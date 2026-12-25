@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { BibbyMedia } from "@/audio/bibby-media";
 import { scrubPreview } from "@/audio/scrub-preview";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSettingsStore } from "@/stores/settings";
-import { createAudioFile, makeSineBuffer } from "@/test/audio-fixtures";
+import { createAudioFile } from "@/test/audio-fixtures";
+import { loadedBibbyMedia, releaseMedia } from "@/test/playback-media";
 import { createLine, createWord } from "@/test/factories";
 import { render } from "@/test/render";
 import { TimelinePanel } from "@/views/timeline/timeline-panel";
@@ -51,15 +53,18 @@ function seedTimeline(): void {
 // -- Tests --------------------------------------------------------------------
 
 describe("wheel scrub-preview", () => {
-  beforeEach(() => {
+  let media: BibbyMedia;
+
+  beforeEach(async () => {
     useSettingsStore.setState({ timelineHorizontalScroll: false, audioScrubPreview: true });
     seedTimeline();
-    scrubPreview.useBuffer(makeSineBuffer(10));
+    media = await loadedBibbyMedia(createAudioFile("silence.wav", 10));
+    media.muted = true;
   });
 
   afterEach(() => {
     scrubPreview.stop();
-    scrubPreview.useBuffer(null);
+    releaseMedia(media);
   });
 
   it("schedules a snippet per wheel event and stops after idle", async () => {

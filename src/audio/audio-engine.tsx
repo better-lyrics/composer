@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
-import { decodeAudioToWav, needsWavConversion } from "@/audio/audio-decode";
 import { bindAudioStateEvents } from "@/audio/audio-state-events";
+import { BibbyMedia } from "@/audio/bibby-media";
+import { compiledBibby } from "@/audio/bibby-deck";
 import { releaseDecodedSource } from "@/audio/decoded-source-audio";
+import { bindMediaSession, silenceWav } from "@/audio/media-session";
 import { resyncPlaybackClock } from "@/audio/playback-clock";
+import type { PlaybackMedia } from "@/audio/playback-media";
 import { notePlaybackTime } from "@/audio/playback-ranges";
-import { scrubStemRouter } from "@/audio/scrub-stem-router";
 import { seekInPlaceToResume } from "@/audio/seek-reveal-intent";
-import { STEM_SLOTS } from "@/domain/stems/stem-slot";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
@@ -17,22 +18,77 @@ import { BROWSER_KIND } from "@/utils/platform";
 
 const LOG_PREFIX = "[AudioEngine]";
 const SLOW_DECODE_MS = 800;
+const RANGE_EVENTS = ["playing", "timeupdate", "seeking", "volumechange", "pause"] as const;
 
 // -- Helpers -------------------------------------------------------------------
 
 // A rejected play() (autoplay policy, undecodable source) must not leave the UI showing Pause.
-function playOrRevert(audio: HTMLAudioElement, setIsPlaying: (playing: boolean) => void): void {
-  if (BROWSER_KIND === "chromium" && audio.paused && !audio.seeking) seekInPlaceToResume(audio);
+function playOrRevert(audio: PlaybackMedia, setIsPlaying: (playing: boolean) => void): void {
+  if (audio instanceof HTMLMediaElement && BROWSER_KIND === "chromium" && audio.paused && !audio.seeking) {
+    seekInPlaceToResume(audio);
+  }
   audio.play().catch(() => {
     if (audio.paused) setIsPlaying(false);
   });
 }
 
+function applyAudioSettings(audio: PlaybackMedia): void {
+  const { playbackRate, volume, isMuted } = useAudioStore.getState();
+  audio.playbackRate = playbackRate;
+  audio.preservesPitch = useSettingsStore.getState().preservePitch;
+  audio.volume = volume;
+  audio.muted = isMuted;
+}
+
+// For a file Bibby cannot decode: the browser's own player, which may still read it.
+function createFallbackElement(url: string): HTMLAudioElement {
+  const audio = new Audio();
+  audio.id = "composer-audio";
+  audio.src = url;
+  audio.style.display = "none";
+  document.body.appendChild(audio);
+  return audio;
+}
+
+// Wires a media to the store; returns its teardown.
+function bindMedia(audio: PlaybackMedia, onError: (event: Event) => void): () => void {
+  const { setDuration, setCurrentTime, setIsPlaying } = useAudioStore.getState();
+  const handleLoadedMetadata = () => setDuration(audio.duration);
+  const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
+  const handleEnded = () => setIsPlaying(false);
+  const listeners: [string, EventListener][] = [
+    ["loadedmetadata", handleLoadedMetadata],
+    ["durationchange", handleLoadedMetadata],
+    ["timeupdate", handleTimeUpdate],
+    ["ended", handleEnded],
+    ["error", onError],
+    ["seeking", resyncPlaybackClock],
+    ...RANGE_EVENTS.map((event): [string, EventListener] => [event, notePlaybackTime]),
+  ];
+  for (const [event, listener] of listeners) audio.addEventListener(event, listener);
+  const unbindStateEvents = bindAudioStateEvents(audio, () => useAudioStore.getState().isPlaying, setIsPlaying);
+  // An element gets the media keys from the browser itself
+  const unbindSession = audio instanceof BibbyMedia ? bindMediaSession(audio, silenceUrl()) : null;
+  return () => {
+    for (const [event, listener] of listeners) audio.removeEventListener(event, listener);
+    unbindStateEvents();
+    unbindSession?.();
+  };
+}
+
+let silence: string | null = null;
+
+// Kept for the app's life: one short clip, shared by every song
+function silenceUrl(): string {
+  silence ??= URL.createObjectURL(silenceWav());
+  return silence;
+}
+
 // -- Component -----------------------------------------------------------------
 
 const AudioEngine: React.FC = () => {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const originalUrlRef = useRef<string | null>(null);
+  const audioRef = useRef<PlaybackMedia | null>(null);
+  const originalRef = useRef<{ url: string; file: File } | null>(null);
 
   const source = useAudioStore((s) => s.source);
   const isPlaying = useAudioStore((s) => s.isPlaying);
@@ -41,8 +97,6 @@ const AudioEngine: React.FC = () => {
   const volume = useAudioStore((s) => s.volume);
   const isMuted = useAudioStore((s) => s.isMuted);
   const audioElement = useAudioStore((s) => s.audioElement);
-  const setCurrentTime = useAudioStore((s) => s.setCurrentTime);
-  const setDuration = useAudioStore((s) => s.setDuration);
   const setIsPlaying = useAudioStore((s) => s.setIsPlaying);
   const setIsLoading = useAudioStore((s) => s.setIsLoading);
   const registerAudioElement = useAudioStore((s) => s.registerAudioElement);
@@ -50,151 +104,85 @@ const AudioEngine: React.FC = () => {
   const currentStem = useSeparationStore((s) => s.currentStem);
   const stemUrls = useSeparationStore((s) => s.stemUrls);
 
-  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- teardown/clearSlowLoading run from the returned cleanup and revoke every listener, timer and object URL; the async setup() indirection hides that from static analysis
   useEffect(() => {
-    if (!source) {
-      registerAudioElement(null);
-      scrubStemRouter.clearCache();
-      return;
-    }
-
-    const playableFile = source.type === "file" ? source.file : source.type === "youtube" ? source.file : null;
+    const playableFile = source?.type === "file" || source?.type === "youtube" ? (source.file ?? null) : null;
     if (!playableFile) {
       registerAudioElement(null);
-      scrubStemRouter.clearCache();
       return;
     }
 
-    let aborted = false;
-    let teardown: (() => void) | null = null;
-    let slowTimer: number | null = null;
-    let didSetLoading = false;
-
+    const objectUrl = URL.createObjectURL(playableFile);
+    originalRef.current = { url: objectUrl, file: playableFile };
+    let unbind: (() => void) | null = null;
+    let showingLoading = false;
+    const slowTimer = window.setTimeout(() => {
+      showingLoading = true;
+      setIsLoading(true);
+    }, SLOW_DECODE_MS);
     const clearSlowLoading = () => {
-      if (slowTimer !== null) {
-        window.clearTimeout(slowTimer);
-        slowTimer = null;
-      }
-      if (didSetLoading) {
-        didSetLoading = false;
-        setIsLoading(false);
-      }
+      window.clearTimeout(slowTimer);
+      if (showingLoading) setIsLoading(false);
+      showingLoading = false;
     };
 
-    // mp3 and raw aac seek slowly because the streaming decoder has no
-    // reliable frame index. Decoding to uncompressed WAV up front gives the
-    // <audio> element an O(1)-seekable source. Other inputs (opus, webm,
-    // m4a-with-mp4-container, ogg) already seek fine.
-    const resolvePlaybackUrl = async (): Promise<{ url: string; stripped: boolean | null }> => {
-      if (!needsWavConversion(playableFile)) {
-        return { url: URL.createObjectURL(playableFile), stripped: true };
-      }
-      slowTimer = window.setTimeout(() => {
-        slowTimer = null;
-        didSetLoading = true;
-        setIsLoading(true);
-      }, SLOW_DECODE_MS);
-      try {
-        const wavBlob = await decodeAudioToWav(playableFile, true);
-        return { url: URL.createObjectURL(wavBlob), stripped: true };
-      } catch (err) {
-        console.warn(LOG_PREFIX, "audio decode failed, using original file", err);
-        return { url: URL.createObjectURL(playableFile), stripped: null };
-      }
-    };
-
-    scrubStemRouter.setOriginalSource(playableFile);
-
-    const setup = async () => {
-      let objectUrl: string;
-      let stripped: boolean | null;
-      try {
-        ({ url: objectUrl, stripped } = await resolvePlaybackUrl());
-      } finally {
-        clearSlowLoading();
-      }
-      if (aborted) {
-        URL.revokeObjectURL(objectUrl);
-        releaseDecodedSource(playableFile);
-        return;
-      }
-
-      const audio = new Audio();
-      audio.id = "composer-audio";
-      audio.src = objectUrl;
-      const {
-        playbackRate: initialPlaybackRate,
-        volume: initialVolume,
-        isMuted: initialIsMuted,
-        isPlaying: initialIsPlaying,
-        currentTime: initialCurrentTime,
-      } = useAudioStore.getState();
-      audio.playbackRate = initialPlaybackRate;
-      audio.preservesPitch = useSettingsStore.getState().preservePitch;
-      audio.volume = initialVolume;
-      audio.muted = initialIsMuted;
-      if (initialCurrentTime > 0) audio.currentTime = initialCurrentTime;
-      audio.style.display = "none";
-      document.body.appendChild(audio);
+    const start = (audio: PlaybackMedia, onError: (event: Event) => void) => {
+      applyAudioSettings(audio);
+      const { currentTime, isPlaying: playing } = useAudioStore.getState();
+      if (currentTime > 0) audio.currentTime = currentTime;
       audioRef.current = audio;
-      originalUrlRef.current = objectUrl;
+      unbind = bindMedia(audio, onError);
       registerAudioElement(audio);
-      if (stripped !== null) useProjectStore.getState().setPrimingStripped(stripped);
-      if (initialIsPlaying) playOrRevert(audio, setIsPlaying);
+      if (playing) playOrRevert(audio, setIsPlaying);
+    };
 
-      const handleLoadedMetadata = () => setDuration(audio.duration);
-      const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
-      const handleEnded = () => setIsPlaying(false);
-      const handleError = (e: Event) => {
-        console.error(LOG_PREFIX, "Audio error:", e);
-      };
+    const media = new BibbyMedia();
+    const fallBack = () => {
+      console.warn(LOG_PREFIX, "Bibby could not decode the audio; playing it with the browser's player");
+      clearSlowLoading();
+      unbind?.();
+      media.destroy();
+      start(createFallbackElement(objectUrl), (e) => console.error(LOG_PREFIX, "Audio error:", e));
+    };
+    media.addEventListener(
+      "canplay",
+      () => {
+        clearSlowLoading();
+        // Bibby plays the decode, which has the encoder priming cropped
+        useProjectStore.getState().setPrimingStripped(true);
+      },
+      { once: true },
+    );
+    start(media, fallBack);
+    media.setSource(objectUrl, playableFile);
 
-      audio.addEventListener("loadedmetadata", handleLoadedMetadata);
-      audio.addEventListener("timeupdate", handleTimeUpdate);
-      const rangeEvents = ["playing", "timeupdate", "seeking", "volumechange", "pause"];
-      for (const event of rangeEvents) audio.addEventListener(event, notePlaybackTime);
-      audio.addEventListener("ended", handleEnded);
-      audio.addEventListener("error", handleError);
-      audio.addEventListener("seeking", resyncPlaybackClock);
-      const unbindStateEvents = bindAudioStateEvents(audio, () => useAudioStore.getState().isPlaying, setIsPlaying);
-
-      teardown = () => {
-        audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
-        audio.removeEventListener("timeupdate", handleTimeUpdate);
-        for (const event of rangeEvents) audio.removeEventListener(event, notePlaybackTime);
-        audio.removeEventListener("ended", handleEnded);
-        audio.removeEventListener("error", handleError);
-        audio.removeEventListener("seeking", resyncPlaybackClock);
-        unbindStateEvents();
+    return () => {
+      clearSlowLoading();
+      unbind?.();
+      const audio = audioRef.current;
+      if (audio instanceof BibbyMedia) audio.destroy();
+      if (audio instanceof HTMLAudioElement) {
         audio.pause();
         audio.src = "";
         audio.remove();
-        if (audioRef.current === audio) audioRef.current = null;
-        if (originalUrlRef.current === objectUrl) originalUrlRef.current = null;
-        URL.revokeObjectURL(objectUrl);
-      };
-    };
-
-    void setup();
-
-    return () => {
-      aborted = true;
-      clearSlowLoading();
-      if (teardown) teardown();
+      }
+      audioRef.current = null;
+      originalRef.current = null;
+      releaseDecodedSource(playableFile);
+      URL.revokeObjectURL(objectUrl);
       registerAudioElement(null);
-      scrubStemRouter.clearCache();
     };
-  }, [source, setDuration, setCurrentTime, setIsPlaying, setIsLoading, registerAudioElement]);
+  }, [source, setIsLoading, setIsPlaying, registerAudioElement]);
+
+  // The engine compiles while the first song is chosen and decoded
+  useEffect(() => {
+    if (source) compiledBibby().catch((err: unknown) => console.warn(LOG_PREFIX, "could not compile Bibby", err));
+  }, [source]);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-
-    if (isPlaying) {
-      playOrRevert(audio, setIsPlaying);
-    } else {
-      audio.pause();
-    }
+    if (isPlaying) playOrRevert(audio, setIsPlaying);
+    else audio.pause();
   }, [isPlaying, setIsPlaying]);
 
   useEffect(() => {
@@ -206,31 +194,25 @@ const AudioEngine: React.FC = () => {
     audio.muted = isMuted;
   }, [playbackRate, preservePitch, volume, isMuted]);
 
+  // Playback and scrubbing follow the selected stem
   useEffect(() => {
     const audio = audioElement;
-    if (!audio) return;
-    const stemUrl = currentStem !== "original" ? stemUrls[currentStem] : null;
-    const targetUrl = stemUrl ?? originalUrlRef.current;
-    if (!targetUrl || audio.src === targetUrl) return;
+    const original = originalRef.current;
+    if (!audio || !original) return;
+    const stemUrl = currentStem !== "original" ? stemUrls[currentStem] : undefined;
+    const targetUrl = stemUrl ?? original.url;
+    if (audio instanceof BibbyMedia) {
+      audio.setSource(targetUrl, stemUrl ? undefined : original.file);
+      return;
+    }
+    if (!(audio instanceof HTMLAudioElement) || audio.src === targetUrl) return;
     const wasPlaying = !audio.paused;
     const time = audio.currentTime;
-    const {
-      playbackRate: currentPlaybackRate,
-      volume: currentVolume,
-      isMuted: currentIsMuted,
-    } = useAudioStore.getState();
     audio.src = targetUrl;
     audio.currentTime = time;
-    audio.playbackRate = currentPlaybackRate;
-    audio.volume = currentVolume;
-    audio.muted = currentIsMuted;
+    applyAudioSettings(audio);
     if (wasPlaying) playOrRevert(audio, setIsPlaying);
   }, [currentStem, stemUrls, audioElement, setIsPlaying]);
-
-  useEffect(() => {
-    scrubStemRouter.setStemsAvailable(STEM_SLOTS.some((slot) => stemUrls[slot] !== undefined));
-    scrubStemRouter.selectStem(currentStem, (stem) => stemUrls[stem]);
-  }, [currentStem, stemUrls]);
 
   return null;
 };

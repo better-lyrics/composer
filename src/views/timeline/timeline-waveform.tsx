@@ -1,3 +1,4 @@
+import type { PlaybackMedia } from "@/audio/playback-media";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { notePlacement } from "@/lib/replay-cue";
 import { livePlaybackTime, useAudioStore } from "@/stores/audio";
@@ -27,7 +28,7 @@ import type WaveSurfer from "wavesurfer.js";
 // -- Interfaces ----------------------------------------------------------------
 
 interface WaveformBarsProps {
-  media: HTMLAudioElement;
+  media: HTMLMediaElement;
   source: string;
   width: number;
   shown: boolean;
@@ -43,6 +44,15 @@ interface WaveformBarsProps {
 const FADE_SETTLE_MS = 260;
 // The bars sit in a 13px margin inside the 80px band.
 const WAVEFORM_BARS_HEIGHT = 54;
+
+// -- Helpers -------------------------------------------------------------------
+
+// WaveSurfer types its media as an element. Given one from outside, it only listens to its events and reads src,
+// currentTime, duration, paused, ended, seeking, volume, muted and playbackRate (wavesurfer.js 7.12, player.js),
+// which Bibby playback provides; it never plays, seeks or rewires it here (interact is off).
+function waveSurferMedia(media: PlaybackMedia): HTMLMediaElement {
+  return media instanceof HTMLMediaElement ? media : (media as unknown as HTMLMediaElement);
+}
 
 // -- Component -----------------------------------------------------------------
 
@@ -231,7 +241,7 @@ const TimelineWaveform: React.FC = () => {
       {audioElement && (
         <WaveformBars
           key={waveformKey}
-          media={audioElement}
+          media={waveSurferMedia(audioElement)}
           source={waveformKey}
           width={totalWidth}
           shown={ws !== null && !showSpectrum}

@@ -1,6 +1,7 @@
 import { AudioEngine } from "@/audio/audio-engine";
 import { scrubPreview } from "@/audio/scrub-preview";
-import { scrubStemRouter } from "@/audio/scrub-stem-router";
+import { BibbyMedia } from "@/audio/bibby-media";
+import type { PlaybackMedia } from "@/audio/playback-media";
 import { useAudioStore } from "@/stores/audio";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
@@ -24,15 +25,16 @@ function waitFor(predicate: () => boolean, timeout = 1000): Promise<void> {
 
 describe("AudioEngine", () => {
   afterEach(() => {
-    scrubStemRouter.clearCache();
+    useAudioStore.setState({ source: null });
+    useSeparationStore.setState({ currentStem: "original", stemUrls: {} });
   });
 
-  it("registers an <audio> element on the store when a file source is set", async () => {
+  it("registers Bibby playback on the store when a file source is set", async () => {
     await render(<AudioEngine />);
     expect(useAudioStore.getState().audioElement).toBeNull();
     useAudioStore.setState({ source: { type: "file", file: createAudioFile() } });
     await waitFor(() => useAudioStore.getState().audioElement !== null);
-    expect(useAudioStore.getState().audioElement).toBeInstanceOf(HTMLAudioElement);
+    expect(useAudioStore.getState().audioElement).toBeInstanceOf(BibbyMedia);
   });
 
   it("clears audioElement when the source becomes null", async () => {
@@ -48,7 +50,7 @@ describe("AudioEngine", () => {
     await render(<AudioEngine />);
     useAudioStore.setState({ source: { type: "file", file: createAudioFile() } });
     await waitFor(() => useAudioStore.getState().audioElement !== null);
-    const audio = useAudioStore.getState().audioElement as HTMLAudioElement;
+    const audio = useAudioStore.getState().audioElement as PlaybackMedia;
 
     useAudioStore.setState({ playbackRate: 1.5 });
     await waitFor(() => audio.playbackRate === 1.5);
@@ -67,25 +69,27 @@ describe("AudioEngine", () => {
     expect(audio.muted).toBe(true);
   });
 
-  it("decodes an mp3 source and feeds the element a wav blob", async () => {
+  it("plays an mp3 source from its decode, with no wav made", async () => {
     await render(<AudioEngine />);
-    useAudioStore.setState({ source: { type: "file", file: createMp3File() } });
+    const mp3 = createMp3File();
+    useAudioStore.setState({ source: { type: "file", file: mp3 } });
     await waitFor(() => useAudioStore.getState().audioElement !== null, 5000);
-    const audio = useAudioStore.getState().audioElement as HTMLAudioElement;
-    const bytes = await (await fetch(audio.src)).arrayBuffer();
-    const tag = String.fromCharCode(...new Uint8Array(bytes, 0, 4));
-    expect(tag).toBe("RIFF");
+    const audio = useAudioStore.getState().audioElement as PlaybackMedia;
+    await waitFor(() => audio.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA, 5000);
+    expect(audio).toBeInstanceOf(BibbyMedia);
+    const served = await (await fetch(audio.src)).arrayBuffer();
+    expect(served.byteLength).toBe(mp3.size);
   });
 
-  it("falls back to the original file when mp3 decode fails", async () => {
-    allowConsole(/audio decode failed/);
-    allowConsole(/scrub-preview decode failed/);
-    allowConsole(/Audio error/);
+  it("falls back to the browser's player on the original file when Bibby cannot decode it", async () => {
+    allowConsole(/\[BibbyMedia\]/);
+    allowConsole(/\[AudioEngine\]/);
     await render(<AudioEngine />);
     const garbage = new File([new Uint8Array([1, 2, 3, 4, 5])], "broken.mp3", { type: "audio/mpeg" });
     useAudioStore.setState({ source: { type: "file", file: garbage } });
-    await waitFor(() => useAudioStore.getState().audioElement !== null, 5000);
-    expect(useAudioStore.getState().audioElement).toBeInstanceOf(HTMLAudioElement);
+    await waitFor(() => useAudioStore.getState().audioElement instanceof HTMLAudioElement, 5000);
+    const served = await (await fetch(useAudioStore.getState().audioElement?.src ?? "")).arrayBuffer();
+    expect(served.byteLength).toBe(garbage.size);
   });
 
   it("serves a non-mp3 source as-is without re-encoding", async () => {
@@ -93,7 +97,7 @@ describe("AudioEngine", () => {
     const wav = createAudioFile();
     useAudioStore.setState({ source: { type: "file", file: wav } });
     await waitFor(() => useAudioStore.getState().audioElement !== null);
-    const audio = useAudioStore.getState().audioElement as HTMLAudioElement;
+    const audio = useAudioStore.getState().audioElement as PlaybackMedia;
     const served = await (await fetch(audio.src)).arrayBuffer();
     expect(served.byteLength).toBe(wav.size);
   });
@@ -102,7 +106,7 @@ describe("AudioEngine", () => {
     await render(<AudioEngine />);
     useAudioStore.setState({ source: { type: "file", file: createMp3File() } });
     await waitFor(() => useAudioStore.getState().audioElement !== null, 5000);
-    const audio = useAudioStore.getState().audioElement as HTMLAudioElement;
+    const audio = useAudioStore.getState().audioElement as PlaybackMedia;
     await waitFor(() => audio.readyState >= 1 && audio.duration > 0.1, 5000);
     const target = audio.duration / 2;
     audio.currentTime = target;
@@ -127,10 +131,9 @@ describe("AudioEngine", () => {
     useAudioStore.setState({ source: { type: "file", file: wav } });
     await waitFor(() => useAudioStore.getState().audioElement !== null, 5000);
     await new Promise((resolve) => setTimeout(resolve, 300));
-    const elements = document.querySelectorAll("#composer-audio");
-    expect(elements.length).toBe(1);
-    const audio = useAudioStore.getState().audioElement as HTMLAudioElement;
-    expect(elements[0]).toBe(audio);
+    expect(document.querySelectorAll("#composer-audio").length).toBe(0);
+    const audio = useAudioStore.getState().audioElement as PlaybackMedia;
+    expect(audio).toBeInstanceOf(BibbyMedia);
     const served = await (await fetch(audio.src)).arrayBuffer();
     expect(served.byteLength).toBe(wav.size);
   });
@@ -144,12 +147,8 @@ describe("AudioEngine", () => {
       isMuted: true,
     });
     await waitFor(() => useAudioStore.getState().audioElement !== null);
-    const audio = useAudioStore.getState().audioElement as HTMLAudioElement;
+    const audio = useAudioStore.getState().audioElement as PlaybackMedia;
     await waitFor(() => audio.playbackRate === 1.5);
-
-    audio.playbackRate = 1;
-    audio.volume = 1;
-    audio.muted = false;
     const vocalsUrl = URL.createObjectURL(createAudioFile("vocals.wav"));
 
     try {
@@ -172,7 +171,7 @@ describe("AudioEngine", () => {
     await render(<AudioEngine />);
     useAudioStore.setState({ source: { type: "file", file: createAudioFile() } });
     await waitFor(() => useAudioStore.getState().audioElement !== null);
-    const audio = useAudioStore.getState().audioElement as HTMLAudioElement;
+    const audio = useAudioStore.getState().audioElement as PlaybackMedia;
     const instrumentalUrl = URL.createObjectURL(createAudioFile("instrumental.wav"));
 
     try {
@@ -212,7 +211,7 @@ describe("AudioEngine", () => {
     await render(<AudioEngine />);
     useAudioStore.setState({ source: { type: "file", file: createAudioFile() } });
     await waitFor(() => useAudioStore.getState().audioElement !== null);
-    const audio = useAudioStore.getState().audioElement as HTMLAudioElement;
+    const audio = useAudioStore.getState().audioElement as PlaybackMedia;
     const originalUrl = audio.src;
     const vocalsUrl = URL.createObjectURL(createAudioFile("vocals.wav"));
 
@@ -232,13 +231,11 @@ describe("AudioEngine", () => {
     }
   });
 
-  it("routes the scrub-preview through the currently-selected stem", async () => {
+  it("plays and scrubs the selected stem", async () => {
     await render(<AudioEngine />);
     useAudioStore.setState({ source: { type: "file", file: createAudioFile() } });
     await waitFor(() => useAudioStore.getState().audioElement !== null);
-
-    await waitFor(() => scrubStemRouter.getActiveStem() === "original", 5000);
-
+    const audio = useAudioStore.getState().audioElement as PlaybackMedia;
     const vocalsUrl = URL.createObjectURL(createAudioFile("vocals.wav"));
     try {
       useSeparationStore.setState({
@@ -246,27 +243,14 @@ describe("AudioEngine", () => {
         availableStems: ["original", "vocals"],
         stemUrls: { vocals: vocalsUrl },
       });
-      await waitFor(() => scrubStemRouter.getActiveStem() === "vocals", 5000);
-      scrubPreview.play(0.05, 1);
-      await waitFor(() => scrubPreview.getActiveSnippet() !== null, 5000);
+      await waitFor(() => audio.src === vocalsUrl, 5000);
+      await waitFor(() => audio.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA, 5000);
+      scrubPreview.play(0.05, 0.01);
       expect(scrubPreview.getActiveSnippet()?.time).toBe(0.05);
-
-      useSeparationStore.setState({ currentStem: "original" });
-      await waitFor(() => scrubStemRouter.getActiveStem() === "original", 5000);
+      scrubPreview.stop();
     } finally {
       URL.revokeObjectURL(vocalsUrl);
     }
-  });
-
-  it("clears the scrub router cache when the source becomes null", async () => {
-    await render(<AudioEngine />);
-    useAudioStore.setState({ source: { type: "file", file: createAudioFile() } });
-    await waitFor(() => useAudioStore.getState().audioElement !== null);
-    await waitFor(() => scrubStemRouter.getActiveStem() === "original", 5000);
-
-    useAudioStore.setState({ source: null });
-    await waitFor(() => useAudioStore.getState().audioElement === null);
-    expect(scrubStemRouter.getActiveStem()).toBeNull();
   });
 
   it("sets primingStripped to true after the audio element is registered for a wav source", async () => {
@@ -287,9 +271,7 @@ describe("AudioEngine", () => {
   });
 
   it("regression: preserves primingStripped when mp3 decode fails so the migrated flag survives", async () => {
-    allowConsole(/audio decode failed/);
-    allowConsole(/scrub-preview decode failed/);
-    allowConsole(/Audio error/);
+    allowConsole(/\[BibbyMedia\]|\[AudioEngine\]/);
     await render(<AudioEngine />);
     useProjectStore.setState({ primingStripped: true });
     const garbage = new File([new Uint8Array([1, 2, 3, 4, 5])], "broken.mp3", { type: "audio/mpeg" });
@@ -299,8 +281,7 @@ describe("AudioEngine", () => {
   });
 
   it("regression T2: reverts isPlaying when the element refuses to play", async () => {
-    allowConsole(/audio decode failed|Audio error/);
-    allowConsole(/scrub-preview decode failed/);
+    allowConsole(/\[BibbyMedia\]|\[AudioEngine\]/);
     await render(<AudioEngine />);
     const broken = new File([new Uint8Array([1, 2, 3, 4])], "broken.mp3", { type: "audio/mpeg" });
     useAudioStore.setState({ source: { type: "file", file: broken } });

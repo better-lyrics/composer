@@ -119,12 +119,12 @@ const CREDITS: Credit[] = [
     ],
   },
   {
-    use: "Scrub audio",
+    use: "Playback speed and scrub audio",
     works: [
       {
-        name: "Signalsmith Stretch",
-        href: "https://signalsmith-audio.co.uk/code/stretch/",
-        by: [{ name: "Signalsmith Audio", href: "https://github.com/Signalsmith-Audio" }],
+        name: "Bibby",
+        href: "https://github.com/runner-66/bibby",
+        by: [{ name: "runner-66", href: "https://github.com/runner-66" }],
       },
     ],
   },

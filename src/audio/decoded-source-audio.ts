@@ -1,6 +1,6 @@
 import {
-  type PrimingCrop,
   cropAudioBufferHead,
+  type PrimingCrop,
   parseLamePriming,
   primingCrop,
   primingToCrop,
@@ -78,6 +78,13 @@ function takeDecodedSource<T>(source: Blob, use: DecodedSourceUse<T>): Promise<T
   });
 }
 
+// The decode of the audio at `url`, owned like takeDecodedSource's. `blob` is its bytes when the caller has them,
+// so a file decoded for another use is shared and its priming cropped the same way.
+async function takeDecodedUrl(url: string, blob: Blob | null): Promise<DecodedSource> {
+  const source = blob ?? (await (await fetch(url)).blob());
+  return takeDecodedSource(source, (decoded) => decoded);
+}
+
 function keepDecoded(source: Blob, decoded: DecodedSource): void {
   kept = { source, decoded };
 }
@@ -112,6 +119,7 @@ async function primingDecodeTag(source: Blob): Promise<string> {
 
 // -- Exports ------------------------------------------------------------------
 
+export type { DecodedSource };
 export {
   croppedAudioBuffer,
   decodePrimingCrop,
@@ -120,6 +128,6 @@ export {
   primingDecodeTag,
   releaseDecodedSource,
   takeDecodedSource,
+  takeDecodedUrl,
   withDecodedSource,
 };
-export type { DecodedSource };

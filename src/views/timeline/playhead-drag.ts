@@ -1,5 +1,4 @@
 import { scrubPreview } from "@/audio/scrub-preview";
-import { computeScrubVelocity, DEFAULT_SCRUB_OPTS, type ScrubSample } from "@/audio/scrub-velocity";
 import { holdFrames, subscribeFrame } from "@/lib/frame-loop";
 import { notePlacement } from "@/lib/replay-cue";
 import { xToTime } from "@/views/timeline/coords";
@@ -62,7 +61,6 @@ function createPlayheadDrag(config: PlayheadDragConfig): PlayheadDrag {
 
     let pointerX = e.clientX;
     let metaHeld = holdsSnapBypass(e);
-    let prevSample: ScrubSample | null = null;
     let unsubscribeEdgeScroll: (() => void) | null = null;
     // Rects are read once per frame in the read phase: a rect read per move forces a layout behind every style write.
     let containerRect = config.getContainerRect();
@@ -72,19 +70,13 @@ function createPlayheadDrag(config: PlayheadDragConfig): PlayheadDrag {
     // Edge auto-scroll must keep running while the pointer is held still at the edge.
     const releaseEdgeScrollFrames = holdFrames(EDGE_SCROLL_LABEL);
 
-    const tickScrubPreview = (time: number): void => {
-      const curr: ScrubSample = { time, wallClockMs: performance.now() };
-      const velocity = computeScrubVelocity(prevSample, curr, DEFAULT_SCRUB_OPTS);
-      prevSample = curr;
-      if (velocity > 0) scrubPreview.play(time, velocity);
-    };
-
     const dragToPointer = (scrollLeft: number): void => {
       if (!containerRect) return;
       const time = Math.min(config.getDuration(), xToTime(pointerX, containerRect, config.getZoom(), scrollLeft));
       const snapped = config.snapTime(time, metaHeld);
       config.setDragTime(snapped);
-      tickScrubPreview(snapped);
+      // One pixel of slack, so a wobbling hand does not flip the scrub's direction
+      scrubPreview.play(snapped, 1 / config.getZoom(), true);
     };
 
     const readEdgeScroll = (): void => {

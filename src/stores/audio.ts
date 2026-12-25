@@ -1,4 +1,5 @@
 import { readPlaybackClock } from "@/audio/playback-clock";
+import type { PlaybackMedia } from "@/audio/playback-media";
 import { type SeekReveal, seekWithReveal } from "@/audio/seek-reveal-intent";
 import type { SavedAudioSource } from "@/domain/project/audio-source";
 import type { SourceMetadata } from "@/domain/project/source-metadata";
@@ -23,7 +24,7 @@ interface AudioState {
   volume: number;
   isMuted: boolean;
   isLoading: boolean;
-  audioElement: HTMLAudioElement | null;
+  audioElement: PlaybackMedia | null;
   youtubeLoadError: string | null;
   youtubeLoadFailure: YouTubeLoadFailure | null;
   youtubeFallbackSource: AudioSource;
@@ -47,7 +48,7 @@ interface AudioActions {
   toggleMute: () => void;
   setIsLoading: (isLoading: boolean) => void;
   setYouTubeLoadError: (error: string | null) => void;
-  registerAudioElement: (element: HTMLAudioElement | null) => void;
+  registerAudioElement: (element: PlaybackMedia | null) => void;
   seekTo: (time: number, reveal?: SeekReveal) => void;
   reset: () => void;
 }
