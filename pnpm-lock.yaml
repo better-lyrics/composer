@@ -14,8 +14,8 @@ importers:
   .:
     dependencies:
       '@braccato/core':
-        specifier: 2.0.0-beta.15
-        version: 2.0.0-beta.15
+        specifier: 2.0.0-beta.39
+        version: 2.0.0-beta.39
       '@braccato/highlight':
         specifier: ^0.3.2
         version: 0.3.2
@@ -383,8 +383,8 @@ packages:
   '@borewit/text-codec@0.2.3':
     resolution: {integrity: sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw==}
 
-  '@braccato/core@2.0.0-beta.15':
-    resolution: {integrity: sha512-ZMI5GLJ6Y1kSWBFDzIN7dpvwHIKNj6gAMb4O9d+b6X/kkld5h26bYQzpp/6/8uWsXnGRH0t5kB4b/VwXPGEfdw==}
+  '@braccato/core@2.0.0-beta.39':
+    resolution: {integrity: sha512-8+ip8NB0RFGL9o3mvhiqOw//FS1dH9D1s6w9HRjsEdi8eDJzvHKkmvPFuSQ40Lg60HrmdMciELo4ji9lRdR3pw==}
 
   '@braccato/highlight@0.3.2':
     resolution: {integrity: sha512-1ZbgvqOhp3jsNnFbduyZdJRGMy78qv8JJyu64Zq//vld7aE4pk9HssAhitrh9eK8ByItM1U0RGOAroN+AxWIjg==}
@@ -397,6 +397,9 @@ packages:
 
   '@braccato/types@1.1.0':
     resolution: {integrity: sha512-HqGnKB/nb0usTGfh7xQMRAV/sOrU4wPRHXONDGgDDmoBBJjl4vgedkvZ7QYERVhzYdarOSleLjXJf8Jir4qCdA==}
+
+  '@braccato/types@1.2.0-beta.0':
+    resolution: {integrity: sha512-0orYj9C0lgBDzkUBeayoYgqh6EloAdLvCXeJumDKjj5D21CNpqCyfKJKimdOTBCvRprSFWCjHUOg5OIUvNQg+A==}
 
   '@csstools/color-helpers@5.1.0':
     resolution: {integrity: sha512-S11EXWJyy0Mz5SYvRmY8nJYTFFd1LCNV+7cXyAgQtOOuzb4EsgfqDufL+9esx72/eLhsRdGZwaldu/h+E4t4BA==}
@@ -3039,9 +3042,9 @@ snapshots:
 
   '@borewit/text-codec@0.2.3': {}
 
-  '@braccato/core@2.0.0-beta.15':
+  '@braccato/core@2.0.0-beta.39':
     dependencies:
-      '@braccato/types': 1.1.0
+      '@braccato/types': 1.2.0-beta.0
 
   '@braccato/highlight@0.3.2':
     dependencies:
@@ -3057,6 +3060,8 @@ snapshots:
       fast-xml-parser: 5.12.0
 
   '@braccato/types@1.1.0': {}
+
+  '@braccato/types@1.2.0-beta.0': {}
 
   '@csstools/color-helpers@5.1.0': {}
 
