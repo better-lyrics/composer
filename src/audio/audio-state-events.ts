@@ -1,5 +1,6 @@
+import type { PlaybackMedia } from "@/audio/playback-media";
 function bindAudioStateEvents(
-  audio: HTMLAudioElement,
+  audio: PlaybackMedia,
   getIsPlaying: () => boolean,
   setIsPlaying: (isPlaying: boolean) => void,
 ): () => void {

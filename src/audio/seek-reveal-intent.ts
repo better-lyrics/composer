@@ -1,3 +1,4 @@
+import type { PlaybackMedia } from "@/audio/playback-media";
 // -- Types ---------------------------------------------------------------------
 
 // "none": the seek moves nothing the user should see; "centre": a deliberate jump, centred like Jump to playhead.
@@ -10,11 +11,11 @@ const SAME_TARGET_SECONDS = 0.001;
 
 // -- State ---------------------------------------------------------------------
 
-const pendingReveals = new WeakMap<HTMLMediaElement, { target: number; reveal: SeekReveal }>();
+const pendingReveals = new WeakMap<PlaybackMedia, { target: number; reveal: SeekReveal }>();
 
 // -- Functions -----------------------------------------------------------------
 
-function seekWithReveal(audio: HTMLMediaElement, time: number, reveal: SeekReveal): void {
+function seekWithReveal(audio: PlaybackMedia, time: number, reveal: SeekReveal): void {
   pendingReveals.set(audio, { target: time, reveal });
   audio.addEventListener("seeked", () => pendingReveals.delete(audio), { once: true });
   audio.currentTime = time;
@@ -26,7 +27,7 @@ function seekInPlaceToResume(audio: HTMLMediaElement): void {
 }
 
 // Read once, and matched on the target, so a later seek that interrupts this one reveals as usual.
-function takeSeekReveal(audio: HTMLMediaElement): SeekReveal | null {
+function takeSeekReveal(audio: PlaybackMedia): SeekReveal | null {
   const pending = pendingReveals.get(audio);
   pendingReveals.delete(audio);
   return pending && Math.abs(pending.target - audio.currentTime) < SAME_TARGET_SECONDS ? pending.reveal : null;

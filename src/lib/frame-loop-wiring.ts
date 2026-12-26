@@ -1,3 +1,4 @@
+import type { PlaybackMedia } from "@/audio/playback-media";
 import { holdFrames, wake } from "@/lib/frame-loop";
 import { useAlignmentStore } from "@/stores/alignment";
 import { useAudioStore } from "@/stores/audio";
@@ -22,7 +23,7 @@ import { useTimelineStore } from "@/views/timeline/timeline-store";
 
 interface AudioFrameInputs {
   isPlaying: boolean;
-  audioElement: HTMLAudioElement | null;
+  audioElement: PlaybackMedia | null;
 }
 
 // -- Constants ----------------------------------------------------------------
@@ -45,14 +46,14 @@ const AUDIO_WAKE_EVENTS = [
 // -- Wiring -------------------------------------------------------------------
 
 function wireFrameLoop(): () => void {
-  let boundAudioElement: HTMLAudioElement | null = null;
+  let boundAudioElement: PlaybackMedia | null = null;
   let releasePlayingHold: (() => void) | null = null;
 
   // Fresh identity per wiring: Zustand listener sets and addEventListener both dedupe a
   // shared reference, so one disposer would silently unbind every other wiring.
   const wakeFromThisWiring = () => wake();
 
-  const bindAudioElement = (element: HTMLAudioElement | null) => {
+  const bindAudioElement = (element: PlaybackMedia | null) => {
     if (boundAudioElement === element) return;
     if (boundAudioElement) {
       for (const eventType of AUDIO_WAKE_EVENTS) boundAudioElement.removeEventListener(eventType, wakeFromThisWiring);

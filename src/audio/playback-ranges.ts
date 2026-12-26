@@ -38,8 +38,8 @@ function followSongScope(): void {
 }
 
 function notePlaybackTime(event: Event): void {
-  const audio = event.currentTarget;
-  if (!(audio instanceof HTMLMediaElement) || audio !== useAudioStore.getState().audioElement) return;
+  const audio = useAudioStore.getState().audioElement;
+  if (!audio || event.currentTarget !== audio) return;
   if (event.type === "seeking" || audio.seeking || audio.muted || audio.volume === 0) {
     lastTime = null;
     return;

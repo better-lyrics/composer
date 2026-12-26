@@ -1,3 +1,4 @@
+import type { PlaybackMedia } from "@/audio/playback-media";
 import { useAudioStore } from "@/stores/audio";
 
 // -- Interfaces ----------------------------------------------------------------
@@ -30,7 +31,7 @@ function dropCached(): void {
   release?.();
 }
 
-function dropIfSourceChanged(this: HTMLAudioElement): void {
+function dropIfSourceChanged(this: PlaybackMedia): void {
   if (cached && this.currentSrc !== cached.source) dropCached();
 }
 
@@ -55,7 +56,7 @@ function unitRangeScale(channels: Float32Array[]): number | null {
   return scale;
 }
 
-function mediaSource(media: HTMLAudioElement | null): string {
+function mediaSource(media: PlaybackMedia | null): string {
   return media?.currentSrc || media?.src || "no-audio";
 }
 
@@ -75,7 +76,7 @@ function readWaveformData(source: string): WaveformData | null {
 // Scales the samples in place, so call it only once the instance that drew them is destroyed.
 function keepWaveformData(
   source: string,
-  media: HTMLAudioElement,
+  media: PlaybackMedia,
   decoded: DecodedAudio | null,
   release: () => void,
 ): void {
