@@ -20,8 +20,8 @@ const PLAYBACK_CATALOG_ENTRIES = {
   preservePitch: {
     section: "playback",
     label: "Preserve pitch",
-    description: "Keep pitch steady when the playback speed changes or you scrub.",
-    keywords: ["speed", "scrub"],
+    description: "Keep pitch steady when the playback speed changes. Scrubbing always keeps the pitch.",
+    keywords: ["speed"],
     settingKey: "preservePitch",
   },
   rememberVolume: {

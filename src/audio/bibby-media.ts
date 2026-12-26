@@ -19,7 +19,7 @@ const LOG_PREFIX = "[BibbyMedia]";
 // -- Media ---------------------------------------------------------------------
 
 // The song played through Bibby, shaped like the media element the app was written against. Scrubbing runs on the
-// same engine, so the playhead and the scrub preview are one stream.
+// same engine, so the playhead and the scrub preview are one stream. Scrubs keep pitch; `preservesPitch` is playback's.
 class BibbyMedia extends MediaEvents implements PlaybackMedia {
   #src = "";
   #loads = 0;
@@ -106,7 +106,7 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
 
   set preservesPitch(preserve: boolean) {
     this.#preservesPitch = preserve;
-    this.#deck?.node.set({ pitchLock: preserve });
+    if (!this.#scrubbing) this.#deck?.node.set({ pitchLock: preserve });
   }
 
   get volume(): number {
@@ -173,7 +173,7 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
     if (!deck || !track || !this.#paused) return;
     resumeContext();
     this.#scrubbing = true;
-    deck.node.set({ scrubHold: holdSeconds });
+    deck.node.set({ scrubHold: holdSeconds, pitchLock: true });
     this.#time = Math.max(0, Math.min(time, track.duration));
     deck.node.scrub(this.#time * track.rate, slackSeconds * track.rate);
     this.#scrubSent = deck.node.sent;
@@ -214,7 +214,7 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
     this.#attach(deck);
     claimDeck();
     const { node } = deck;
-    node.set({ speed: this.#rate, pitchLock: this.#preservesPitch });
+    node.set({ speed: this.#rate, pitchLock: this.#preservesPitch || this.#scrubbing });
     node
       .load(decoded.channels, { rate: decoded.sampleRate, position: time * decoded.sampleRate })
       .catch((err: unknown) => console.warn(LOG_PREFIX, "the engine refused the audio", url, err));
@@ -249,6 +249,7 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
 
   #scrubEnded(): void {
     this.#scrubbing = false;
+    if (!this.#preservesPitch) this.#deck?.node.set({ pitchLock: false });
     this.#seek();
   }
 
