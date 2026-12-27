@@ -1,3 +1,4 @@
+import type { PlaybackMedia } from "@/audio/playback-media";
 import { useFrameLoop } from "@/hooks/use-frame-loop";
 import { useAudioStore } from "@/stores/audio";
 import { AUDIO_STORE_PLAYBACK } from "@/views/preview/renderer-playback";
@@ -7,7 +8,7 @@ import type { RefObject } from "react";
 
 function useRendererAudioSync<T extends HTMLElement>(
   elementRef: RefObject<T | null>,
-  apply: (element: T, audio: HTMLAudioElement, timeSeconds: number) => void,
+  apply: (element: T, audio: PlaybackMedia, timeSeconds: number) => void,
   label: string,
 ): void {
   useFrameLoop(() => {

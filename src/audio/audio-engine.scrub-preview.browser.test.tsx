@@ -5,11 +5,11 @@ import { createAudioFile } from "@/test/audio-fixtures";
 import { render } from "@/test/render";
 import { afterEach, describe, expect, it } from "vitest";
 
-async function waitForBufferInstalled(timeout = 3000): Promise<void> {
+async function waitForScrubbable(timeout = 3000): Promise<void> {
   await expect
     .poll(
       () => {
-        scrubPreview.play(0.01, 1);
+        scrubPreview.play(0.01, 0.01);
         const installed = scrubPreview.getActiveSnippet() !== null;
         if (installed) scrubPreview.stop();
         return installed;
@@ -22,27 +22,26 @@ async function waitForBufferInstalled(timeout = 3000): Promise<void> {
 describe("AudioEngine scrub-preview integration", () => {
   afterEach(() => {
     scrubPreview.stop();
-    scrubPreview.useBuffer(null);
     useAudioStore.setState({ source: null });
   });
 
-  it("decodes the loaded file for scrub-preview on the first scrub", async () => {
+  it("scrubs the loaded file once it is decoded", async () => {
     await render(<AudioEngine />);
     useAudioStore.setState({ source: { type: "file", file: createAudioFile() } });
-    await waitForBufferInstalled();
+    await waitForScrubbable();
   });
 
-  it("clears scrub-preview buffer when source is set to null", async () => {
+  it("stops scrubbing when the source is set to null", async () => {
     await render(<AudioEngine />);
     useAudioStore.setState({ source: { type: "file", file: createAudioFile() } });
-    await waitForBufferInstalled();
+    await waitForScrubbable();
 
     useAudioStore.setState({ source: null });
 
     await expect
       .poll(
         () => {
-          scrubPreview.play(0.01, 1);
+          scrubPreview.play(0.01, 0.01);
           return scrubPreview.getActiveSnippet() === null;
         },
         { timeout: 200 },

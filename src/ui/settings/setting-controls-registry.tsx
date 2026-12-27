@@ -100,6 +100,7 @@ const SETTING_CONTROLS: Record<SettingId, SettingControl> = {
   rememberPlaybackRate: TOGGLE,
   rememberVolume: TOGGLE,
   audioScrubPreview: TOGGLE,
+  audioScrubSustain: TOGGLE,
   showLevelMeters: TOGGLE,
   gpu: { kind: "custom", Component: GpuSetting },
   vocalModelFiles: { kind: "custom", Component: VocalModelFilesSetting },

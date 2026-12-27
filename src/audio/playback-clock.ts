@@ -1,3 +1,4 @@
+import type { PlaybackMedia } from "@/audio/playback-media";
 import { clockRoundingMs, currentFrameTime } from "@/lib/frame-loop";
 
 // -- Constants -----------------------------------------------------------------
@@ -30,7 +31,7 @@ const observations = {
   generation: 0,
 };
 const lastRead = {
-  element: null as HTMLAudioElement | null,
+  element: null as PlaybackMedia | null,
   time: 0,
   readAt: 0,
   rate: 1,
@@ -100,12 +101,12 @@ function contradicts(offset: number, ceiling: number, now: number): boolean {
     : Math.abs(offset - best) > DISPLAY_RESYNC_SECONDS;
 }
 
-function isClockRunning(element: HTMLAudioElement): boolean {
+function isClockRunning(element: PlaybackMedia): boolean {
   return !element.paused && !element.seeking && element.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
 }
 
 // A rounded clock (Firefox resistFingerprinting) reads up to one rounding step early, so the bound assumes the latest.
-function observe(element: HTMLAudioElement, time: number, running: boolean, readAt: number): void {
+function observe(element: PlaybackMedia, time: number, running: boolean, readAt: number): void {
   const rate = element.playbackRate;
   const continuous =
     !resyncPending && element === lastRead.element && rate === lastRead.rate && running && lastRead.running;
@@ -153,7 +154,7 @@ function resyncPlaybackClock(): void {
   resyncPending = true;
 }
 
-function readPlaybackClock(element: HTMLAudioElement): number {
+function readPlaybackClock(element: PlaybackMedia): number {
   const readAt = performance.now();
   const frameNow = currentFrameTime();
   const now = frameNow ?? readAt + clockRoundingMs() / 2;

@@ -20,7 +20,7 @@ const PLAYBACK_CATALOG_ENTRIES = {
   preservePitch: {
     section: "playback",
     label: "Preserve pitch",
-    description: "Keep pitch steady when the playback speed changes.",
+    description: "Keep pitch steady when the playback speed changes. Scrubbing always keeps the pitch.",
     keywords: ["speed"],
     settingKey: "preservePitch",
   },
@@ -57,9 +57,18 @@ const PLAYBACK_CATALOG_ENTRIES = {
     section: "playback",
     group: "Seeking",
     label: "Audio scrub preview",
-    description: "Play a short audio snippet while dragging or wheel-scrubbing the playhead.",
+    description: "Play the audio under the playhead while dragging or wheel-scrubbing it.",
     keywords: ["scrub", "sound"],
     settingKey: "audioScrubPreview",
+  },
+  audioScrubSustain: {
+    section: "playback",
+    group: "Seeking",
+    label: "Sustain held scrub",
+    description: "Keep sounding the audio under the playhead while you hold it still during a drag.",
+    keywords: ["scrub", "hold", "freeze", "sound"],
+    settingKey: "audioScrubSustain",
+    visibleWhen: (state) => state.audioScrubPreview,
   },
 } as const satisfies Record<string, SettingEntry>;
 

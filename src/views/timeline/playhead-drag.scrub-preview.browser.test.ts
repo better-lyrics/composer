@@ -1,6 +1,8 @@
+import type { BibbyMedia } from "@/audio/bibby-media";
 import { scrubPreview } from "@/audio/scrub-preview";
 import { useSettingsStore } from "@/stores/settings";
-import { makeSineBuffer } from "@/test/audio-fixtures";
+import { createAudioFile } from "@/test/audio-fixtures";
+import { loadedBibbyMedia, releaseMedia } from "@/test/playback-media";
 import { createPlayheadDrag, type PlayheadDragConfig } from "@/views/timeline/playhead-drag";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -25,13 +27,17 @@ function makeFakeMouseEvent(clientX: number): React.MouseEvent {
 }
 
 describe("playhead-drag scrub preview", () => {
-  beforeEach(() => {
-    scrubPreview.useBuffer(makeSineBuffer(10));
+  let media: BibbyMedia;
+
+  beforeEach(async () => {
+    media = await loadedBibbyMedia(createAudioFile("silence.wav", 10));
+    media.muted = true;
   });
 
   afterEach(() => {
     scrubPreview.stop();
-    scrubPreview.useBuffer(null);
+    releaseMedia(media);
+    useSettingsStore.setState({ audioScrubPreview: true });
   });
 
   it("schedules scrub-preview snippets during a drag", async () => {
@@ -58,6 +64,20 @@ describe("playhead-drag scrub preview", () => {
 
     await expect.poll(() => scrubPreview.getActiveSnippet(), { timeout: 200 }).toBeNull();
     document.dispatchEvent(new MouseEvent("mouseup", { clientX: 500, bubbles: true }));
+    drag.dispose();
+  });
+
+  it("regression: losing the window ends the drag, so a held scrub does not sound on", () => {
+    const seeks: number[] = [];
+    const drag = createPlayheadDrag(makeConfig({ seekTo: (time) => seeks.push(time) }));
+    drag.onMouseDown(makeFakeMouseEvent(200));
+    document.dispatchEvent(new MouseEvent("mousemove", { clientX: 500, bubbles: true }));
+    expect(scrubPreview.getActiveSnippet()).not.toBeNull();
+
+    window.dispatchEvent(new Event("blur"));
+
+    expect(scrubPreview.getActiveSnippet()).toBeNull();
+    expect(seeks).toHaveLength(1);
     drag.dispose();
   });
 
