@@ -118,10 +118,10 @@ function createPlayheadDrag(config: PlayheadDragConfig): PlayheadDrag {
       activeCleanup = null;
     };
 
-    const handleMouseUp = (upEvent: MouseEvent): void => {
-      const time = computeTimeFromPointer(upEvent.clientX);
+    const finishAt = (clientX: number, bypassSnap: boolean): void => {
+      const time = computeTimeFromPointer(clientX);
       if (time !== null) {
-        const target = config.snapTime(time, holdsSnapBypass(upEvent));
+        const target = config.snapTime(time, bypassSnap);
         config.seekTo(target);
         notePlacement(target, "pointer");
         noteReplaySpot(target);
@@ -129,10 +129,14 @@ function createPlayheadDrag(config: PlayheadDragConfig): PlayheadDrag {
       cleanup();
     };
 
+    const handleMouseUp = (upEvent: MouseEvent): void => finishAt(upEvent.clientX, holdsSnapBypass(upEvent));
+    // The release may go to another window, and a held scrub sounds until the drag ends
+    const handleBlur = (): void => finishAt(pointerX, metaHeld);
+
     activeCleanup = cleanup;
     document.addEventListener("mousemove", handleMouseMove, { signal: controller.signal });
     document.addEventListener("mouseup", handleMouseUp, { signal: controller.signal });
-    window.addEventListener("blur", lowerPointerShield, { signal: controller.signal });
+    window.addEventListener("blur", handleBlur, { signal: controller.signal });
     unsubscribeEdgeScroll = subscribeFrame({ read: readEdgeScroll, write: writeEdgeScroll }, EDGE_SCROLL_LABEL);
     if (atPointer) handleMouseMove(e);
   };

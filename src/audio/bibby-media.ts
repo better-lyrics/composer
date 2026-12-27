@@ -1,16 +1,13 @@
 import type { BibbyEventMap } from "bibby";
 import { type ClockAnchor, heardContextTime, heardPosition, resumeContext } from "@/audio/bibby-clock";
-import { type BibbyDeck, bibbyDeck, claimDeck, releaseDeckTrack } from "@/audio/bibby-deck";
-import { type DecodedSource, takeDecodedUrl } from "@/audio/decoded-source-audio";
-import { MediaEvents } from "@/audio/media-events";
+import { type BibbyDeck, claimDeck, releaseDeckTrack } from "@/audio/bibby-deck";
+import { type PreparedTrack, prepareTrack } from "@/audio/bibby-track";
+import { MediaVolume } from "@/audio/media-volume";
 import type { PlaybackMedia } from "@/audio/playback-media";
 
 // -- Types ---------------------------------------------------------------------
 
-interface LoadedTrack {
-  rate: number;
-  duration: number;
-}
+type LoadedTrack = Pick<PreparedTrack, "rate" | "duration">;
 
 // -- Constants -----------------------------------------------------------------
 
@@ -20,11 +17,12 @@ const LOG_PREFIX = "[BibbyMedia]";
 
 // The song played through Bibby, shaped like the media element the app was written against. Scrubbing runs on the
 // same engine, so the playhead and the scrub preview are one stream. Scrubs keep pitch; `preservesPitch` is playback's.
-class BibbyMedia extends MediaEvents implements PlaybackMedia {
+class BibbyMedia extends MediaVolume implements PlaybackMedia {
   #src = "";
   #loads = 0;
   #deck: BibbyDeck | null = null;
   #track: LoadedTrack | null = null;
+  #ready = false;
   #error: Error | null = null;
   #paused = true;
   #seeking = false;
@@ -37,8 +35,6 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
   #anchor: ClockAnchor = { position: 0, contextTime: 0, advancing: false };
   #rate = 1;
   #preservesPitch = true;
-  #volume = 1;
-  #muted = false;
 
   get src(): string {
     return this.#src;
@@ -69,7 +65,7 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
   }
 
   get readyState(): number {
-    return this.#track ? HTMLMediaElement.HAVE_ENOUGH_DATA : HTMLMediaElement.HAVE_NOTHING;
+    return this.#ready ? HTMLMediaElement.HAVE_ENOUGH_DATA : HTMLMediaElement.HAVE_NOTHING;
   }
 
   get currentTime(): number {
@@ -82,7 +78,9 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
     const time = Number.isFinite(value) ? Math.max(0, value) : 0;
     this.#time = this.#track ? Math.min(time, this.#track.duration) : time;
     this.#anchor.advancing = false;
-    if (!this.#scrubbing) this.#seek();
+    // The engine seeks when the scrub ends, but the view follows every step
+    if (this.#scrubbing) this.emit("seeking");
+    else this.#seek();
   }
 
   get playbackRate(): number {
@@ -109,29 +107,10 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
     if (!this.#scrubbing) this.#deck?.node.set({ pitchLock: preserve });
   }
 
-  get volume(): number {
-    return this.#volume;
-  }
-
-  set volume(volume: number) {
-    this.#volume = Math.max(0, Math.min(1, volume));
-    this.#applyGain();
-    this.emit("volumechange");
-  }
-
-  get muted(): boolean {
-    return this.#muted;
-  }
-
-  set muted(muted: boolean) {
-    this.#muted = muted;
-    this.#applyGain();
-    this.emit("volumechange");
-  }
-
   play(): Promise<void> {
     resumeContext();
     if (!this.#paused) return Promise.resolve();
+    this.endScrub();
     if (this.#track && this.#time >= this.#track.duration) this.currentTime = 0;
     this.#paused = false;
     this.#anchor.advancing = false;
@@ -193,40 +172,57 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
     if (!deck) return;
     deck.node.removeEventListener("state", this.#onState);
     deck.node.removeEventListener("ended", this.#onEnded);
+    deck.node.removeEventListener("processorerror", this.#onEngineStopped);
     releaseDeckTrack(deck);
   }
 
   async #load(load: number, url: string, blob: Blob | null): Promise<void> {
-    let deck: BibbyDeck;
-    let decoded: DecodedSource;
+    let prepared: PreparedTrack;
     try {
-      [deck, decoded] = await Promise.all([bibbyDeck(), takeDecodedUrl(url, blob)]);
+      prepared = await prepareTrack(url, blob);
     } catch (err) {
-      if (load !== this.#loads) return;
-      console.warn(LOG_PREFIX, "could not load audio", err);
-      this.#error = err instanceof Error ? err : new Error(String(err));
-      this.emit("error");
+      if (load === this.#loads) this.#fail(err);
       return;
     }
     if (load !== this.#loads) return;
-    const replacing = this.#track !== null;
-    const time = Math.min(this.currentTime, decoded.duration);
+    const { deck, channels, rate, duration } = prepared;
+    const { node } = deck;
+    const time = Math.min(this.currentTime, duration);
     this.#attach(deck);
     claimDeck();
-    const { node } = deck;
     node.set({ speed: this.#rate, pitchLock: this.#preservesPitch || this.#scrubbing });
-    node
-      .load(decoded.channels, { rate: decoded.sampleRate, position: time * decoded.sampleRate })
-      .catch((err: unknown) => console.warn(LOG_PREFIX, "the engine refused the audio", url, err));
-    this.#track = { rate: decoded.sampleRate, duration: decoded.duration };
+    const loaded = node.load(channels, { rate, position: time * rate });
+    this.#track = { rate, duration };
     this.#time = time;
     this.#anchor.advancing = false;
     this.#seekSent = node.sent;
-    this.#applyGain();
+    this.applyGain();
     if (!this.#paused) node.play();
+    try {
+      await loaded;
+    } catch (err) {
+      if (load === this.#loads) this.#engineFailed(err);
+      return;
+    }
+    if (load !== this.#loads) return;
     this.emit("durationchange");
-    if (!replacing) this.emit("loadedmetadata");
+    if (!this.#ready) this.emit("loadedmetadata");
+    this.#ready = true;
     this.emit("canplay");
+  }
+
+  // A song that was already loaded stays loaded, so `readyState` tells whether there is still something to play.
+  #fail(err: unknown): void {
+    console.warn(LOG_PREFIX, "could not load audio", err);
+    this.#error = err instanceof Error ? err : new Error(String(err));
+    this.emit("error");
+  }
+
+  #engineFailed(err: unknown): void {
+    this.#time = this.currentTime;
+    this.#track = null;
+    this.#ready = false;
+    this.#fail(err);
   }
 
   #attach(deck: BibbyDeck): void {
@@ -234,6 +230,7 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
     this.#deck = deck;
     deck.node.addEventListener("state", this.#onState);
     deck.node.addEventListener("ended", this.#onEnded);
+    deck.node.addEventListener("processorerror", this.#onEngineStopped);
   }
 
   #seek(announce = true): void {
@@ -253,12 +250,13 @@ class BibbyMedia extends MediaEvents implements PlaybackMedia {
     this.#seek();
   }
 
-  #applyGain(): void {
+  protected applyGain(): void {
     const deck = this.#deck;
     if (!deck || this.eventsClosed) return;
-    const gain = this.#muted ? 0 : this.#volume;
-    deck.gain.gain.setTargetAtTime(gain, deck.gain.context.currentTime, 0.005);
+    deck.gain.gain.setTargetAtTime(this.outputGain, deck.gain.context.currentTime, 0.005);
   }
+
+  #onEngineStopped = (): void => this.#engineFailed(new Error("The audio engine stopped."));
 
   #onState = ({ detail: report }: CustomEvent<BibbyEventMap["state"]>): void => {
     const track = this.#track;

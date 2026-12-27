@@ -42,6 +42,16 @@ describe("scrub-preview", () => {
     expect(media.currentTime).toBeCloseTo(1.2, 3);
   });
 
+  test("regression: a seek during a scrub is announced, so the Timeline follows the playhead", async () => {
+    scrubPreview.play(0.5, 0.01);
+    let announced = 0;
+    media.addEventListener("seeking", () => {
+      announced += 1;
+    });
+    media.currentTime = 0.6;
+    await expect.poll(() => announced).toBe(1);
+  });
+
   test("a playing song does not scrub", async () => {
     await media.play();
     scrubPreview.play(0.5, 0.01);

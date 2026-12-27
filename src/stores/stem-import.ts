@@ -79,7 +79,7 @@ function saveFailureMessage(file: File, error: unknown): string {
   return `Unable to save ${file.name}. Import it again.`;
 }
 
-// The song plays from a priming-stripped WAV when it is mp3 or raw aac; its stems must play the same way to stay in step.
+// The song plays with its encoder priming cropped, so an mp3 or raw aac stem is stored cropped too and stays in step.
 async function seekableStem(file: File): Promise<File> {
   if (!needsWavConversion(file)) return file;
   return new File([await decodeAudioToWav(file)], file.name, { type: "audio/wav" });

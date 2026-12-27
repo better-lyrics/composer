@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { bindAudioStateEvents } from "@/audio/audio-state-events";
 import { BibbyMedia } from "@/audio/bibby-media";
 import { compiledBibby } from "@/audio/bibby-deck";
-import { releaseDecodedSource } from "@/audio/decoded-source-audio";
 import { bindMediaSession, silenceWav } from "@/audio/media-session";
 import { resyncPlaybackClock } from "@/audio/playback-clock";
 import type { PlaybackMedia } from "@/audio/playback-media";
@@ -104,6 +103,7 @@ const AudioEngine: React.FC = () => {
   const currentStem = useSeparationStore((s) => s.currentStem);
   const stemUrls = useSeparationStore((s) => s.stemUrls);
 
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- the returned cleanup clears the timer through clearSlowLoading and removes every listener through unbind and destroy; the indirection hides that from static analysis
   useEffect(() => {
     const playableFile = source?.type === "file" || source?.type === "youtube" ? (source.file ?? null) : null;
     if (!playableFile) {
@@ -137,7 +137,7 @@ const AudioEngine: React.FC = () => {
 
     const media = new BibbyMedia();
     const fallBack = () => {
-      console.warn(LOG_PREFIX, "Bibby could not decode the audio; playing it with the browser's player");
+      console.warn(LOG_PREFIX, "Bibby could not play the audio; playing it with the browser's player");
       clearSlowLoading();
       unbind?.();
       media.destroy();
@@ -152,7 +152,10 @@ const AudioEngine: React.FC = () => {
       },
       { once: true },
     );
-    start(media, fallBack);
+    // A stem that fails to load leaves the loaded song playable
+    start(media, () => {
+      if (media.readyState === HTMLMediaElement.HAVE_NOTHING) fallBack();
+    });
     media.setSource(objectUrl, playableFile);
 
     return () => {
@@ -167,7 +170,6 @@ const AudioEngine: React.FC = () => {
       }
       audioRef.current = null;
       originalRef.current = null;
-      releaseDecodedSource(playableFile);
       URL.revokeObjectURL(objectUrl);
       registerAudioElement(null);
     };

@@ -67,6 +67,20 @@ describe("playhead-drag scrub preview", () => {
     drag.dispose();
   });
 
+  it("regression: losing the window ends the drag, so a held scrub does not sound on", () => {
+    const seeks: number[] = [];
+    const drag = createPlayheadDrag(makeConfig({ seekTo: (time) => seeks.push(time) }));
+    drag.onMouseDown(makeFakeMouseEvent(200));
+    document.dispatchEvent(new MouseEvent("mousemove", { clientX: 500, bubbles: true }));
+    expect(scrubPreview.getActiveSnippet()).not.toBeNull();
+
+    window.dispatchEvent(new Event("blur"));
+
+    expect(scrubPreview.getActiveSnippet()).toBeNull();
+    expect(seeks).toHaveLength(1);
+    drag.dispose();
+  });
+
   it("stops scrub preview on dispose mid-drag", async () => {
     const drag = createPlayheadDrag(makeConfig());
     drag.onMouseDown(makeFakeMouseEvent(200));

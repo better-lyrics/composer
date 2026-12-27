@@ -44,6 +44,12 @@ function bibbyDeck(): Promise<BibbyDeck> {
       node.set({ reportInterval: REPORT_INTERVAL_S });
       const gain = new GainNode(node.context, { gain: 0 });
       node.connect(gain).connect(node.context.destination);
+      // A stopped processor never answers again, so the next song gets a new one
+      node.addEventListener("processorerror", () => {
+        console.error(LOG_PREFIX, "the audio engine stopped");
+        gain.disconnect();
+        deck = null;
+      });
       return { node, gain };
     })
     .catch((err: unknown) => {
