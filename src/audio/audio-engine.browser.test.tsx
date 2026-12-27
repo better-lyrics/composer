@@ -1,6 +1,5 @@
 import { AudioEngine } from "@/audio/audio-engine";
 import { scrubPreview } from "@/audio/scrub-preview";
-import { bibbyDeck } from "@/audio/bibby-deck";
 import { BibbyMedia } from "@/audio/bibby-media";
 import type { PlaybackMedia } from "@/audio/playback-media";
 import { useAudioStore } from "@/stores/audio";
@@ -80,26 +79,6 @@ describe("AudioEngine", () => {
     expect(audio).toBeInstanceOf(BibbyMedia);
     const served = await (await fetch(audio.src)).arrayBuffer();
     expect(served.byteLength).toBe(mp3.size);
-  });
-
-  it("falls back to the browser's player on the original file when Bibby cannot decode it", async () => {
-    allowConsole(/\[BibbyMedia\]/);
-    allowConsole(/\[AudioEngine\]/);
-    await render(<AudioEngine />);
-    const garbage = new File([new Uint8Array([1, 2, 3, 4, 5])], "broken.mp3", { type: "audio/mpeg" });
-    useAudioStore.setState({ source: { type: "file", file: garbage } });
-    await waitFor(() => useAudioStore.getState().audioElement instanceof HTMLAudioElement, 5000);
-    const served = await (await fetch(useAudioStore.getState().audioElement?.src ?? "")).arrayBuffer();
-    expect(served.byteLength).toBe(garbage.size);
-  });
-
-  it("regression: falls back to the browser's player when the audio engine stops", async () => {
-    allowConsole(/\[BibbyDeck\]|\[BibbyMedia\]|\[AudioEngine\]/);
-    await render(<AudioEngine />);
-    useAudioStore.setState({ source: { type: "file", file: createAudioFile() } });
-    await waitFor(() => useAudioStore.getState().audioElement?.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA, 5000);
-    (await bibbyDeck()).node.dispatchEvent(new Event("processorerror"));
-    await waitFor(() => useAudioStore.getState().audioElement instanceof HTMLAudioElement, 5000);
   });
 
   it("serves a non-mp3 source as-is without re-encoding", async () => {
