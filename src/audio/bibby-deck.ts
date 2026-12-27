@@ -14,6 +14,11 @@ interface BibbyDeck {
 
 // A scrub with no new pointer move for this long lets go, so a playhead held still fades out.
 const SCRUB_HOLD_S = 0.12;
+// Scrubs keep pitch, so Bibby hears a change of scrub speed only after half a vocoder frame. Scrubbing on an engine
+// with half the frame (scrubFrame 2) cuts that from about 46 ms to 23, so a drag that slows down onto a spot runs
+// less far past it, and sounds smoother than a quarter frame. A drag that starts from rest restarts the stream
+// (scrubRestart), and the gap to the pointer closes in 20 ms.
+const SCRUB_FOLLOW = { scrubTime: 0.02, scrubRestart: 0.015, scrubFrame: 2 } as const;
 const REPORT_INTERVAL_S = 1 / 60;
 const DROP_DELAY_MS = 2000;
 const LOG_PREFIX = "[BibbyDeck]";
@@ -78,5 +83,5 @@ function claimDeck(): void {
 
 // -- Exports -------------------------------------------------------------------
 
-export { SCRUB_HOLD_S, bibbyDeck, claimDeck, compiledBibby, releaseDeckTrack };
+export { SCRUB_FOLLOW, SCRUB_HOLD_S, bibbyDeck, claimDeck, compiledBibby, releaseDeckTrack };
 export type { BibbyDeck };

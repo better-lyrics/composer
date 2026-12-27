@@ -70,13 +70,13 @@ function createPlayheadDrag(config: PlayheadDragConfig): PlayheadDrag {
     // Edge auto-scroll must keep running while the pointer is held still at the edge.
     const releaseEdgeScrollFrames = holdFrames(EDGE_SCROLL_LABEL);
 
-    const dragToPointer = (scrollLeft: number): void => {
+    const dragToPointer = (scrollLeft: number, at?: number): void => {
       if (!containerRect) return;
       const time = Math.min(config.getDuration(), xToTime(pointerX, containerRect, config.getZoom(), scrollLeft));
       const snapped = config.snapTime(time, metaHeld);
       config.setDragTime(snapped);
       // One pixel of slack, so a wobbling hand does not flip the scrub's direction
-      scrubPreview.play(snapped, 1 / config.getZoom(), true);
+      scrubPreview.play(snapped, 1 / config.getZoom(), true, at);
     };
 
     const readEdgeScroll = (): void => {
@@ -100,11 +100,13 @@ function createPlayheadDrag(config: PlayheadDragConfig): PlayheadDrag {
       dragToPointer(viewScrollLeft());
     };
 
-    const handleMouseMove = (moveEvent: Pick<MouseEvent, "clientX" | "metaKey" | "ctrlKey">): void => {
+    const handleMouseMove = (
+      moveEvent: Pick<MouseEvent, "clientX" | "metaKey" | "ctrlKey"> & { timeStamp?: number },
+    ): void => {
       metaHeld = holdsSnapBypass(moveEvent);
       pointerX = moveEvent.clientX;
       const container = config.getScrollContainer();
-      dragToPointer(container ? readViewScroll(container).left : viewScrollLeft());
+      dragToPointer(container ? readViewScroll(container).left : viewScrollLeft(), moveEvent.timeStamp);
     };
 
     const cleanup = (): void => {

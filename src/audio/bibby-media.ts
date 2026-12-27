@@ -1,6 +1,7 @@
 import type { BibbyEventMap } from "bibby";
 import { type ClockAnchor, heardContextTime, heardPosition, resumeContext } from "@/audio/bibby-clock";
 import { type BibbyDeck, claimDeck, releaseDeckTrack } from "@/audio/bibby-deck";
+import { BibbyScrub } from "@/audio/bibby-scrub";
 import { type PreparedTrack, prepareTrack } from "@/audio/bibby-track";
 import { MediaVolume } from "@/audio/media-volume";
 import type { PlaybackMedia } from "@/audio/playback-media";
@@ -26,10 +27,9 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
   #error: Error | null = null;
   #paused = true;
   #seeking = false;
-  #scrubbing = false;
-  // Reports older than the last seek or scrub are about a position the engine has left
+  #scrub = new BibbyScrub();
+  // Reports older than the last seek are about a position the engine has left
   #seekSent = 0;
-  #scrubSent = 0;
   // The time shown while not advancing, and the floor of a run: nothing is heard before it starts.
   #time = 0;
   #anchor: ClockAnchor = { position: 0, contextTime: 0, advancing: false };
@@ -70,7 +70,7 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
 
   get currentTime(): number {
     const track = this.#track;
-    if (!track || this.#paused || this.#seeking || this.#scrubbing || !this.#anchor.advancing) return this.#time;
+    if (!track || this.#paused || this.#seeking || this.#scrub.active || !this.#anchor.advancing) return this.#time;
     return heardPosition(this.#anchor, this.#rate, this.#time, track.duration);
   }
 
@@ -79,7 +79,7 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
     this.#time = this.#track ? Math.min(time, this.#track.duration) : time;
     this.#anchor.advancing = false;
     // The engine seeks when the scrub ends, but the view follows every step
-    if (this.#scrubbing) this.emit("seeking");
+    if (this.#scrub.active) this.emit("seeking");
     else this.#seek();
   }
 
@@ -104,7 +104,7 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
 
   set preservesPitch(preserve: boolean) {
     this.#preservesPitch = preserve;
-    if (!this.#scrubbing) this.#deck?.node.set({ pitchLock: preserve });
+    if (!this.#scrub.active) this.#deck?.node.set({ pitchLock: preserve });
   }
 
   play(): Promise<void> {
@@ -144,22 +144,24 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
     void this.#load(this.#loads, url, blob ?? null);
   }
 
-  // Follow a scrub to `time`, let go after `holdSeconds` with no move (0: only on endScrub). Only a paused song
-  // scrubs: a playing one moves by seeking.
-  scrub(time: number, slackSeconds: number, holdSeconds: number): void {
+  // Follow a scrub to `time`, where the pointer was `at` (a pointer event's timeStamp), let go after `holdSeconds` with
+  // no move (0: only on endScrub). Only a paused song scrubs: a playing one moves by seeking.
+  scrub(time: number, slackSeconds: number, holdSeconds: number, at?: number): void {
     const deck = this.#deck;
     const track = this.#track;
     if (!deck || !track || !this.#paused) return;
     resumeContext();
-    this.#scrubbing = true;
-    deck.node.set({ scrubHold: holdSeconds, pitchLock: true });
     this.#time = Math.max(0, Math.min(time, track.duration));
-    deck.node.scrub(this.#time * track.rate, slackSeconds * track.rate);
-    this.#scrubSent = deck.node.sent;
+    this.#scrub.move(deck.node, this.#time * track.rate, slackSeconds * track.rate, holdSeconds, at);
+  }
+
+  // While scrubbing, the song time being heard. Null when not scrubbing or before the engine has reported on the scrub.
+  heardScrubTime(): number | null {
+    return this.#track ? this.#scrub.heardTime(this.#track.duration) : null;
   }
 
   endScrub(): void {
-    if (!this.#scrubbing) return;
+    if (!this.#scrub.active) return;
     this.#deck?.node.scrub(null);
     this.#scrubEnded();
   }
@@ -190,7 +192,7 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
     const time = Math.min(this.currentTime, duration);
     this.#attach(deck);
     claimDeck();
-    node.set({ speed: this.#rate, pitchLock: this.#preservesPitch || this.#scrubbing });
+    node.set({ speed: this.#rate, pitchLock: this.#preservesPitch || this.#scrub.active });
     const loaded = node.load(channels, { rate, position: time * rate });
     this.#track = { rate, duration };
     this.#time = time;
@@ -245,7 +247,7 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
   }
 
   #scrubEnded(): void {
-    this.#scrubbing = false;
+    this.#scrub.stop();
     if (!this.#preservesPitch) this.#deck?.node.set({ pitchLock: false });
     this.#seek();
   }
@@ -268,8 +270,8 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
       this.emit("seeked");
     }
     // The engine lets go of a scrub that has had no move for a while
-    if (this.#scrubbing && !report.scrubbing && report.handled >= this.#scrubSent) this.#scrubEnded();
-    if (this.#scrubbing || this.#seeking) return;
+    if (this.#scrub.report(report, track.rate)) this.#scrubEnded();
+    if (this.#scrub.active || this.#seeking) return;
     const advancing = !this.#paused && report.playing;
     if (advancing && !this.#anchor.advancing) this.emit("playing");
     this.#anchor = { position: report.position / track.rate, contextTime: report.time, advancing };

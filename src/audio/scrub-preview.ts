@@ -24,7 +24,8 @@ function scrubbedMedia(): BibbyMedia | null {
 // rests, until SCRUB_HOLD_S passes with no move. A `held` scrub (a drag: the pointer is down) with Sustain held scrub
 // on keeps sounding until stop(); a wheel has no release, so it always fades. `slackSeconds` (about a pixel) is how
 // far the pointer must move to count, so a wobbling hand does not flip the direction.
-function play(time: number, slackSeconds: number, held = false): void {
+// `at` is the pointer event's timeStamp, so Bibby can tell the drag's speed from when the moves happened.
+function play(time: number, slackSeconds: number, held = false, at?: number): void {
   const settings = useSettingsStore.getState();
   if (!settings.audioScrubPreview) return;
   const media = scrubbedMedia();
@@ -32,7 +33,7 @@ function play(time: number, slackSeconds: number, held = false): void {
   activeSnippet = { time };
   lastEventMs = performance.now();
   sustaining = held && settings.audioScrubSustain;
-  media.scrub(time, slackSeconds, sustaining ? 0 : SCRUB_HOLD_S);
+  media.scrub(time, slackSeconds, sustaining ? 0 : SCRUB_HOLD_S, at);
 }
 
 function stop(): void {
@@ -48,6 +49,11 @@ function getActiveSnippet(): ActiveSnippet | null {
 
 // -- Exports ------------------------------------------------------------------
 
-const scrubPreview = { play, stop, getActiveSnippet };
+// The song time being heard while a scrub plays, null otherwise: the playhead can sit over the sound, not the pointer.
+function heardTime(): number | null {
+  return scrubbedMedia()?.heardScrubTime() ?? null;
+}
+
+const scrubPreview = { play, stop, getActiveSnippet, heardTime };
 
 export { scrubPreview };

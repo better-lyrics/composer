@@ -7,6 +7,7 @@ import { useThemeStore } from "@/stores/theme";
 import { cn } from "@/utils/cn";
 import { readToken } from "@/utils/theme/read-token";
 import { BeatGridCanvas } from "@/views/timeline/beat-grid/beat-grid-canvas";
+import { EngineScrubLine } from "@/views/timeline/engine-scrub-line";
 import { startLoopRegionDrag } from "@/views/timeline/loop-region-drag";
 import { LoopRegionEdges } from "@/views/timeline/loop-region-edges";
 import { useOverviewBandHeight } from "@/views/timeline/overview-band-height";
@@ -276,6 +277,7 @@ const TimelineWaveform: React.FC = () => {
         onKeyDown={() => {}}
       />
       <LoopRegionEdges />
+      <EngineScrubLine />
     </OverviewBand>
   );
 };
