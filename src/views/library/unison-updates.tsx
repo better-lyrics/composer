@@ -45,7 +45,7 @@ const LIBRARY_KINDS: ReadonlySet<UnisonUpdateKind> = new Set(["approved", "hidde
 const UPDATE_CHIPS: Record<UnisonUpdateKind, { tone: "positive" | "error"; label: string; icon: Icon }> = {
   approved: { tone: "positive", label: "Edit approved", icon: IconCircleCheck },
   declined: { tone: "error", label: "Edit declined", icon: IconCircleX },
-  hidden: { tone: "error", label: "Hidden by downvotes", icon: IconEyeOff },
+  hidden: { tone: "error", label: "Hidden from listeners", icon: IconEyeOff },
 };
 
 // -- Components ----------------------------------------------------------------
