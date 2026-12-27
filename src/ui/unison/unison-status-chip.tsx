@@ -45,7 +45,7 @@ const UNISON_STATUS_DESCRIPTIONS: Record<UnisonStatus, string> = {
   sealed: "The council marked this as the reference version",
   pending: "Your edit waits for the council",
   declined: "The council declined your last edit",
-  hidden: "Downvotes hid this version",
+  hidden: "This version is hidden from listeners",
   removed: "This version is gone from Unison",
 };
 
