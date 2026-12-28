@@ -152,8 +152,7 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
     if (!deck || !track || !this.#paused) return;
     resumeContext();
     this.#scrubbing = true;
-    // The full vocoder frame: scrubFrame 2 reacts sooner but sounds rough, so the follow is tightened instead
-    deck.node.set({ scrubHold: holdSeconds, pitchLock: true, scrubTime: 0.02, scrubRestart: 0.015 });
+    deck.node.set({ scrubHold: holdSeconds, pitchLock: true });
     this.#time = Math.max(0, Math.min(time, track.duration));
     deck.node.scrub(this.#time * track.rate, slackSeconds * track.rate);
     this.#scrubSent = deck.node.sent;
