@@ -14,15 +14,16 @@ function useAutoSeparate(): void {
       if (key === prevKey) return;
       prevKey = key;
 
+      await useSeparationStore.getState().refreshForCurrentSource();
+      if (key !== prevKey) return;
       const sep = useSeparationStore.getState();
-      await sep.refreshForCurrentSource();
 
       if (!key) return;
       if (!useSettingsStore.getState().autoSeparateOnImport) return;
       if (!sep.hostingConfigured) return;
       if (sep.status === "downloading" || sep.status === "processing") return;
       // Separating again over another model's stems is the user's call.
-      if (useSeparationStore.getState().stemsModel) return;
+      if (sep.stemsModel) return;
       sep.separate();
     });
     return () => unsub();

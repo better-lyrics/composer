@@ -1,9 +1,9 @@
-import { VOCAL_MODEL_APPROX_BYTES, isCleanerModel } from "@/audio/separation/model-registry";
+import { VOCAL_MODEL_APPROX_BYTES } from "@/audio/separation/model-registry";
 import type { SeparationError, UnloadingModel } from "@/audio/separation/types";
 import { STEM_SLOTS } from "@/domain/stems/stem-slot";
 import { useRoformerSupport } from "@/hooks/useGpuChoice";
 import { useSeparationStore } from "@/stores/separation";
-import { type VocalModelVariant, useSettingsStore } from "@/stores/settings";
+import { useSettingsStore } from "@/stores/settings";
 import { useUIStore } from "@/stores/ui";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
@@ -79,17 +79,6 @@ const StemProgress: React.FC<{ downloading: boolean; fills: string; approxBytes:
   );
 };
 
-// The RoFormer is much slower on a weak GPU, so the offer says so before it runs.
-function separateCopy(fills: string, variant: VocalModelVariant, stemsModel: VocalModelVariant | null): string {
-  const slow = variant === "roformer" ? " High quality vocals take much longer on weaker GPUs." : "";
-  if (stemsModel) return `These stems are from ${VOCAL_MODEL_LABELS[stemsModel]}, which is less clean.${slow}`;
-  return `Makes the ${fills} from this song.${slow}`;
-}
-
-function separateTitle(variant: VocalModelVariant): string {
-  return variant === "roformer" ? "Separate with high quality vocals" : `Separate with ${VOCAL_MODEL_LABELS[variant]}`;
-}
-
 const ChooseModelButton: React.FC = () => (
   <IconButton
     label="Choose the vocal model"
@@ -131,39 +120,43 @@ const StemModelBlock: React.FC = () => {
       </>
     );
   }
-  // Stems from a less clean model can be made again with the picked one; the RoFormer only where it can run.
-  const upgrade =
-    stemsModel !== null &&
-    isCleanerModel(variant, stemsModel) &&
-    (variant !== "roformer" || support?.supported === true);
-  if (emptySlots.length === 0 && !upgrade) return null;
+  const current = stemsModel && VOCAL_MODEL_LABELS[stemsModel];
+  const complete = emptySlots.length === 0;
+  if (complete && !current) return null;
+  const selected = VOCAL_MODEL_LABELS[variant];
+  const canSeparate = !complete || stemsModel !== variant;
+  const unsupported = variant === "roformer" && support?.supported === false;
+  const title = canSeparate ? `Separate with ${selected}` : `Separated with ${selected}`;
+  const detail = current ? `Current stems use ${current}.` : `Makes the ${fills} from this song.`;
 
   return (
     <>
       <Separator />
       <div className="flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-medium text-composer-text">{separateTitle(variant)}</p>
-          <p className="mt-0.5 text-xs leading-[1.45] text-(--muted) text-pretty">
-            {separateCopy(fills, variant, emptySlots.length === 0 ? stemsModel : null)}
-            {!modelCached && ` Needs a one-time ${formatWholeMegabytes(approxBytes)} download.`}
-          </p>
+          <p className="text-[13px] font-medium text-composer-text">{title}</p>
+          {canSeparate && (
+            <p className="mt-0.5 text-xs leading-[1.45] text-(--muted) text-pretty">
+              {unsupported ? support.reason : detail}
+              {!unsupported && !modelCached && ` Needs a one-time ${formatWholeMegabytes(approxBytes)} download.`}
+            </p>
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <ChooseModelButton />
-          <Button
-            size="sm"
-            variant={emptySlots.length === STEM_SLOTS.length ? "primary" : "secondary"}
-            onClick={() => void useSeparationStore.getState().separate()}
-          >
-            Separate
-          </Button>
+          {canSeparate && !unsupported && (
+            <Button
+              size="sm"
+              variant={emptySlots.length === STEM_SLOTS.length ? "primary" : "secondary"}
+              onClick={() => void useSeparationStore.getState().separate()}
+            >
+              Separate
+            </Button>
+          )}
         </div>
       </div>
     </>
   );
 };
-
-// -- Exports ------------------------------------------------------------------
 
 export { StemModelBlock };

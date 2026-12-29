@@ -20,7 +20,7 @@ type ProcessResult = Awaited<ReturnType<SeparationWorker<string>["process"]>>;
 
 const ENCODE_SECONDS = 60;
 
-// The vocal model needs an 85 MB download, so these tests stand in for it at the worker boundary only.
+// The vocal model needs a large download, so these tests stand in for it at the worker boundary only.
 function stubVocalModel(): { finishNextRun: (vocals?: Float32Array[]) => void } {
   const pending: Array<(result: ProcessResult) => void> = [];
   vi.spyOn(SeparationWorker.prototype, "init").mockResolvedValue(undefined);

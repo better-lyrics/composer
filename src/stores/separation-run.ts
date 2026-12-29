@@ -106,7 +106,7 @@ async function runnableModel(selected: VocalModelVariant): Promise<VocalModelVar
   if (selected !== "roformer") return selected;
   const support = await probeRoformerSupport();
   if (support.supported) return selected;
-  toast.warning("High quality vocals can't run here, so the standard vocal model is separating this song.", {
+  toast.warning("High quality vocals can't run here, so Dichroic 4x is separating this song.", {
     description: support.reason,
   });
   return FALLBACK_VARIANT;
@@ -133,7 +133,7 @@ async function runSeparation(run: SeparationRun): Promise<boolean> {
   const fallback = hadStems ? null : fallbackModel(variant, status, !run.isCurrentRun() || run.isCancelling());
   if (!fallback) return false;
   console.warn(LOG_PREFIX, `the RoFormer failed; separating with ${FALLBACK_VARIANT}`, error);
-  toast.warning("High quality vocals failed, so the standard vocal model is separating this song.", {
+  toast.warning("High quality vocals failed, so Dichroic 4x is separating this song.", {
     description: error?.message,
   });
   run.set({ error: null, status: "downloading", progress: { loaded: 0, total: 0 } });

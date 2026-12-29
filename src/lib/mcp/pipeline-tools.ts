@@ -11,6 +11,7 @@ import { requireAudioFile } from "@/lib/mcp/clip-audio";
 import { jobView, startJob } from "@/lib/mcp/tool-jobs";
 import { linesById, requireEditableLines, requireOpenProject } from "@/lib/mcp/tool-project";
 import { isAutoAlignAvailable, useAlignmentStore } from "@/stores/alignment";
+import { useSettingsStore } from "@/stores/settings";
 import { useProjectStore } from "@/stores/project";
 import { useSeparationStore } from "@/stores/separation";
 
@@ -88,7 +89,9 @@ function separateVocals(args: ToolArgs): unknown {
   const separation = useSeparationStore.getState();
   if (!separation.hostingConfigured) throw new ToolInputError("Vocal separation isn't available on this deployment.");
   requireAudioFile();
-  if (separation.stemUrls.vocals && !separation.stemsFromOtherModel && !isSeparating()) {
+  const { stemsModel } = separation;
+  const selected = useSettingsStore.getState().vocalModelVariant;
+  if (separation.stemUrls.vocals && (!stemsModel || stemsModel === selected) && !isSeparating()) {
     return { status: "done", result: { vocals: true, instrumental: separation.stemUrls.instrumental !== undefined } };
   }
   const job = startJob("separate-vocals", runSeparation, {

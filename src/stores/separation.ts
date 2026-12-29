@@ -2,7 +2,6 @@ import { hashFile } from "@/audio/separation/audio-codec";
 import { hasCachedModel } from "@/audio/separation/model-cache";
 import { isModelHostingConfigured, vocalModelFiles } from "@/audio/separation/model-registry";
 import { cancelSeparationWorker, disposeSeparationWorker } from "@/audio/separation/shared-separation-worker";
-import { isProjectStemJobKey } from "@/audio/separation/stem-job-liveness";
 import {
   beginLoadingStemJob,
   endLoadingStemJob,
@@ -36,8 +35,7 @@ interface SeparationState extends StemImportState {
   stemOrigins: Partial<Record<StemSlot, StemOrigin>>;
   stemDetails: Partial<Record<StemSlot, ImportedStemDetails>>;
   hostingConfigured: boolean;
-  /** The song's stems came from a model other than the selected one, such as HTDemucs while the RoFormer is picked. */
-  /** The model that made the song's separated stems, when it isn't the picked one. */
+  /** The model that made the cached stems, if any. */
   stemsModel: VocalModelVariant | null;
 }
 
@@ -155,10 +153,7 @@ const useSeparationStore = create<SeparationState & SeparationActions>((set, get
         const busy = separatingFile !== null && (status === "downloading" || status === "processing");
         set({
           jobKey: resolved.jobKey,
-          stemsModel:
-            slots.length > 0 && !isProjectStemJobKey(resolved.jobKey) && resolved.model !== variant
-              ? (resolved.model ?? null)
-              : null,
+          stemsModel: resolved.model ?? null,
           availableStems,
           stemUrls,
           stemOrigins: Object.fromEntries(slots.map((slot) => [slot, resolved.slots[slot]?.origin])),
@@ -185,13 +180,14 @@ const useSeparationStore = create<SeparationState & SeparationActions>((set, get
     const source = useAudioStore.getState().source;
     const projectId = openProjectIdSnapshot();
     const file = playableFile(source);
-    if (!file || (STEM_SLOTS.every((slot) => get().stemUrls[slot]) && !get().stemsModel)) return;
+    const selected = useSettingsStore.getState().vocalModelVariant;
+    const { stemUrls, stemsModel } = get();
+    if (!file || (STEM_SLOTS.every((slot) => stemUrls[slot]) && (!stemsModel || stemsModel === selected))) return;
 
     isCancelling = false;
     const isCurrentRun = beginSeparationRun();
     separatingFile = file;
     try {
-      const selected = useSettingsStore.getState().vocalModelVariant;
       const run = { selected, file, source, projectId, set, get, isCurrentRun, isCancelling: () => isCancelling };
       // A failed run is refreshed too: an upgrade that failed leaves the song's stems, and their job key comes back.
       if (!(await runSeparation(run)) && !isCurrentRun()) return;
