@@ -1,8 +1,9 @@
+import type { BibbyState } from "bibby";
 import { sharedAudioContext } from "@/audio/shared-audio-context";
 
 // -- Types ---------------------------------------------------------------------
 
-// The engine's last word on where the song is: `position` (seconds) was rendered at `contextTime`.
+// The engine's last word on where the sound is: `position` (seconds) reaches the output at `contextTime`.
 interface ClockAnchor {
   position: number;
   contextTime: number;
@@ -15,6 +16,12 @@ interface ClockAnchor {
 const MAX_EXTRAPOLATION_S = 0.2;
 
 // -- Functions -----------------------------------------------------------------
+
+// The anchor a report gives, on a track at `trackRate`. It holds where the sound is, not the playhead: with the pitch
+// lock on the engine plays the playhead's path a latency (about 50 ms) late, so the lyrics would run that far ahead.
+function reportAnchor(report: BibbyState, trackRate: number, advancing: boolean): ClockAnchor {
+  return { position: report.heard / trackRate, contextTime: report.time, advancing };
+}
 
 // The context time of the sample at the speakers now: reports say when a position is rendered, not when it is heard.
 function heardContextTime(): number {
@@ -40,4 +47,4 @@ function resumeContext(): void {
 // -- Exports -------------------------------------------------------------------
 
 export type { ClockAnchor };
-export { heardContextTime, heardPosition, resumeContext };
+export { heardContextTime, heardPosition, reportAnchor, resumeContext };

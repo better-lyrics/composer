@@ -1,4 +1,5 @@
 import { BUILTIN_ALIGNMENT_MODEL, RECOMMENDED_ALIGNMENT_MODEL } from "@/audio/alignment/hubertfa/model-manifest";
+import { isScrubFrame } from "@/audio/scrub-frame";
 import { isPitchLineMode } from "@/domain/pitch/pitch-line-mode";
 import { isLibrarySort } from "@/domain/project/library-order";
 import { isLaunchScreen, isLibraryView } from "@/domain/project/library-preferences";
@@ -71,6 +72,7 @@ function migrateSettings(persistedState: unknown, version: number): unknown {
     libraryView,
     launchScreen,
     keepYouTubeAudio,
+    audioScrubFrame,
     smartCleanup,
     storageLimit,
     pitchLine,
@@ -107,6 +109,7 @@ function migrateSettings(persistedState: unknown, version: number): unknown {
     ...(isLibraryView(libraryView) ? { libraryView } : {}),
     ...(isLaunchScreen(launchScreen) ? { launchScreen } : {}),
     ...(isKeepYouTubeAudio(keepYouTubeAudio) ? { keepYouTubeAudio } : {}),
+    ...(isScrubFrame(audioScrubFrame) ? { audioScrubFrame } : {}),
     ...(typeof smartCleanup === "boolean" ? { smartCleanup } : {}),
     ...(isStorageLimit(storageLimit) ? { storageLimit } : {}),
   };

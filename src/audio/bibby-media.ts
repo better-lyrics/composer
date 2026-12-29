@@ -1,5 +1,5 @@
 import type { BibbyEventMap } from "bibby";
-import { type ClockAnchor, heardContextTime, heardPosition, resumeContext } from "@/audio/bibby-clock";
+import { type ClockAnchor, heardContextTime, heardPosition, reportAnchor, resumeContext } from "@/audio/bibby-clock";
 import { type BibbyDeck, claimDeck, releaseDeckTrack } from "@/audio/bibby-deck";
 import { type PreparedTrack, prepareTrack } from "@/audio/bibby-track";
 import { MediaVolume } from "@/audio/media-volume";
@@ -115,6 +115,8 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
     this.#paused = false;
     this.#anchor.advancing = false;
     this.emit("play");
+    // Playback is on the full frame, set before anything sounds: a change of frame remakes the engine, heard as a cut
+    this.#deck?.node.set({ fftSize: 0 });
     if (this.#track) this.#deck?.node.play();
     return Promise.resolve();
   }
@@ -144,15 +146,15 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
     void this.#load(this.#loads, url, blob ?? null);
   }
 
-  // Follow a scrub to `time`, let go after `holdSeconds` with no move (0: only on endScrub). Only a paused song
-  // scrubs: a playing one moves by seeking.
-  scrub(time: number, slackSeconds: number, holdSeconds: number): void {
+  // Follow a scrub to `time` on Bibby's frame `fftSize` (0: its default), let go after `holdSeconds` with no move (0:
+  // only on endScrub). Only a paused song scrubs: a playing one moves by seeking.
+  scrub(time: number, slackSeconds: number, holdSeconds: number, fftSize = 0): void {
     const deck = this.#deck;
     const track = this.#track;
     if (!deck || !track || !this.#paused) return;
     resumeContext();
     this.#scrubbing = true;
-    deck.node.set({ scrubHold: holdSeconds, pitchLock: true });
+    deck.node.set({ scrubHold: holdSeconds, pitchLock: true, fftSize });
     this.#time = Math.max(0, Math.min(time, track.duration));
     deck.node.scrub(this.#time * track.rate, slackSeconds * track.rate);
     this.#scrubSent = deck.node.sent;
@@ -272,7 +274,7 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
     if (this.#scrubbing || this.#seeking) return;
     const advancing = !this.#paused && report.playing;
     if (advancing && !this.#anchor.advancing) this.emit("playing");
-    this.#anchor = { position: report.position / track.rate, contextTime: report.time, advancing };
+    this.#anchor = reportAnchor(report, track.rate, advancing);
     if (advancing) this.timeUpdate(false);
   };
 

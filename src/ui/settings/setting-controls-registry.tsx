@@ -19,6 +19,7 @@ import {
 } from "@/ui/settings/models/model-file-list";
 import { GpuSetting } from "@/ui/settings/models/gpu-setting";
 import { ResetAllSettingsSetting, ResetGuideSetting, UnmuteGuideHintsSetting } from "@/ui/settings/reset-settings";
+import { SCRUB_FRAME_OPTIONS } from "@/ui/settings/scrub-frame-options";
 import type { SelectOption } from "@/ui/select";
 import type { SliderAction } from "@/ui/settings/setting-controls";
 import { ShortcutPresetGallery } from "@/ui/settings/shortcuts/shortcut-preset-gallery";
@@ -101,6 +102,7 @@ const SETTING_CONTROLS: Record<SettingId, SettingControl> = {
   rememberVolume: TOGGLE,
   audioScrubPreview: TOGGLE,
   audioScrubSustain: TOGGLE,
+  audioScrubFrame: { kind: "select", options: SCRUB_FRAME_OPTIONS },
   showLevelMeters: TOGGLE,
   gpu: { kind: "custom", Component: GpuSetting },
   vocalModelFiles: { kind: "custom", Component: VocalModelFilesSetting },

@@ -1,5 +1,6 @@
 import { SCRUB_HOLD_S } from "@/audio/bibby-deck";
 import { BibbyMedia } from "@/audio/bibby-media";
+import { scrubFftSize } from "@/audio/scrub-frame";
 import { useAudioStore } from "@/stores/audio";
 import { useSettingsStore } from "@/stores/settings";
 
@@ -32,7 +33,7 @@ function play(time: number, slackSeconds: number, held = false): void {
   activeSnippet = { time };
   lastEventMs = performance.now();
   sustaining = held && settings.audioScrubSustain;
-  media.scrub(time, slackSeconds, sustaining ? 0 : SCRUB_HOLD_S);
+  media.scrub(time, slackSeconds, sustaining ? 0 : SCRUB_HOLD_S, scrubFftSize(settings.audioScrubFrame));
 }
 
 function stop(): void {
