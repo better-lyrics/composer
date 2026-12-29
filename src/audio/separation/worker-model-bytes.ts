@@ -1,4 +1,4 @@
-import { type CachedModel, fetchAndCacheModel, hasCachedModel, readCachedModel } from "@/audio/separation/model-cache";
+import { type CachedModel, fetchAndCacheModel, readCachedModel } from "@/audio/separation/model-cache";
 import type { SeparationOutbound } from "@/audio/separation/worker-protocol";
 
 // -- Types --------------------------------------------------------------------
@@ -16,23 +16,19 @@ function createModelBytesLoader(
   post: (message: SeparationOutbound) => void,
   isCancelled: () => boolean,
 ): ModelBytesLoader {
-  const cancelHandlers = new Set<() => void>();
+  let download: AbortController | null = null;
   return {
     async load(model) {
-      if (await hasCachedModel(model)) {
-        const cached = await readCachedModel(model);
-        if (!cached) {
-          post({ type: "error", code: "fetch-failed", message: "Model cache hit but read failed." });
-          return null;
-        }
-        post({ type: "init-progress", loaded: cached.byteLength, total: cached.byteLength });
-        return cached;
-      }
-      const ac = new AbortController();
-      const onCancel = () => ac.abort();
-      cancelHandlers.add(onCancel);
+      const controller = new AbortController();
+      download = controller;
       try {
-        return await fetchAndCacheModel(model, ac.signal, (loaded, total) => {
+        const cached = await readCachedModel(model);
+        if (isCancelled() || controller.signal.aborted) throw new DOMException("Cancelled", "AbortError");
+        if (cached) {
+          post({ type: "init-progress", loaded: cached.byteLength, total: cached.byteLength });
+          return cached;
+        }
+        return await fetchAndCacheModel(model, controller.signal, (loaded, total) => {
           post({ type: "init-progress", loaded, total });
         });
       } catch (err) {
@@ -45,11 +41,11 @@ function createModelBytesLoader(
         }
         return null;
       } finally {
-        cancelHandlers.delete(onCancel);
+        if (download === controller) download = null;
       }
     },
     cancel() {
-      for (const handler of cancelHandlers) handler();
+      download?.abort();
     },
   };
 }

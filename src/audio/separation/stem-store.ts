@@ -5,7 +5,6 @@ import {
   getDerivedRecord,
   putDerivedRecords,
 } from "@/audio/separation/stem-derived-records";
-import { VOCAL_MODELS_CLEANEST_FIRST } from "@/audio/separation/model-registry";
 import type { Stem } from "@/audio/separation/types";
 import { type StemJobUsage, oldestStemJobFirst } from "@/domain/storage/usage";
 import { STEM_STORE_NAME, getFromStore, runTransaction } from "@/lib/persistence-idb";
@@ -55,10 +54,11 @@ function stemJobKey(audioHash: string, variant: VocalModelVariant): string {
   return `${audioHash}|${variant}|v${STEM_CACHE_VERSION}`;
 }
 
-// Stems are stored under the model that made them. A song without the picked model's stems uses another model's,
-// the cleanest first: a cleaner model's are kept, and a less clean one's are used until the picked model's exist.
+// Prefer the selection. A change of default must not discard existing stems or start a new separation.
+const FALLBACK_ORDER: readonly VocalModelVariant[] = ["roformer", "dichroic-2x", "dichroic-4x", "fp32", "fp16"];
+
 function stemLookupOrder(variant: VocalModelVariant): VocalModelVariant[] {
-  return [variant, ...VOCAL_MODELS_CLEANEST_FIRST.filter((other) => other !== variant)];
+  return [variant, ...FALLBACK_ORDER.filter((other) => other !== variant)];
 }
 
 async function stemCacheHash(source: Blob, audioHash: string): Promise<string> {

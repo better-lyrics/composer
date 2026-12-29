@@ -1,4 +1,6 @@
 /// <reference lib="webworker" />
+import { INPUT_SHAPE } from "@/audio/separation/dichroic/spectral";
+import { wasmThreads } from "@/audio/wasm-threads";
 import { watchGpuDeviceErrors } from "@/audio/gpu-device-errors";
 import { describeError, log } from "@/audio/separation/worker-log";
 import {
@@ -11,8 +13,7 @@ import {
 } from "@litertjs/core";
 
 declare const self: DedicatedWorkerGlobalScope & {
-  ModuleFactory?: unknown;
-  Module?: { locateFile(path: string): string };
+  Module?: { pthreadPoolSize: number; locateFile(path: string): string };
 };
 
 // -- Types --------------------------------------------------------------------
@@ -22,54 +23,27 @@ type LiteRtBackend = "webgpu" | "wasm";
 interface LiteRtModel {
   backend: LiteRtBackend;
   /** Runs one input on the model and returns its first output, read back to the CPU. */
-  run(input: Float32Array, shape: number[]): Promise<Float32Array>;
+  run(input: Float32Array): Promise<Float32Array>;
   delete(): void;
 }
 
-// -- Constants ----------------------------------------------------------------
+let loading: Promise<number> | null = null;
 
-// Like ORT's (ort-runtime.ts), the WASM must match the bundled JS version exactly.
-const WASM_DIR = `https://cdn.jsdelivr.net/npm/@litertjs/core@${__LITERT_VERSION__}/wasm/`;
-
-// -- State --------------------------------------------------------------------
-
-let loading: Promise<void> | null = null;
-
-// -- Functions ----------------------------------------------------------------
-
-// LiteRT.js runs its Emscripten glue with importScripts, which a module worker doesn't have. The glue is a classic
-// script that declares ModuleFactory, so it runs here as one and its factory is left where importScripts would have
-// put it; LiteRT's own loader then only has to call it.
-async function loadRuntime(): Promise<void> {
+async function loadRuntime(): Promise<number> {
   watchGpuDeviceErrors();
-  const file = (await supportsFeature("relaxedSimd")) ? "litert_wasm_internal.js" : "litert_wasm_compat_internal.js";
-  const response = await fetch(WASM_DIR + file);
-  if (!response.ok) throw new Error(`LiteRT runtime fetch failed (${response.status} ${response.statusText})`);
-  const glue = await response.text();
-  self.ModuleFactory = new Function(`${glue}\nreturn ModuleFactory;`)();
-  self.Module = { locateFile: (path) => WASM_DIR + path };
-  const importScripts = self.importScripts;
-  self.importScripts = () => {};
-  try {
-    await loadLiteRt(WASM_DIR + file);
-  } finally {
-    self.importScripts = importScripts;
-  }
-}
-
-function ensureRuntime(): Promise<void> {
-  loading ??= loadRuntime().catch((err: unknown) => {
-    loading = null;
-    throw err;
-  });
-  return loading;
+  const count = wasmThreads();
+  const threaded = count > 1 && (await supportsFeature("relaxedSimd")) && (await supportsFeature("threads"));
+  const directory = new URL(__LITERT_PATH__, self.location.origin);
+  self.Module = { pthreadPoolSize: count, locateFile: (name) => new URL(name, directory).href };
+  await loadLiteRt(directory.href, { threads: threaded });
+  return threaded ? count : 1;
 }
 
 function wrap(compiled: CompiledModel, backend: LiteRtBackend): LiteRtModel {
   return {
     backend,
-    async run(input, shape) {
-      const tensor = new Tensor(input, shape);
+    async run(input) {
+      const tensor = new Tensor(input, INPUT_SHAPE);
       let outputs: Tensor[] = [];
       try {
         outputs = await compiled.run(tensor);
@@ -92,12 +66,13 @@ function wrap(compiled: CompiledModel, backend: LiteRtBackend): LiteRtModel {
 
 /** Compiles a .tflite for WebGPU (fp16 where the GPU has shader-f16) or for the CPU through XNNPACK. */
 async function compileLiteRtModel(bytes: Uint8Array, backend: LiteRtBackend, fp16: boolean): Promise<LiteRtModel> {
-  await ensureRuntime();
+  loading ??= loadRuntime();
+  const numThreads = await loading;
   const compiled = await loadAndCompile(
     bytes,
     backend === "webgpu"
-      ? { accelerator: "webgpu", gpuOptions: { precision: fp16 ? "fp16" : "fp32" } }
-      : { accelerator: "wasm", cpuOptions: { numThreads: 1 } },
+      ? { accelerator: "webgpu", cpuOptions: { numThreads }, gpuOptions: { precision: fp16 ? "fp16" : "fp32" } }
+      : { accelerator: "wasm", cpuOptions: { numThreads } },
   );
   return wrap(compiled, backend);
 }

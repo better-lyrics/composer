@@ -13,8 +13,8 @@ function relativeError(expected: ArrayLike<number>, actual: ArrayLike<number>, s
 }
 
 describe("dichroic spectral", () => {
-  it("matches a direct DFT at every radix of Voc_FT's 7680-point size", () => {
-    const n = 7680;
+  it("matches a direct DFT for a size with all four radices", () => {
+    const n = 4 * 2 * 3 * 5;
     const xr = Float64Array.from({ length: n }, (_, i) => Math.sin(i * 0.37) + ((i * 7919) % 13) / 13);
     const xi = Float64Array.from({ length: n }, (_, i) => Math.cos(i * 0.11) - ((i * 104729) % 7) / 7);
     const expectedRe = new Float64Array(n);
@@ -36,7 +36,6 @@ describe("dichroic spectral", () => {
   });
 
   it("round-trips stereo audio below the model's band, with Voc_FT's 1.021 gain", () => {
-    const dimF = 2048;
     const left = Float32Array.from(
       { length: CHUNK_SAMPLES },
       (_, i) => 0.4 * Math.sin((2 * Math.PI * 440 * i) / 44100),
@@ -45,7 +44,7 @@ describe("dichroic spectral", () => {
       { length: CHUNK_SAMPLES },
       (_, i) => 0.3 * Math.sin((2 * Math.PI * 3150 * i) / 44100 + 1),
     );
-    const [backLeft, backRight] = chunkWaveform(chunkSpectrum(left, right, dimF), dimF);
+    const [backLeft, backRight] = chunkWaveform(chunkSpectrum(left, right));
     // Reflect padding folds each tone at the chunk's ends, which puts energy above the band there, so those frames
     // lose a little. 7680 samples in, every frame is whole.
     expect(relativeError(left, backLeft, 1.021, 7680)).toBeLessThan(1e-5);

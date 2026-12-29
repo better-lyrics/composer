@@ -20,10 +20,11 @@ const MODELS_CATALOG_ENTRIES = {
     section: "models",
     group: "Vocal separation",
     label: "Vocal model",
-    description: "The model that separates vocals from the song.",
+    description: "Separation times are estimates relative to Dichroic 4x and vary by device.",
     keywords: [
       "dichroic",
       "voc_ft",
+      "better quality",
       "mdx",
       "htdemucs",
       "fp16",

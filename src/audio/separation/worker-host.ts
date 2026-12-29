@@ -77,9 +77,8 @@ class SeparationWorker<Variant extends string> {
     }
     if (msg.type === "init-progress" || msg.type === "process-progress") {
       const loaded = msg.type === "init-progress" ? msg.loaded : msg.processed;
-      const total = msg.type === "init-progress" ? msg.total : msg.total;
       if (msg.type === "init-progress" && this.initTimer) this.armInitTimeout();
-      this.currentProgress?.(loaded, total);
+      this.currentProgress?.(loaded, msg.total);
       return;
     }
     if (msg.type === "init-done") {
@@ -93,16 +92,11 @@ class SeparationWorker<Variant extends string> {
       return;
     }
     if (msg.type === "cancelled") {
-      this.currentReject?.(new DOMException("Cancelled", "AbortError"));
-      this.clearCurrent();
+      this.failCurrent(new DOMException("Cancelled", "AbortError"));
       return;
     }
     if (msg.type === "error") {
-      const err = new Error(msg.message);
-      (err as Error & { code?: string }).code = msg.code;
-      this.currentReject?.(err);
-      this.clearCurrent();
-      return;
+      this.failCurrent(workerError(msg.message, msg.code));
     }
   }
 
@@ -121,7 +115,7 @@ class SeparationWorker<Variant extends string> {
   // After a crash or hang the worker state is unknown, so the next call starts from a fresh worker.
   private failCurrent(err: Error) {
     const reject = this.currentReject;
-    this.dispose();
+    void this.end();
     reject?.(err);
   }
 
@@ -140,6 +134,7 @@ class SeparationWorker<Variant extends string> {
   }
 
   async init(opts: InitOptions<Variant>): Promise<void> {
+    if (this.worker) this.dispose();
     resetCpuFallback("separation");
     await new Promise<unknown>((resolve, reject) => {
       this.currentResolve = resolve;
@@ -156,6 +151,7 @@ class SeparationWorker<Variant extends string> {
   }
 
   async process(opts: ProcessOptions): Promise<ProcessResult> {
+    const worker = this.ensureWorker();
     try {
       const result = await new Promise<unknown>((resolve, reject) => {
         this.currentResolve = resolve;
@@ -177,16 +173,16 @@ class SeparationWorker<Variant extends string> {
       // the device and ending the worker reclaims VRAM. The next separate()
       // call pays a small re-init cost (model bytes come from Cache API, only
       // the decode + GPU upload re-runs).
-      await this.end();
+      if (this.worker === worker) await this.end();
     }
   }
 
   cancel(): void {
-    if (!this.worker) return;
-    this.post({ type: "cancel" });
+    this.dispose();
   }
 
   dispose(): void {
+    this.currentReject?.(new DOMException("Cancelled", "AbortError"));
     void this.end();
   }
 

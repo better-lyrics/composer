@@ -3,10 +3,10 @@ import { gpuFailureReason } from "@/audio/gpu-device-errors";
 import { type BackendChoice, chooseBackend } from "@/audio/separation/backend-selection";
 import { demixVocals } from "@/audio/separation/dichroic/demix";
 import { type LiteRtModel, compileLiteRtModel, releaseLiteRt } from "@/audio/separation/dichroic/litert-runtime";
-import { DICHROIC_MODELS, type DichroicVariant, dichroicFile } from "@/audio/separation/dichroic/models";
+import { DICHROIC_MODELS, type DichroicVariant } from "@/audio/separation/dichroic/models";
 import { describeError, log } from "@/audio/separation/worker-log";
 import { createModelBytesLoader } from "@/audio/separation/worker-model-bytes";
-import type { SeparationInbound, SeparationOutbound } from "@/audio/separation/worker-protocol";
+import { separationHandler, type SeparationOutbound } from "@/audio/separation/worker-protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -14,7 +14,6 @@ declare const self: DedicatedWorkerGlobalScope;
 
 let model: LiteRtModel | null = null;
 let modelBytes: Uint8Array | null = null;
-let dimF = 0;
 let cancelled = false;
 
 // -- Functions ----------------------------------------------------------------
@@ -50,15 +49,14 @@ async function compileFor(choice: BackendChoice, bytes: Uint8Array): Promise<Lit
 }
 
 async function handleInit(variant: DichroicVariant, forceWasm?: boolean) {
-  cancelled = false;
   const choice = await chooseBackend(forceWasm);
   if (choice.backend === "webgpu") log(`using WebGPU (${choice.adapterLabel})`);
-  const bytes = await modelLoader.load(dichroicFile(variant));
+  const bytes = await modelLoader.load(DICHROIC_MODELS[variant]);
   if (!bytes) return;
   try {
     modelBytes = new Uint8Array(bytes);
     model = await compileFor(choice, modelBytes);
-    dimF = DICHROIC_MODELS[variant].dimF;
+    if (cancelled) return;
     post({ type: "init-done" });
   } catch (err) {
     log("init failed:", err);
@@ -71,8 +69,7 @@ function separate(active: LiteRtModel, channels: Float32Array[], totalFrames: nu
   return demixVocals({
     channels,
     totalFrames,
-    dimF,
-    run: (spectrum) => active.run(spectrum, [1, dimF, 512, 4]),
+    run: (spectrum) => active.run(spectrum),
     isCancelled: () => cancelled,
     onProgress: (processed, total) => post({ type: "process-progress", processed, total }),
   });
@@ -91,7 +88,6 @@ async function handleProcess(channels: Float32Array[], totalFrames: number) {
     });
     return;
   }
-  cancelled = false;
   let vocals: Float32Array[] | null;
   try {
     try {
@@ -122,19 +118,18 @@ async function handleProcess(channels: Float32Array[], totalFrames: number) {
   );
 }
 
-self.addEventListener("message", (ev: MessageEvent<SeparationInbound<DichroicVariant>>) => {
-  const msg = ev.data;
-  if (msg.type === "init") {
-    void handleInit(msg.variant, msg.forceWasm);
-  } else if (msg.type === "process") {
-    void handleProcess(msg.channels, msg.totalFrames);
-  } else if (msg.type === "cancel") {
+const handleMessage = separationHandler({
+  init: handleInit,
+  process: handleProcess,
+  post,
+  cancel() {
     cancelled = true;
     modelLoader.cancel();
-  } else if (msg.type === "shutdown") {
-    void releaseLiteRt(model).then(() => {
-      model = null;
-      post({ type: "shut-down" });
-    });
-  }
+  },
+  async shutdown() {
+    await releaseLiteRt(model);
+    post({ type: "shut-down" });
+  },
 });
+
+export { handleMessage };

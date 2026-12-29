@@ -11,7 +11,7 @@ import { readCachedModel } from "@/audio/separation/model-cache";
 import { type HtdemucsVariant, type ModelDescriptor, getModelDescriptor } from "@/audio/separation/model-registry";
 import { describeError, log } from "@/audio/separation/worker-log";
 import { createModelBytesLoader } from "@/audio/separation/worker-model-bytes";
-import type { SeparationInbound, SeparationOutbound } from "@/audio/separation/worker-protocol";
+import { separationHandler, type SeparationOutbound, type SeparationInbound } from "@/audio/separation/worker-protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -165,7 +165,9 @@ async function handleProcess(channels: Float32Array[], totalFrames: number) {
   // WebGPU EP flush its buffer pool.
   try {
     await session?.release?.();
-  } catch {}
+  } catch (err) {
+    log("could not release the separation session", err);
+  }
   session = null;
 
   const transfers: Transferable[] = stitched.map((c) => c.buffer);
@@ -180,16 +182,15 @@ async function handleProcess(channels: Float32Array[], totalFrames: number) {
   );
 }
 
-self.addEventListener("message", (ev: MessageEvent<InboundMessage>) => {
-  const msg = ev.data;
-  if (msg.type === "init") {
-    handleInit(msg.variant, msg.forceWasm, msg.profile);
-  } else if (msg.type === "process") {
-    handleProcess(msg.channels, msg.totalFrames);
-  } else if (msg.type === "cancel") {
+const handleMessage = separationHandler({
+  init: handleInit,
+  process: handleProcess,
+  post,
+  cancel() {
     cancelled = true;
     modelLoader.cancel();
-  } else if (msg.type === "shutdown") {
-    void answerShutdown(ort, [session], post);
-  }
+  },
+  shutdown: () => answerShutdown(ort, [session], post),
 });
+
+self.addEventListener("message", (ev: MessageEvent<InboundMessage>) => handleMessage(ev.data));

@@ -15,9 +15,7 @@ function getSeparationWorker(): SeparationWorker<HtdemucsVariant> {
 }
 
 function getDichroicWorker(): SeparationWorker<DichroicVariant> {
-  dichroic ??= new SeparationWorker(
-    () => new Worker(new URL("./dichroic/worker.ts", import.meta.url), { type: "module" }),
-  );
+  dichroic ??= new SeparationWorker(() => new Worker(new URL("./dichroic/bootstrap.ts", import.meta.url)));
   return dichroic;
 }
 

@@ -1,9 +1,4 @@
-import {
-  DICHROIC_MODELS,
-  type DichroicVariant,
-  dichroicFile,
-  isDichroicVariant,
-} from "@/audio/separation/dichroic/models";
+import { DICHROIC_MODELS, type DichroicVariant, isDichroicVariant } from "@/audio/separation/dichroic/models";
 import type { CachedModel } from "@/audio/separation/model-cache";
 import { ROFORMER_APPROX_BYTES, roformerParts } from "@/audio/separation/roformer/model-parts";
 import type { VocalModelVariant } from "@/stores/settings";
@@ -32,28 +27,9 @@ const VOCAL_MODEL_APPROX_BYTES: Record<VocalModelVariant, number> = {
   fp16: 85 * 1024 * 1024,
   fp32: 171 * 1024 * 1024,
   roformer: ROFORMER_APPROX_BYTES,
-  ...(Object.fromEntries(Object.entries(DICHROIC_MODELS).map(([variant, model]) => [variant, model.bytes])) as Record<
-    DichroicVariant,
-    number
-  >),
+  "dichroic-4x": DICHROIC_MODELS["dichroic-4x"].approxBytes,
+  "dichroic-2x": DICHROIC_MODELS["dichroic-2x"].approxBytes,
 };
-
-// Vocal SDR on the same 100 MUSDB18-HQ and ccMixter clips: RoFormer 15.0 dB, Voc_FT 13.5, Dichroic 2x 13.2, 3x 12.7,
-// 4x 12.3, 5x 11.6, HTDemucs 11.4. Stems from a cleaner model are kept over separating again with a less clean one.
-const VOCAL_MODELS_CLEANEST_FIRST: readonly VocalModelVariant[] = [
-  "roformer",
-  "voc-ft",
-  "dichroic-2x",
-  "dichroic-3x",
-  "dichroic-4x",
-  "dichroic-5x",
-  "fp32",
-  "fp16",
-];
-
-function isCleanerModel(model: VocalModelVariant, than: VocalModelVariant): boolean {
-  return VOCAL_MODELS_CLEANEST_FIRST.indexOf(model) < VOCAL_MODELS_CLEANEST_FIRST.indexOf(than);
-}
 
 function getBaseUrl(): string | null {
   const raw = import.meta.env.VITE_VOCAL_MODEL_BASE_URL;
@@ -80,7 +56,7 @@ function vocalModelFiles(variant: VocalModelVariant): CachedModel[] | null {
   const base = getBaseUrl();
   if (!base) return null;
   if (variant === "roformer") return roformerParts(base);
-  if (isDichroicVariant(variant)) return [dichroicFile(variant)];
+  if (isDichroicVariant(variant)) return [DICHROIC_MODELS[variant]];
   const descriptor = getModelDescriptor(variant);
   return descriptor ? [descriptor] : null;
 }
@@ -90,9 +66,7 @@ function isModelHostingConfigured(): boolean {
 }
 
 export {
-  VOCAL_MODELS_CLEANEST_FIRST,
   getBaseUrl as getModelBaseUrl,
-  isCleanerModel,
   getModelDescriptor,
   isModelHostingConfigured,
   MODEL_FILENAMES as VOCAL_MODEL_FILENAMES,
