@@ -1,9 +1,9 @@
 import { VOCAL_MODEL_APPROX_BYTES } from "@/audio/separation/model-registry";
 import type { SeparationError, UnloadingModel } from "@/audio/separation/types";
-import { STEM_SLOTS } from "@/domain/stems/stem-slot";
+import { STEM_SLOTS, type StemSlot } from "@/domain/stems/stem-slot";
 import { useRoformerSupport } from "@/hooks/useGpuChoice";
 import { useSeparationStore } from "@/stores/separation";
-import { useSettingsStore } from "@/stores/settings";
+import { type VocalModelVariant, useSettingsStore } from "@/stores/settings";
 import { useUIStore } from "@/stores/ui";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
@@ -22,6 +22,10 @@ const UNLOADING_COPY: Record<UnloadingModel, { title: string; next: string }> = 
   alignment: { title: "Unloading the alignment model…", next: "high quality vocals" },
   roformer: { title: "Unloading high quality vocals…", next: "the standard vocal model" },
 };
+
+function stemNames(slots: readonly StemSlot[]): string {
+  return slots.map((slot) => STEM_LABELS[slot].toLowerCase()).join(" and ");
+}
 
 // -- Components ---------------------------------------------------------------
 
@@ -88,38 +92,11 @@ const ChooseModelButton: React.FC = () => (
   />
 );
 
-const StemModelBlock: React.FC = () => {
-  const status = useSeparationStore((s) => s.status);
-  const error = useSeparationStore((s) => s.error);
-  const stemUrls = useSeparationStore((s) => s.stemUrls);
+const StemModelChoice: React.FC<{ variant: VocalModelVariant; emptySlots: StemSlot[] }> = ({ variant, emptySlots }) => {
   const modelCached = useSeparationStore((s) => s.modelCached);
-  const hostingConfigured = useSeparationStore((s) => s.hostingConfigured);
   const stemsModel = useSeparationStore((s) => s.stemsModel);
-  const variant = useSettingsStore((s) => s.vocalModelVariant);
   const support = useRoformerSupport();
   const approxBytes = VOCAL_MODEL_APPROX_BYTES[variant];
-
-  const emptySlots = STEM_SLOTS.filter((slot) => stemUrls[slot] === undefined);
-  const fills = emptySlots.map((slot) => STEM_LABELS[slot].toLowerCase()).join(" and ");
-  if (!hostingConfigured) return null;
-
-  if (status === "error" && error) {
-    return (
-      <>
-        <Separator />
-        <ModelError error={error} />
-      </>
-    );
-  }
-
-  if (status === "downloading" || status === "processing") {
-    return (
-      <>
-        <Separator />
-        <StemProgress downloading={status === "downloading"} fills={fills} approxBytes={approxBytes} />
-      </>
-    );
-  }
   const current = stemsModel && VOCAL_MODEL_LABELS[stemsModel];
   const complete = emptySlots.length === 0;
   if (complete && !current) return null;
@@ -127,7 +104,7 @@ const StemModelBlock: React.FC = () => {
   const canSeparate = !complete || stemsModel !== variant;
   const unsupported = variant === "roformer" && support?.supported === false;
   const title = canSeparate ? `Separate with ${selected}` : `Separated with ${selected}`;
-  const detail = current ? `Current stems use ${current}.` : `Makes the ${fills} from this song.`;
+  const detail = current ? `Current stems use ${current}.` : `Makes the ${stemNames(emptySlots)} from this song.`;
 
   return (
     <>
@@ -157,6 +134,38 @@ const StemModelBlock: React.FC = () => {
       </div>
     </>
   );
+};
+
+const StemModelBlock: React.FC = () => {
+  const hostingConfigured = useSeparationStore((s) => s.hostingConfigured);
+  const status = useSeparationStore((s) => s.status);
+  const error = useSeparationStore((s) => s.error);
+  const stemUrls = useSeparationStore((s) => s.stemUrls);
+  const variant = useSettingsStore((s) => s.vocalModelVariant);
+  if (!hostingConfigured) return null;
+  if (status === "error" && error) {
+    return (
+      <>
+        <Separator />
+        <ModelError error={error} />
+      </>
+    );
+  }
+
+  const emptySlots = STEM_SLOTS.filter((slot) => stemUrls[slot] === undefined);
+  if (status === "downloading" || status === "processing") {
+    return (
+      <>
+        <Separator />
+        <StemProgress
+          downloading={status === "downloading"}
+          fills={stemNames(emptySlots)}
+          approxBytes={VOCAL_MODEL_APPROX_BYTES[variant]}
+        />
+      </>
+    );
+  }
+  return <StemModelChoice variant={variant} emptySlots={emptySlots} />;
 };
 
 export { StemModelBlock };
