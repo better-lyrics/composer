@@ -2,6 +2,7 @@ import type { BibbyEventMap } from "bibby";
 import { describe, expect, it } from "vitest";
 import { heardContextTime } from "@/audio/bibby-clock";
 import { bibbyDeck } from "@/audio/bibby-deck";
+import { BibbyMedia } from "@/audio/bibby-media";
 import { sharedAudioContext } from "@/audio/shared-audio-context";
 import { createAudioFile } from "@/test/audio-fixtures";
 import { loadedBibbyMedia, releaseMedia } from "@/test/playback-media";
@@ -87,20 +88,38 @@ describe("BibbyMedia clock", () => {
   it("scrubs on the frame asked for, and plays on the full frame", async () => {
     const media = await loadedBibbyMedia(createAudioFile("silence.wav", 30));
     const { node } = await bibbyDeck();
-    let frame = 0;
-    const onState = ({ detail: report }: CustomEvent<BibbyEventMap["state"]>) => {
-      frame = report.fftSize;
-    };
-    node.addEventListener("state", onState);
     try {
       media.muted = true;
       media.scrub(5, 0.01, 0, 1024);
-      await expect.poll(() => frame, { timeout: 5000 }).toBe(1024);
+      await expect.poll(() => node.state?.fftSize, { timeout: 5000 }).toBe(1024);
       await media.play();
-      await expect.poll(() => frame, { timeout: 5000 }).toBeGreaterThanOrEqual(4096);
+      await expect.poll(() => node.state?.fftSize, { timeout: 5000 }).toBeGreaterThanOrEqual(4096);
     } finally {
-      node.removeEventListener("state", onState);
       releaseMedia(media);
+    }
+  });
+
+  it("regression: play requested during decode does not inherit the previous song's scrub frame", async () => {
+    const first = await loadedBibbyMedia(createAudioFile("first.wav", 5));
+    const { node } = await bibbyDeck();
+    try {
+      first.muted = true;
+      first.scrub(1, 0.01, 0, 512);
+      await expect.poll(() => node.state?.fftSize, { timeout: 5000 }).toBe(512);
+    } finally {
+      releaseMedia(first);
+    }
+
+    const next = new BibbyMedia();
+    try {
+      const file = createAudioFile("next.wav", 5);
+      next.muted = true;
+      next.setSource(URL.createObjectURL(file), file);
+      await next.play();
+      await expect.poll(() => next.currentTime, { timeout: 5000 }).toBeGreaterThan(0);
+      expect(node.state?.fftSize).toBeGreaterThanOrEqual(4096);
+    } finally {
+      releaseMedia(next);
     }
   });
 });

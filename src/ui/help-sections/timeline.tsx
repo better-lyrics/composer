@@ -62,7 +62,7 @@ const TimelineSection: React.FC = () => (
         <SettingLink setting="audioScrubSustain" /> to have it fade after a moment instead, as it always does when you
         scrub with the wheel. The pitch stays put however fast you drag, whatever{" "}
         <SettingLink setting="preservePitch" /> is set to: that setting applies to playback only. The preview matches
-        your main volume and stays silent when the audio is muted. The sound trails the playhead by about 50 ms; a
+        your main volume and stays silent when the audio is muted. The sound trails the playhead by about 50 ms. A
         smaller <SettingLink setting="audioScrubFrame" /> brings it closer, down to about 8 ms, but sounds rougher,
         mostly on low voices and bass. Playback always uses the full frame. If it gets in the way, turn off{" "}
         <SettingLink setting="audioScrubPreview" />.

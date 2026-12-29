@@ -1,6 +1,6 @@
 import type { BibbyEventMap } from "bibby";
 import { type ClockAnchor, heardContextTime, heardPosition, reportAnchor, resumeContext } from "@/audio/bibby-clock";
-import { type BibbyDeck, claimDeck, releaseDeckTrack } from "@/audio/bibby-deck";
+import { type BibbyDeck, claimDeck, playDeck, releaseDeckTrack } from "@/audio/bibby-deck";
 import { type PreparedTrack, prepareTrack } from "@/audio/bibby-track";
 import { MediaVolume } from "@/audio/media-volume";
 import type { PlaybackMedia } from "@/audio/playback-media";
@@ -115,9 +115,7 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
     this.#paused = false;
     this.#anchor.advancing = false;
     this.emit("play");
-    // Playback is on the full frame, set before anything sounds: a change of frame remakes the engine, heard as a cut
-    this.#deck?.node.set({ fftSize: 0 });
-    if (this.#track) this.#deck?.node.play();
+    if (this.#track && this.#deck) playDeck(this.#deck);
     return Promise.resolve();
   }
 
@@ -199,7 +197,7 @@ class BibbyMedia extends MediaVolume implements PlaybackMedia {
     this.#anchor.advancing = false;
     this.#seekSent = node.sent;
     this.applyGain();
-    if (!this.#paused) node.play();
+    if (!this.#paused) playDeck(deck);
     try {
       await loaded;
     } catch (err) {
