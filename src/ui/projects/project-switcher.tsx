@@ -5,15 +5,16 @@ import { displayArtists, displayTitle } from "@/domain/project/display-title";
 import type { ProjectIndexEntry } from "@/domain/project/index-entry";
 import { recentProjects } from "@/domain/project/recent-projects";
 import { useProjectArtSrc } from "@/hooks/unison/useProjectArtSrc";
+import { useAvailableProjects } from "@/hooks/useAvailableProjects";
 import { useOpenProjectId } from "@/hooks/useOpenProjectId";
-import { useProjectIndex } from "@/hooks/useProjectIndex";
-import { createProject, openProject } from "@/lib/open-project";
+import { createProject } from "@/lib/open-project";
 import { getEffectiveKeysArray } from "@/stores/shortcut-bindings";
 import { Button } from "@/ui/button";
 import { buttonClassName } from "@/ui/button-class-name";
 import { InlineKeyBadge } from "@/ui/inline-key-badge";
 import { NoMatchMessage } from "@/ui/no-match-message";
 import { ProjectArt } from "@/ui/projects/project-art";
+import { ProjectOrigin } from "@/ui/projects/project-origin";
 import { ProjectProgress } from "@/ui/projects/project-progress";
 import { Scroll } from "@/ui/scroll";
 import { LIBRARY_PATH } from "@/utils/app-routes";
@@ -60,7 +61,10 @@ const SwitcherRow: React.FC<SwitcherRowProps> = ({ project, optionId, isActive, 
     >
       <ProjectArt src={artSrc} size="md" className="rounded-sm" />
       <span className="min-w-0">
-        <span className="block truncate text-sm font-medium text-composer-text">{displayTitle(project.title)}</span>
+        <span className="flex items-center gap-1.5 text-sm font-medium text-composer-text">
+          <span className="truncate">{displayTitle(project.title)}</span>
+          <ProjectOrigin project={project} />
+        </span>
         <span className={cn("block truncate text-[13px]", isActive ? "text-(--label)" : "text-(--muted)")}>
           {displayArtists(project.artists)}
         </span>
@@ -86,7 +90,7 @@ const ProjectSwitcher: React.FC<ProjectSwitcherProps> = ({ onClose }) => {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [now] = useState(Date.now);
-  const { entries, error } = useProjectIndex();
+  const { entries, error, open } = useAvailableProjects();
 
   const projects = useMemo(
     () => recentProjects(entries ?? [], { excludeId: openId, query, limit: SWITCHER_LIMIT }),
@@ -98,7 +102,7 @@ const ProjectSwitcher: React.FC<ProjectSwitcherProps> = ({ onClose }) => {
 
   const choose = (id: string) => {
     onClose();
-    openProject(id).catch(reportOpenProjectFailure);
+    open(id).catch(reportOpenProjectFailure);
   };
 
   const startNewProject = () => {

@@ -46,6 +46,7 @@ export default defineConfig({
       input: {
         app: resolve(__dirname, "index.html"),
         "preview-frame": resolve(__dirname, "preview-frame.html"),
+        "storage-bridge": resolve(__dirname, "storage-bridge.html"),
       },
     },
   },

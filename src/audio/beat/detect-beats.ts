@@ -3,6 +3,7 @@ import type { BeatDetectionErrorCode, BeatWorkerEvent, BeatWorkerRequest } from 
 import { noticeCpuFallback, resetCpuFallback } from "@/audio/cpu-fallback-notice";
 import { decodeFileToFloat32 } from "@/audio/separation/audio-codec";
 import type { DetectedBeats } from "@/domain/tempo/beat-grid";
+import { forwardModelRequests } from "@/lib/preview-storage/client";
 
 // -- Types ---------------------------------------------------------------------
 
@@ -48,6 +49,7 @@ async function detectBeats(options: DetectBeatsOptions): Promise<DetectedBeats> 
   signal.throwIfAborted();
   resetCpuFallback("beats");
   const worker = new Worker(new URL("./beat-worker.ts", import.meta.url), { type: "module" });
+  forwardModelRequests(worker);
   try {
     return await new Promise<DetectedBeats>((resolve, reject) => {
       signal.addEventListener("abort", () => reject(abortError()), { once: true });

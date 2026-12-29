@@ -13,9 +13,10 @@ import {
 } from "@/domain/project/library-view";
 import { isUnisonSort } from "@/domain/unison/library-sort";
 import { LinkedLyricVideos } from "@/hooks/unison/useProjectArtSrc";
+import { useAvailableProjects } from "@/hooks/useAvailableProjects";
 import { useLastPresent } from "@/hooks/useLastPresent";
-import { useProjectIndex } from "@/hooks/useProjectIndex";
 import { createProject } from "@/lib/open-project";
+import { onPreview } from "@/lib/preview-storage/origins";
 import { useSettingsStore } from "@/stores/settings";
 import type { MenuAnchor } from "@/ui/menu";
 import { Scroll } from "@/ui/scroll";
@@ -37,8 +38,6 @@ import { useLibraryActions } from "@/views/library/use-library-actions";
 import { useLibrarySelection } from "@/views/library/use-library-selection";
 import { useLibraryShortcuts } from "@/views/library/use-library-shortcuts";
 import { useLibraryUnison } from "@/views/library/use-library-unison";
-
-// -- Types --------------------------------------------------------------------
 
 interface OpenMenu {
   project: ProjectIndexEntry;
@@ -75,14 +74,21 @@ function focusedProjectId(): string | undefined {
     : undefined;
 }
 
-// -- Component ----------------------------------------------------------------
-
-const LibraryScreen: React.FC = () => {
-  const { entries, stored, error, fetchedAt, fresh } = useProjectIndex();
+function useLibraryProjects() {
+  const projects = useAvailableProjects();
+  const { fresh, stored } = projects;
   const location = useLocation();
   const [landing, setLanding] = useState(
-    () => location.key === PAGE_LOAD_LOCATION_KEY && screenForPath(location.pathname) === "library",
+    () => !onPreview() && location.key === PAGE_LOAD_LOCATION_KEY && screenForPath(location.pathname) === "library",
   );
+  useEffect(() => {
+    if (landing && fresh) setLanding(false);
+  }, [landing, fresh]);
+  return { ...projects, redirect: landing && fresh && stored?.length === 0 };
+}
+
+const LibraryScreen: React.FC = () => {
+  const { entries, local = NO_PROJECTS, open, error, fetchedAt, redirect } = useLibraryProjects();
   const view = useSettingsStore((state) => state.libraryView);
   const setSetting = useSettingsStore((state) => state.set);
   const [chosenSort, setSort] = useState<LibraryOrder>(() => useSettingsStore.getState().librarySort);
@@ -95,10 +101,10 @@ const LibraryScreen: React.FC = () => {
   const searchRef = useRef<HTMLInputElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
-  const actions = useLibraryActions();
+  const actions = useLibraryActions(open);
 
   const live = entries ?? NO_PROJECTS;
-  const unison = useLibraryUnison(live, isUnisonSort(chosenSort));
+  const unison = useLibraryUnison(local, isUnisonSort(chosenSort));
   const showUnison = unison.unison !== null;
   const filter = shownLibraryFilter(chosenFilter, showUnison);
   const sort = shownLibraryOrder(chosenSort, showUnison);
@@ -107,11 +113,11 @@ const LibraryScreen: React.FC = () => {
     () => libraryProjects(live, { filter, query, sort, standings }),
     [live, filter, query, sort, standings],
   );
-  const visibleIds = useMemo(() => visible.map((project) => project.id), [visible]);
   const counts = useMemo(() => filterCounts(live), [live]);
   const resume = useMemo(() => resumeProject(live), [live]);
-  const storedBytes = useMemo(() => storedAudioBytesTotal(live), [live]);
-  const byId = useMemo(() => new Map(live.map((project) => [project.id, project])), [live]);
+  const storedBytes = useMemo(() => storedAudioBytesTotal(local), [local]);
+  const byId = useMemo(() => new Map(local.map((project) => [project.id, project])), [local]);
+  const visibleIds = useMemo(() => visible.map((project) => project.id).filter((id) => byId.has(id)), [visible, byId]);
   const byIdRef = useRef(byId);
   const { selectedIds, toggle, selectAll, clear } = useLibrarySelection(visibleIds);
   const selecting = selectedIds.size > 0;
@@ -125,18 +131,14 @@ const LibraryScreen: React.FC = () => {
   });
 
   useEffect(() => {
-    if (landing && fresh) setLanding(false);
-  }, [landing, fresh]);
-
-  useEffect(() => {
     const timer = setTimeout(() => setFirstPaint(false), FIRST_PAINT_MS);
     return () => clearTimeout(timer);
   }, []);
 
   const handleOpen = useCallback(
     (id: string) => {
-      if (selecting) toggle(id, false);
-      else actions.open(id);
+      if (!selecting) actions.open(id);
+      else if (byIdRef.current.has(id)) toggle(id, false);
     },
     [selecting, toggle, actions],
   );
@@ -183,7 +185,7 @@ const LibraryScreen: React.FC = () => {
     },
   });
 
-  if (landing && fresh && stored?.length === 0) return <Navigate to={EDITOR_PATH} replace />;
+  if (redirect) return <Navigate to={EDITOR_PATH} replace />;
 
   const collection: ProjectCollectionProps = {
     projects: visible,
@@ -260,7 +262,7 @@ const LibraryScreen: React.FC = () => {
         {selecting && (
           <BulkBar
             selectedCount={selectedIds.size}
-            visibleCount={visible.length}
+            visibleCount={visibleIds.length}
             onSelectAll={selectAll}
             onExport={() => actions.exportFiles(selectedProjects.map((project) => project.id))}
             onDelete={() => deleteProjects(selectedProjects)}
@@ -294,7 +296,5 @@ const LibraryScreen: React.FC = () => {
     </LinkedLyricVideos>
   );
 };
-
-// -- Exports ------------------------------------------------------------------
 
 export { LibraryScreen };

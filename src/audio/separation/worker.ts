@@ -1,15 +1,15 @@
 /// <reference lib="webworker" />
 import type { CpuFallbackMessage } from "@/audio/cpu-fallback-notice";
-import { type ShutdownReply, type ShutdownRequest, answerShutdown } from "@/audio/end-worker";
+import { answerShutdown, type ShutdownReply, type ShutdownRequest } from "@/audio/end-worker";
 import { gpuFailureReason } from "@/audio/gpu-device-errors";
 import { openModelSession } from "@/audio/open-model-session";
-import { type Backend, type Ort, type OrtSession, createSession } from "@/audio/ort-runtime";
+import { type Backend, createSession, type Ort, type OrtSession } from "@/audio/ort-runtime";
 import { chooseBackend, runnableVariant } from "@/audio/separation/backend-selection";
 import { runChunkPipeline } from "@/audio/separation/chunk-pipeline";
 import { type Chunk, chunkCount, stitchChunks } from "@/audio/separation/chunker";
 import { denormalizeDemucsOutput, normalizeForDemucs } from "@/audio/separation/demucs-postprocess";
-import { fetchAndCacheModel, hasCachedModel, readCachedModel } from "@/audio/separation/model-cache";
-import { type HtdemucsVariant, type ModelDescriptor, getModelDescriptor } from "@/audio/separation/model-registry";
+import { fetchAndCacheModel, readCachedModel } from "@/audio/separation/model-cache";
+import { getModelDescriptor, type HtdemucsVariant, type ModelDescriptor } from "@/audio/separation/model-registry";
 import { describeError, log } from "@/audio/separation/worker-log";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -51,12 +51,8 @@ const cancelHandlers = new Set<() => void>();
 
 // Resolves null once it has posted the error or the cancellation.
 async function loadModelBytes(descriptor: ModelDescriptor): Promise<ArrayBuffer | null> {
-  if (await hasCachedModel(descriptor)) {
-    const cached = await readCachedModel(descriptor);
-    if (!cached) {
-      post({ type: "error", code: "fetch-failed", message: "Model cache hit but read failed." });
-      return null;
-    }
+  const cached = await readCachedModel(descriptor);
+  if (cached) {
     post({ type: "init-progress", loaded: cached.byteLength, total: cached.byteLength });
     return cached;
   }

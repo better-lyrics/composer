@@ -2,6 +2,7 @@ import { resetCpuFallback } from "@/audio/cpu-fallback-notice";
 import { endWorkerCleanly } from "@/audio/end-worker";
 import type { InboundMessage, OutboundMessage } from "@/audio/separation/roformer/worker";
 import type { ProcessOptions, ProcessResult, VocalSeparator } from "@/audio/separation/vocal-separator";
+import { forwardModelRequests } from "@/lib/preview-storage/client";
 
 // -- Types --------------------------------------------------------------------
 
@@ -124,6 +125,7 @@ class RoformerWorker implements VocalSeparator {
   private ensureWorker(): Worker {
     if (this.worker) return this.worker;
     const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+    forwardModelRequests(worker);
     // A worker that was let go can still be shutting down; nothing it sends concerns the current one.
     const current = () => this.worker === worker;
     worker.addEventListener("error", (ev) => {

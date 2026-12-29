@@ -1,10 +1,10 @@
-import type { ProjectIndexEntry } from "@/domain/project/index-entry";
-import { useHiddenProjectIds } from "@/hooks/useHiddenProjectIds";
-import { subscribeProjectsDeleted } from "@/lib/project-channel";
-import { subscribeProjectIndexChanges } from "@/lib/project-index-changes";
-import { listProjectIndex } from "@/lib/project-repository";
 import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
+import type { ProjectIndexEntry } from "@/domain/project/index-entry";
+import { useHiddenProjectIds } from "@/hooks/useHiddenProjectIds";
+import { subscribeProjectChanges } from "@/lib/project-channel";
+import { subscribeProjectIndexChanges } from "@/lib/project-index-changes";
+import { listProjectIndex } from "@/lib/project-repository";
 
 // -- Types --------------------------------------------------------------------
 
@@ -39,7 +39,7 @@ function acquireIndexBridge(queryClient: QueryClient): () => void {
       void queryClient.invalidateQueries({ queryKey: PROJECT_INDEX_QUERY_KEY });
     };
     const stopLocal = subscribeProjectIndexChanges(refresh);
-    const stopRemote = subscribeProjectsDeleted(refresh);
+    const stopRemote = subscribeProjectChanges(refresh, refresh);
     bridges.set(queryClient, {
       refCount: 1,
       stop: () => {

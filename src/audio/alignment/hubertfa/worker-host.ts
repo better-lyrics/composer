@@ -1,4 +1,3 @@
-import type { WordInterval } from "@/domain/alignment/words";
 import type { AlignmentAssets } from "@/audio/alignment/hubertfa/model-registry";
 import type {
   AlignOutcome,
@@ -9,6 +8,8 @@ import type {
 import { noticeCpuFallback, resetCpuFallback } from "@/audio/cpu-fallback-notice";
 import { endWorkerCleanly } from "@/audio/end-worker";
 import type { Backend } from "@/audio/ort-runtime";
+import type { WordInterval } from "@/domain/alignment/words";
+import { forwardModelRequests } from "@/lib/preview-storage/client";
 
 // -- Types --------------------------------------------------------------------
 
@@ -41,6 +42,7 @@ class AlignmentWorker {
   private ensureWorker(): Worker {
     if (!this.worker) {
       const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+      forwardModelRequests(worker);
       // A worker that was let go can still be shutting down; nothing it sends concerns the current one.
       const current = () => this.worker === worker;
       worker.addEventListener("error", (ev) => {
