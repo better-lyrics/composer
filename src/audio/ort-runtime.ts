@@ -1,4 +1,5 @@
 import { watchGpuDeviceErrors } from "@/audio/gpu-device-errors";
+import { wasmThreads } from "@/audio/wasm-threads";
 import { recordKernel } from "@/audio/separation/gpu-profile";
 
 type Backend = "webgpu" | "wasm";
@@ -40,7 +41,7 @@ interface Ort {
     new (dtype: "int64", data: BigInt64Array, dims: number[]): OrtTensor;
   };
   env: {
-    wasm: { wasmPaths?: string; numThreads?: number };
+    wasm: { wasmPaths?: string; wasmBinary?: ArrayBuffer; numThreads?: number };
     webgpu?: {
       powerPreference?: "high-performance" | "low-power";
       /** The device ORT created; resolves once a WebGPU session exists. */
@@ -60,19 +61,20 @@ const loaded: Partial<Record<Backend, Ort>> = {};
 // Reading ORT's device before its first WebGPU session would create one, so the device is only read once a session was tried.
 let webGpuSessionTried = false;
 
-// The CDN WASM/JSEP loader files must match the bundled JS version exactly.
-function getOrtVersion(): string {
-  return __ORT_VERSION__;
-}
-
 async function loadOrt(backend: Backend, profile: boolean): Promise<Ort> {
   const cached = loaded[backend];
   if (cached) return cached;
   if (backend === "webgpu") watchGpuDeviceErrors();
-  const mod = backend === "wasm" ? await import("onnxruntime-web") : await import("onnxruntime-web/webgpu");
+  const mod = backend === "wasm" ? await import("onnxruntime-web/wasm") : await import("onnxruntime-web/webgpu");
   const candidate = (mod as unknown as { default?: Ort }).default ?? (mod as unknown as Ort);
-  candidate.env.wasm.numThreads = 1;
-  candidate.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${getOrtVersion()}/dist/`;
+  candidate.env.wasm.numThreads = wasmThreads();
+  candidate.env.wasm.wasmPaths = new URL(__ORT_PATH__, location.origin).href;
+  if (backend === "webgpu" && "gpu" in navigator) {
+    const response = await fetch(`${__ORT_PATH__}ort-wasm-simd-threaded.asyncify.wasm.gzip`);
+    if (!response.ok || !response.body) throw new Error(`WebGPU runtime download failed (${response.status})`);
+    const decompressed = response.body.pipeThrough(new DecompressionStream("gzip"));
+    candidate.env.wasm.wasmBinary = await new Response(decompressed).arrayBuffer();
+  }
   // Discrete GPU on hybrid graphics; chooseBackend probes with the same options.
   if (candidate.env.webgpu) candidate.env.webgpu.powerPreference = WEBGPU_POWER_PREFERENCE;
   // Switched on for one chunk by the pipeline: timestamp-query mode makes profiled runs much slower.

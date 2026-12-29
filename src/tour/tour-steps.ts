@@ -46,7 +46,7 @@ const TOUR_STEP_IDS = [
 
 const BEST_PRACTICES_STEP_TITLE = "One thing before you do this for real";
 
-const YOUTUBE_EMBED_HTML = `<div class="composer-tour-video-embed"><iframe src="https://www.youtube.com/embed/to138zXZ0nc?rel=0" title="Composer demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" allowfullscreen></iframe></div>`;
+const YOUTUBE_EMBED_HTML = `<div class="composer-tour-video-embed"><iframe credentialless src="https://www.youtube.com/embed/to138zXZ0nc?rel=0" title="Composer demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" allowfullscreen></iframe></div>`;
 
 // -- Gate checks --------------------------------------------------------------
 

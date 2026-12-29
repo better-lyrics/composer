@@ -1,0 +1,9 @@
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+
+/preview-frame
+  Cross-Origin-Resource-Policy: cross-origin
+
+/preview-frame.html
+  Cross-Origin-Resource-Policy: cross-origin
