@@ -123,15 +123,15 @@ function fallbackModel(
   return variant === "roformer" && status === "error" && !stopped ? FALLBACK_VARIANT : null;
 }
 
-async function runSeparation(run: SeparationRun): Promise<boolean> {
+async function runSeparation(run: SeparationRun): Promise<void> {
   run.set({ unloadingModel: null });
   // An upgrade of stems the song already has: if the RoFormer fails, they stay, and so does its error.
   const hadStems = STEM_SLOTS.every((slot) => run.get().stemUrls[slot]);
   const variant = await runnableModel(run.selected);
-  if (await separateWith(variant, run)) return true;
+  if (await separateWith(variant, run)) return;
   const { error, status } = run.get();
   const fallback = hadStems ? null : fallbackModel(variant, status, !run.isCurrentRun() || run.isCancelling());
-  if (!fallback) return false;
+  if (!fallback) return;
   console.warn(LOG_PREFIX, `the RoFormer failed; separating with ${FALLBACK_VARIANT}`, error);
   toast.warning("High quality vocals failed, so Dichroic 4x is separating this song.", {
     description: error?.message,
@@ -139,8 +139,8 @@ async function runSeparation(run: SeparationRun): Promise<boolean> {
   run.set({ error: null, status: "downloading", progress: { loaded: 0, total: 0 } });
   await releaseIdleRoformer(() => run.set({ unloadingModel: "roformer" }));
   run.set({ unloadingModel: null });
-  if (!run.isCurrentRun() || run.isCancelling()) return false;
-  return separateWith(fallback, run);
+  if (!run.isCurrentRun() || run.isCancelling()) return;
+  await separateWith(fallback, run);
 }
 
 // -- Exports ------------------------------------------------------------------

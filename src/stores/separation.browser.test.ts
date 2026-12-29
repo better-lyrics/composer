@@ -139,6 +139,38 @@ describe("separate", () => {
   });
 
   describe("regressions", () => {
+    it("regression: a cancelled download waiting for shutdown cannot hide the next download", async () => {
+      useSeparationStore.setState({ hostingConfigured: true });
+      useSettingsStore.setState({ vocalModelVariant: "fp32" });
+      useAudioStore.getState().setSource({ type: "file", file: createAudioFile() });
+      const { separate, cancel } = useSeparationStore.getState();
+      async function startDownload() {
+        const downloading = new Promise<void>((resolve) => {
+          const unsubscribe = useSeparationStore.subscribe(({ status }) => {
+            if (status !== "downloading") return;
+            unsubscribe();
+            resolve();
+          });
+        });
+        const run = separate();
+        await downloading;
+        return { run };
+      }
+
+      const first = await startDownload();
+      cancel();
+      const waiting = await startDownload();
+      cancel();
+      const active = await startDownload();
+      try {
+        await waiting.run;
+        expect(useSeparationStore.getState().status).toBe("downloading");
+      } finally {
+        cancel();
+        await Promise.all([first.run, active.run]);
+      }
+    });
+
     it("regression: a cancel while the stems encode ends idle and discards the result", async () => {
       const { run, model } = await startSeparation();
       model.finishNextRun();

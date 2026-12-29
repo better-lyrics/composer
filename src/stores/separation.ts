@@ -188,10 +188,22 @@ const useSeparationStore = create<SeparationState & SeparationActions>((set, get
     const isCurrentRun = beginSeparationRun();
     separatingFile = file;
     try {
-      const run = { selected, file, source, projectId, set, get, isCurrentRun, isCancelling: () => isCancelling };
-      // A failed run is refreshed too: an upgrade that failed leaves the song's stems, and their job key comes back.
-      if (!(await runSeparation(run)) && !isCurrentRun()) return;
-      if (isCurrentRun()) separatingFile = null;
+      await runSeparation({
+        selected,
+        file,
+        source,
+        projectId,
+        get,
+        isCurrentRun,
+        isCancelling: () => isCancelling,
+        // A cancelled download may finish waiting for GPU shutdown after its replacement has started.
+        set: (state) => {
+          if (isCurrentRun()) set(state);
+        },
+      });
+      if (!isCurrentRun()) return;
+      // A failed upgrade leaves the song's stems, so restore their job key too.
+      separatingFile = null;
       if (useAudioStore.getState().source === source) await get().refreshForCurrentSource();
     } finally {
       if (isCurrentRun()) separatingFile = null;
