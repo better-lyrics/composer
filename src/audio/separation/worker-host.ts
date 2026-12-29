@@ -32,6 +32,8 @@ function workerError(message: string, code: string): Error {
 /** Runs one vocal model's worker (HTDemucs on ORT, Dichroic on LiteRT): they answer the same messages. */
 class SeparationWorker<Variant extends string> {
   private worker: Worker | null = null;
+  private ending = Promise.resolve();
+  private generation = 0;
   private initTimer: ReturnType<typeof setTimeout> | null = null;
   private currentResolve: ((value: unknown) => void) | null = null;
   private currentReject: ((reason: Error) => void) | null = null;
@@ -115,7 +117,7 @@ class SeparationWorker<Variant extends string> {
   // After a crash or hang the worker state is unknown, so the next call starts from a fresh worker.
   private failCurrent(err: Error) {
     const reject = this.currentReject;
-    void this.end();
+    this.end();
     reject?.(err);
   }
 
@@ -135,6 +137,9 @@ class SeparationWorker<Variant extends string> {
 
   async init(opts: InitOptions<Variant>): Promise<void> {
     if (this.worker) this.dispose();
+    const generation = ++this.generation;
+    await this.ending;
+    if (generation !== this.generation) throw new DOMException("Cancelled", "AbortError");
     resetCpuFallback("separation");
     await new Promise<unknown>((resolve, reject) => {
       this.currentResolve = resolve;
@@ -173,7 +178,9 @@ class SeparationWorker<Variant extends string> {
       // the device and ending the worker reclaims VRAM. The next separate()
       // call pays a small re-init cost (model bytes come from Cache API, only
       // the decode + GPU upload re-runs).
-      if (this.worker === worker) await this.end();
+      if (this.worker === worker) this.end();
+      // On failure or cancellation the worker is already detached, but shutdown is still in flight.
+      await this.ending;
     }
   }
 
@@ -182,16 +189,17 @@ class SeparationWorker<Variant extends string> {
   }
 
   dispose(): void {
+    this.generation++;
     this.currentReject?.(new DOMException("Cancelled", "AbortError"));
-    void this.end();
+    this.end();
   }
 
   // The worker frees its GPU before it's terminated (see `endWorkerCleanly`); the next call starts a fresh one.
-  private async end(): Promise<void> {
+  private end(): void {
     const worker = this.worker;
     this.worker = null;
     this.clearCurrent();
-    if (worker) await endWorkerCleanly(worker);
+    if (worker) this.ending = endWorkerCleanly(worker);
   }
 }
 
