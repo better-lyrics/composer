@@ -1,12 +1,7 @@
 import { BEAT_MODEL } from "@/audio/beat/beat-model";
 import { MODEL_CACHE_NAME } from "@/audio/separation/model-cache";
-import {
-  type HtdemucsVariant,
-  RETIRED_VOCAL_MODEL_FILENAMES,
-  VOCAL_MODEL_FILENAMES,
-} from "@/audio/separation/model-registry";
+import { RETIRED_VOCAL_MODEL_FILENAMES, VOCAL_MODEL_FILENAMES } from "@/audio/separation/model-registry";
 import { ROFORMER_FILE_NAMES } from "@/audio/separation/roformer/model-parts";
-import { DICHROIC_MODELS, isDichroicVariant } from "@/audio/separation/dichroic/models";
 import {
   type KnownModelUrls,
   type ModelFile,
@@ -34,7 +29,6 @@ class ModelInUseError extends Error {
 function knownModelUrls(): KnownModelUrls {
   return {
     vocalFileNames: [...Object.values(VOCAL_MODEL_FILENAMES), ...RETIRED_VOCAL_MODEL_FILENAMES, ...ROFORMER_FILE_NAMES],
-    vocalUrls: Object.values(DICHROIC_MODELS).map((model) => model.url),
     beatUrl: BEAT_MODEL.url,
   };
 }
@@ -42,9 +36,7 @@ function knownModelUrls(): KnownModelUrls {
 function vocalVariantOfFile(url: string): VocalModelVariant | undefined {
   const name = modelFileName(url);
   if (ROFORMER_FILE_NAMES.includes(name)) return "roformer";
-  const dichroic = Object.entries(DICHROIC_MODELS).find(([, model]) => model.url === url)?.[0];
-  if (dichroic && isDichroicVariant(dichroic)) return dichroic;
-  return (Object.keys(VOCAL_MODEL_FILENAMES) as HtdemucsVariant[]).find(
+  return (Object.keys(VOCAL_MODEL_FILENAMES) as (keyof typeof VOCAL_MODEL_FILENAMES)[]).find(
     (variant) => VOCAL_MODEL_FILENAMES[variant] === name,
   );
 }

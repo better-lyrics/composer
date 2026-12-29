@@ -126,7 +126,7 @@ Composer is a static site, and almost everything runs in the browser. A few opti
 | --- | --- | --- |
 | YouTube import | [Composer Bridge](https://github.com/better-lyrics/composer-bridge) running on your own machine, or a [Cobalt](https://github.com/imputnet/cobalt) instance (`VITE_COBALT_API_URL`) | Load audio files instead |
 | Translations and romanization | Google Translate, called from the browser | Write them by hand or paste them in |
-| Vocal separation | Dichroic weights from Hugging Face, plus HTDemucs and Mel-Band RoFormer from `VITE_VOCAL_MODEL_BASE_URL` | The stem picker is hidden |
+| Vocal separation | Dichroic, HTDemucs and Mel-Band RoFormer from `VITE_VOCAL_MODEL_BASE_URL` | The stem picker is hidden |
 
 ## Self-hosting
 
@@ -157,7 +157,7 @@ Composer separates vocals locally. [Dichroic](https://github.com/KTibow/dichroic
 
 The time estimates in the picker come from WebGPU runs on an Intel Gen 9 GPU, excluding downloads and model loading. Dichroic 2x took about 1.5 times as long as 4x on 107 seconds of audio. RoFormer took about 23 times as long on a 12-second clip. The ratios vary with hardware and song length.
 
-The two Dichroic models are distilled versions of UVR-MDX-NET Voc_FT. [LiteRT.js](https://ai.google.dev/edge/litert/web) runs them on WebGPU when available and falls back to the CPU. Composer downloads only the weights from Hugging Face, pins each revision and verifies its SHA-256 before caching. No audio leaves the device for separation.
+The two Dichroic models are distilled versions of UVR-MDX-NET Voc_FT. [LiteRT.js](https://ai.google.dev/edge/litert/web) runs them on WebGPU when available and falls back to the CPU. Composer fetches the weights only from `VITE_VOCAL_MODEL_BASE_URL` and verifies each file’s SHA-256 before caching. No audio leaves the device for separation.
 
 The build includes the LiteRT and ONNX Runtime Web loaders and WASM binaries under `/runtimes/`. Serve these files unchanged, including the precompressed WebGPU binary as a `.gzip` file without a Content-Encoding header. Composer decompresses it in the worker to keep each asset under Cloudflare’s 25 MiB limit.
 
@@ -187,12 +187,18 @@ HTDemucs is the official Facebook AI Research model (`facebookresearch/demucs`, 
 
 `build-htdemucs-onnx.sh` clones `sevagh/demucs.onnx` into `/tmp/composer-htdemucs-build/`, sets up a Python venv, runs the official converter, then converts the fp32 export to mixed-precision fp16 with `onnxconverter-common` (`scripts/convert-htdemucs-fp16.py` keeps the ops that break in fp16 on WebGPU in fp32). At the end it prints the model's input and output names and its SHA-256. Check those against `src/audio/separation/worker.ts` and `src/audio/separation/model-registry.ts`.
 
+### Hosting Dichroic on R2
+
+Upload `dichroic_4x_v1.tflite`, `dichroic_2x_v1.tflite` and [DICHROIC_NOTICE.txt](scripts/DICHROIC_NOTICE.txt) at the root of the model URL. The notice contains the original download links, checksums and MIT license. Use the exact bytes listed there. The browser never contacts the upstream model repositories.
+
+Serve both weights as `application/octet-stream` with `Cache-Control: public, max-age=31536000, immutable`. When updating a model, give it a new filename and update the SHA-256 and size in [the Dichroic registry](src/audio/separation/dichroic/models.ts) and the notice.
+
 ### One-time R2 setup
 
 1. Create a public R2 bucket (for example `composer-vocal-models`).
 2. Bind a custom domain to it (for example `models.composer.betterlyrics.org`). Avoid `r2.dev`: it's rate-limited and meant for development.
-3. Add a Cloudflare `Cache Everything` page rule for that hostname so the model is cached at the edge.
-4. Add a CORS rule that allows your site's origin.
+3. Add a Cloudflare Cache Rule for the vocal model binaries on that hostname. Mark the versioned `.tflite` and `.onnx` files as eligible for caching and respect their origin cache headers. Leave manifests and notices out of the rule.
+4. Allow GET and HEAD from your site and development origins in the bucket’s CORS policy.
 5. Set `VITE_VOCAL_MODEL_BASE_URL=https://models.composer.betterlyrics.org` at build time.
 
 Cost: free egress, and about $0.0015 a month to store the fp16 model.

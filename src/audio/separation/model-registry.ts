@@ -3,19 +3,19 @@ import type { CachedModel } from "@/audio/separation/model-cache";
 import { ROFORMER_APPROX_BYTES, roformerParts } from "@/audio/separation/roformer/model-parts";
 import type { VocalModelVariant } from "@/stores/settings";
 
-/** The HTDemucs builds. The RoFormer is a chain of graphs (roformer/model-parts.ts), Dichroic runs on LiteRT (dichroic/). */
-type HtdemucsVariant = Exclude<VocalModelVariant, "roformer" | DichroicVariant>;
+type SingleFileVariant = Exclude<VocalModelVariant, "roformer">;
+type HtdemucsVariant = Exclude<SingleFileVariant, DichroicVariant>;
 
-interface ModelDescriptor {
-  variant: HtdemucsVariant;
-  url: string;
+interface ModelDescriptor<Variant extends SingleFileVariant> extends CachedModel {
+  variant: Variant;
   filename: string;
-  approxBytes: number;
 }
 
 // Versioned so browsers that cached the old whole-graph fp16 model, which returns NaN on WebGPU, fetch the
 // mixed-precision rebuild. Keep in sync with scripts/upload-htdemucs.sh.
-const MODEL_FILENAMES: Record<HtdemucsVariant, string> = {
+const MODEL_FILENAMES: Record<SingleFileVariant, string> = {
+  "dichroic-4x": DICHROIC_MODELS["dichroic-4x"].filename,
+  "dichroic-2x": DICHROIC_MODELS["dichroic-2x"].filename,
   fp16: "htdemucs_fp16_v2.onnx",
   fp32: "htdemucs_fp32.onnx",
 };
@@ -38,7 +38,7 @@ function getBaseUrl(): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function getModelDescriptor(variant: HtdemucsVariant): ModelDescriptor | null {
+function getModelDescriptor<Variant extends SingleFileVariant>(variant: Variant): ModelDescriptor<Variant> | null {
   const base = getBaseUrl();
   if (!base) return null;
   const filename = MODEL_FILENAMES[variant];
@@ -48,15 +48,16 @@ function getModelDescriptor(variant: HtdemucsVariant): ModelDescriptor | null {
     url: `${base}/${filename}`,
     filename,
     approxBytes,
+    sha256: isDichroicVariant(variant) ? DICHROIC_MODELS[variant].sha256 : undefined,
   };
 }
 
 /** Every file a vocal model downloads, or null when model hosting isn't configured. */
 function vocalModelFiles(variant: VocalModelVariant): CachedModel[] | null {
-  const base = getBaseUrl();
-  if (!base) return null;
-  if (variant === "roformer") return roformerParts(base);
-  if (isDichroicVariant(variant)) return [DICHROIC_MODELS[variant]];
+  if (variant === "roformer") {
+    const base = getBaseUrl();
+    return base ? roformerParts(base) : null;
+  }
   const descriptor = getModelDescriptor(variant);
   return descriptor ? [descriptor] : null;
 }

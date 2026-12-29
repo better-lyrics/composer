@@ -11,8 +11,6 @@ type GroupedModelFiles = Record<ModelKind, ModelFile[]>;
 
 interface KnownModelUrls {
   vocalFileNames: readonly string[];
-  /** Vocal model files known by their whole URL: Hugging Face serves each Dichroic model as model.tflite. */
-  vocalUrls: readonly string[];
   beatUrl: string;
 }
 
@@ -23,16 +21,8 @@ function modelFileName(url: string): string {
   return new URL(url).pathname.split("/").at(-1) ?? url;
 }
 
-// What a file is called in Settings. Hugging Face names a repo's files alike (Dichroic's are all model.tflite), so a
-// file served from a repo is named with its repo: Voc_FT_4x/model.tflite.
-function modelFileLabel(url: string): string {
-  const segments = new URL(url).pathname.split("/");
-  const resolve = segments.indexOf("resolve");
-  return resolve >= 2 ? `${segments[resolve - 1]}/${segments.at(-1)}` : modelFileName(url);
-}
-
 function modelKindOf(url: string, known: KnownModelUrls): ModelKind {
-  if (known.vocalFileNames.includes(modelFileName(url)) || known.vocalUrls.includes(url)) return "vocal";
+  if (known.vocalFileNames.includes(modelFileName(url))) return "vocal";
   if (url === known.beatUrl) return "beat";
   return "alignment";
 }
@@ -51,5 +41,5 @@ function modelFilesBytes(files: readonly ModelFile[]): number {
 
 // -- Exports ------------------------------------------------------------------
 
-export { groupModelFiles, modelFileLabel, modelFileName, modelFilesBytes };
+export { groupModelFiles, modelFileName, modelFilesBytes };
 export type { KnownModelUrls, ModelFile, ModelKind };

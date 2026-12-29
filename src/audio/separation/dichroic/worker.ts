@@ -3,7 +3,8 @@ import { gpuFailureReason } from "@/audio/gpu-device-errors";
 import { type BackendChoice, chooseBackend } from "@/audio/separation/backend-selection";
 import { demixVocals } from "@/audio/separation/dichroic/demix";
 import { type LiteRtModel, compileLiteRtModel, releaseLiteRt } from "@/audio/separation/dichroic/litert-runtime";
-import { DICHROIC_MODELS, type DichroicVariant } from "@/audio/separation/dichroic/models";
+import type { DichroicVariant } from "@/audio/separation/dichroic/models";
+import { getModelDescriptor } from "@/audio/separation/model-registry";
 import { describeError, log } from "@/audio/separation/worker-log";
 import { createModelBytesLoader } from "@/audio/separation/worker-model-bytes";
 import { separationHandler, type SeparationOutbound } from "@/audio/separation/worker-protocol";
@@ -49,9 +50,14 @@ async function compileFor(choice: BackendChoice, bytes: Uint8Array): Promise<Lit
 }
 
 async function handleInit(variant: DichroicVariant, forceWasm?: boolean) {
+  const descriptor = getModelDescriptor(variant);
+  if (!descriptor) {
+    post({ type: "error", code: "no-base-url", message: "VITE_VOCAL_MODEL_BASE_URL is not configured." });
+    return;
+  }
   const choice = await chooseBackend(forceWasm);
   if (choice.backend === "webgpu") log(`using WebGPU (${choice.adapterLabel})`);
-  const bytes = await modelLoader.load(DICHROIC_MODELS[variant]);
+  const bytes = await modelLoader.load(descriptor);
   if (!bytes) return;
   try {
     modelBytes = new Uint8Array(bytes);

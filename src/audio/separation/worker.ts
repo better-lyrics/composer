@@ -24,7 +24,7 @@ let activeBackend: Backend = "wasm";
 let adapterHasTimestampQuery: boolean | null = null;
 let cancelled = false;
 let profileGpu = false;
-let loadedModel: ModelDescriptor | null = null;
+let loadedModel: ModelDescriptor<HtdemucsVariant> | null = null;
 
 function post(message: OutboundMessage, transfer?: Transferable[]) {
   self.postMessage(message, transfer ?? []);
