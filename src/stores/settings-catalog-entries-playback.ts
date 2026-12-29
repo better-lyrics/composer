@@ -70,6 +70,16 @@ const PLAYBACK_CATALOG_ENTRIES = {
     settingKey: "audioScrubSustain",
     visibleWhen: (state) => state.audioScrubPreview,
   },
+  audioScrubFrame: {
+    section: "playback",
+    group: "Seeking",
+    label: "Scrub frame size",
+    description:
+      "Smaller frames reduce the delay while scrubbing but can make low voices and bass sound rougher. Playback always uses the full frame.",
+    keywords: ["scrub", "fft", "latency", "delay", "lag", "frame", "window"],
+    settingKey: "audioScrubFrame",
+    visibleWhen: (state) => state.audioScrubPreview,
+  },
 } as const satisfies Record<string, SettingEntry>;
 
 // -- Exports ------------------------------------------------------------------

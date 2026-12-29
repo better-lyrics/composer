@@ -59,6 +59,13 @@ function bibbyDeck(): Promise<BibbyDeck> {
   return deck;
 }
 
+// The shared node can still have a smaller scrub frame from another song. Changing it cuts the sound, so reset
+// it before playback starts, including when play was requested during decode.
+function playDeck({ node }: BibbyDeck): void {
+  node.set({ fftSize: 0 });
+  node.play();
+}
+
 // A song that goes is dropped a little later, so the next one can reuse its engine: making one stalls the audio
 // thread for 15 to 25 ms. A song that loads in the meantime cancels the drop.
 function releaseDeckTrack(released: BibbyDeck): void {
@@ -78,5 +85,5 @@ function claimDeck(): void {
 
 // -- Exports -------------------------------------------------------------------
 
-export { SCRUB_HOLD_S, bibbyDeck, claimDeck, compiledBibby, releaseDeckTrack };
+export { SCRUB_HOLD_S, bibbyDeck, claimDeck, compiledBibby, playDeck, releaseDeckTrack };
 export type { BibbyDeck };

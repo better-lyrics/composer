@@ -38,7 +38,7 @@
     "@tanstack/react-query": "^5.108.4",
     "@uimaxbai/am-lyrics": "^1.9.2",
     "@wavesurfer/react": "^1.0.14",
-    "bibby": "^0.3.0",
+    "bibby": "^0.4.0",
     "clsx": "^2.1.1",
     "diff": "^9.0.0",
     "driver.js": "^1.14.0",

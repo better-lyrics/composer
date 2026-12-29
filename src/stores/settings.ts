@@ -14,6 +14,7 @@ import { ALIGNMENT_SETTING_DEFAULTS, type AlignmentSettings } from "@/stores/set
 import type { CobaltInstance, CobaltInstanceStatus } from "@/stores/settings-cobalt";
 import { mergeLocalBridge, RUNS_LOCALLY } from "@/stores/settings-local-bridge";
 import { migrateSettings, SETTINGS_PERSIST_VERSION } from "@/stores/settings-migration";
+import { SCRUB_AUDIO_DEFAULTS, type ScrubAudioSettings } from "@/stores/settings-scrub";
 import { SNAP_DEFAULTS, type SnapSettings } from "@/stores/settings-snap";
 import { UNISON_SETTING_DEFAULTS, type UnisonSettings } from "@/stores/settings-unison";
 import { DEFAULT_BRIDGE_URL } from "@/utils/composer-bridge-url";
@@ -34,7 +35,7 @@ interface ExperimentFlags {
 
 const DEFAULT_COBALT_INSTANCE_ID = "default";
 
-interface SettingsState extends AlignmentSettings, SnapSettings, SpectrumSettings, UnisonSettings {
+interface SettingsState extends AlignmentSettings, ScrubAudioSettings, SnapSettings, SpectrumSettings, UnisonSettings {
   pitchLine: PitchLineMode;
   defaultPlaybackRate: number;
   rememberPlaybackRate: boolean;
@@ -42,8 +43,6 @@ interface SettingsState extends AlignmentSettings, SnapSettings, SpectrumSetting
   preservePitch: boolean;
   rememberVolume: boolean;
   lastVolume: number;
-  audioScrubPreview: boolean;
-  audioScrubSustain: boolean;
   showLevelMeters: boolean;
 
   defaultZoom: number;
@@ -137,8 +136,7 @@ const DEFAULTS: SettingsState = {
   preservePitch: true,
   rememberVolume: true,
   lastVolume: 1,
-  audioScrubPreview: true,
-  audioScrubSustain: true,
+  ...SCRUB_AUDIO_DEFAULTS,
   showLevelMeters: true,
 
   defaultZoom: 100,
