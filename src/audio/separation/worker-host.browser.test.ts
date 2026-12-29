@@ -5,8 +5,8 @@ it("regression: a failed separation waits for the worker to release its GPU befo
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
   const host = new SeparationWorker(() => worker);
   let shutDown = false;
-  worker.addEventListener("message", ({ data }) => {
-    if (data.type === "shut-down") shutDown = true;
+  worker.addEventListener("message", ({ data: message }) => {
+    if (message.type === "shut-down") shutDown = true;
   });
 
   // Processing before init triggers a real worker error without downloading a model.
