@@ -25,6 +25,8 @@ interface ResolvedStem {
 interface ResolvedStems {
   jobKey: string;
   slots: Partial<Record<StemSlot, ResolvedStem>>;
+  /** The model that made separated stems read from the cache. */
+  model?: VocalModelVariant;
 }
 
 // -- Song identity ------------------------------------------------------------
@@ -53,7 +55,7 @@ async function cachedStems(cacheHash: string, selected: VocalModelVariant): Prom
     const blob = blobs[index];
     if (blob) slots[slot] = { file: blob, origin: "separated", key: `${jobKey}|${slot}` };
   });
-  return { jobKey, slots };
+  return { jobKey, slots, model: variant };
 }
 
 // Reads only: stems saved for another song stay stored but are not used, so a relink never loses them.

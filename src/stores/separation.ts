@@ -2,20 +2,20 @@ import { hashFile } from "@/audio/separation/audio-codec";
 import { hasCachedModel } from "@/audio/separation/model-cache";
 import { isModelHostingConfigured, vocalModelFiles } from "@/audio/separation/model-registry";
 import { cancelSeparationWorker, disposeSeparationWorker } from "@/audio/separation/shared-separation-worker";
-import { isProjectStemJobKey } from "@/audio/separation/stem-job-liveness";
 import {
   beginLoadingStemJob,
   endLoadingStemJob,
   isStemJobLoading,
   stemCacheHash,
   stemJobKey,
+  stemLookupOrder,
 } from "@/audio/separation/stem-store";
 import type { SeparationError, SeparationStatus, Stem, UnloadingModel } from "@/audio/separation/types";
 import { STEM_SLOTS, type StemOrigin, type StemSlot } from "@/domain/stems/stem-slot";
 import { openProjectIdSnapshot } from "@/lib/open-project-session";
 import { playableFile, useAudioStore } from "@/stores/audio";
 import { runSeparation } from "@/stores/separation-run";
-import { useSettingsStore } from "@/stores/settings";
+import { type VocalModelVariant, useSettingsStore } from "@/stores/settings";
 import { type ImportedStemDetails, resolveStems, songKeyFor } from "@/stores/stem-sources";
 import { nextStemUrls, releaseStemUrls } from "@/stores/stem-urls";
 import { type StemImportState, commitStemImport, prepareStemImport, removeProjectStem } from "@/stores/stem-import";
@@ -35,8 +35,8 @@ interface SeparationState extends StemImportState {
   stemOrigins: Partial<Record<StemSlot, StemOrigin>>;
   stemDetails: Partial<Record<StemSlot, ImportedStemDetails>>;
   hostingConfigured: boolean;
-  /** The song's stems came from a model other than the selected one, such as HTDemucs while the RoFormer is picked. */
-  stemsFromOtherModel: boolean;
+  /** The model that made the cached stems, if any. */
+  stemsModel: VocalModelVariant | null;
 }
 
 interface SeparationActions {
@@ -90,7 +90,7 @@ const NO_STEMS = {
   stemUrls: {},
   stemOrigins: {},
   stemDetails: {},
-  stemsFromOtherModel: false,
+  stemsModel: null,
 };
 
 const useSeparationStore = create<SeparationState & SeparationActions>((set, get) => ({
@@ -109,7 +109,7 @@ const useSeparationStore = create<SeparationState & SeparationActions>((set, get
   pendingImport: null,
   importError: null,
   hostingConfigured: isModelHostingConfigured(),
-  stemsFromOtherModel: false,
+  stemsModel: null,
 
   refreshModelCacheStatus: async () => {
     const files = vocalModelFiles(useSettingsStore.getState().vocalModelVariant);
@@ -140,8 +140,9 @@ const useSeparationStore = create<SeparationState & SeparationActions>((set, get
     try {
       const audioHash = await hashFile(file);
       const cacheHash = await stemCacheHash(file, audioHash);
-      const cacheJobKey = stemJobKey(cacheHash, variant);
-      beginLoadingStemJob(cacheJobKey);
+      // Another model's stems can be the ones read, so every job the lookup may read is kept from cleanup meanwhile.
+      const readableJobKeys = stemLookupOrder(variant).map((model) => stemJobKey(cacheHash, model));
+      for (const key of readableJobKeys) beginLoadingStemJob(key);
       try {
         const resolved = await resolveStems(projectId, songKeyFor(source, audioHash), cacheHash, variant);
         if (!isCurrentRun()) return;
@@ -152,8 +153,7 @@ const useSeparationStore = create<SeparationState & SeparationActions>((set, get
         const busy = separatingFile !== null && (status === "downloading" || status === "processing");
         set({
           jobKey: resolved.jobKey,
-          stemsFromOtherModel:
-            slots.length > 0 && !isProjectStemJobKey(resolved.jobKey) && resolved.jobKey !== cacheJobKey,
+          stemsModel: resolved.model ?? null,
           availableStems,
           stemUrls,
           stemOrigins: Object.fromEntries(slots.map((slot) => [slot, resolved.slots[slot]?.origin])),
@@ -162,7 +162,7 @@ const useSeparationStore = create<SeparationState & SeparationActions>((set, get
           ...(busy || status === "error" ? {} : { status: slots.length > 0 ? "ready" : "idle" }),
         });
       } finally {
-        endLoadingStemJob(cacheJobKey);
+        for (const key of readableJobKeys) endLoadingStemJob(key);
       }
     } catch (error) {
       console.error(LOG_PREFIX, "could not load the stems for this song", error);
@@ -180,17 +180,30 @@ const useSeparationStore = create<SeparationState & SeparationActions>((set, get
     const source = useAudioStore.getState().source;
     const projectId = openProjectIdSnapshot();
     const file = playableFile(source);
-    if (!file || (STEM_SLOTS.every((slot) => get().stemUrls[slot]) && !get().stemsFromOtherModel)) return;
+    const selected = useSettingsStore.getState().vocalModelVariant;
+    const { stemUrls, stemsModel } = get();
+    if (!file || (STEM_SLOTS.every((slot) => stemUrls[slot]) && (!stemsModel || stemsModel === selected))) return;
 
     isCancelling = false;
     const isCurrentRun = beginSeparationRun();
     separatingFile = file;
     try {
-      const selected = useSettingsStore.getState().vocalModelVariant;
-      const run = { selected, file, source, projectId, set, get, isCurrentRun, isCancelling: () => isCancelling };
-      // A failed run is refreshed too: an upgrade that failed leaves the song's stems, and their job key comes back.
-      if (!(await runSeparation(run)) && !isCurrentRun()) return;
-      if (isCurrentRun()) separatingFile = null;
+      await runSeparation({
+        selected,
+        file,
+        source,
+        projectId,
+        get,
+        isCurrentRun,
+        isCancelling: () => isCancelling,
+        // A cancelled download may finish waiting for GPU shutdown after its replacement has started.
+        set: (state) => {
+          if (isCurrentRun()) set(state);
+        },
+      });
+      if (!isCurrentRun()) return;
+      // A failed upgrade leaves the song's stems, so restore their job key too.
+      separatingFile = null;
       if (useAudioStore.getState().source === source) await get().refreshForCurrentSource();
     } finally {
       if (isCurrentRun()) separatingFile = null;

@@ -1,10 +1,6 @@
 import { BEAT_MODEL } from "@/audio/beat/beat-model";
 import { MODEL_CACHE_NAME } from "@/audio/separation/model-cache";
-import {
-  type HtdemucsVariant,
-  RETIRED_VOCAL_MODEL_FILENAMES,
-  VOCAL_MODEL_FILENAMES,
-} from "@/audio/separation/model-registry";
+import { RETIRED_VOCAL_MODEL_FILENAMES, VOCAL_MODEL_FILENAMES } from "@/audio/separation/model-registry";
 import { ROFORMER_FILE_NAMES } from "@/audio/separation/roformer/model-parts";
 import {
   type KnownModelUrls,
@@ -40,7 +36,7 @@ function knownModelUrls(): KnownModelUrls {
 function vocalVariantOfFile(url: string): VocalModelVariant | undefined {
   const name = modelFileName(url);
   if (ROFORMER_FILE_NAMES.includes(name)) return "roformer";
-  return (Object.keys(VOCAL_MODEL_FILENAMES) as HtdemucsVariant[]).find(
+  return (Object.keys(VOCAL_MODEL_FILENAMES) as (keyof typeof VOCAL_MODEL_FILENAMES)[]).find(
     (variant) => VOCAL_MODEL_FILENAMES[variant] === name,
   );
 }

@@ -51,8 +51,8 @@ describe("vocal model settings", () => {
     useSettingsStore.setState({ ...DEFAULTS });
   });
 
-  it("defaults to fp16", () => {
-    expect(useSettingsStore.getState().vocalModelVariant).toBe("fp16");
+  it("defaults to Dichroic 4x", () => {
+    expect(useSettingsStore.getState().vocalModelVariant).toBe("dichroic-4x");
   });
 });
 
@@ -243,11 +243,15 @@ describe("settings v2 -> v3 migration", () => {
     expect(migrated.previewSidebar).toBe(true);
   });
 
-  it("moves the old fp32 default to fp16 but keeps an fp32 chosen since v17", async () => {
+  it("moves old HTDemucs defaults to Dichroic 4x but keeps a model someone picked", async () => {
     const fromV16 = migrateSettings({ vocalModelVariant: "fp32" }, 16) as { vocalModelVariant: string };
-    expect(fromV16.vocalModelVariant).toBe("fp16");
+    expect(fromV16.vocalModelVariant).toBe("dichroic-4x");
+    const fromV19 = migrateSettings({ vocalModelVariant: "fp16" }, 19) as { vocalModelVariant: string };
+    expect(fromV19.vocalModelVariant).toBe("dichroic-4x");
     const fromV17 = migrateSettings({ vocalModelVariant: "fp32" }, 17) as { vocalModelVariant: string };
     expect(fromV17.vocalModelVariant).toBe("fp32");
+    const fromV19RoFormer = migrateSettings({ vocalModelVariant: "roformer" }, 19) as { vocalModelVariant: string };
+    expect(fromV19RoFormer.vocalModelVariant).toBe("roformer");
   });
 });
 

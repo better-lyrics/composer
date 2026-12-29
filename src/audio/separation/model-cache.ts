@@ -1,5 +1,3 @@
-import type { ModelDescriptor } from "@/audio/separation/model-registry";
-
 const MODEL_CACHE_NAME = "composer-vocal-model-v1";
 const LOG_PREFIX = "[ModelCache]";
 
@@ -7,7 +5,11 @@ type DownloadProgress = (loaded: number, total: number) => void;
 // Any large file fetched once and kept: the vocal model, the alignment model
 // and its dictionary all share this cache. A pinned sha256 is checked before the
 // download is cached, so a cached file is always the pinned one.
-type CachedModel = Pick<ModelDescriptor, "url" | "approxBytes"> & { sha256?: string };
+interface CachedModel {
+  url: string;
+  approxBytes: number;
+  sha256?: string;
+}
 
 class IntegrityError extends Error {
   readonly code = "integrity-mismatch";

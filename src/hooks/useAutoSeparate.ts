@@ -14,15 +14,16 @@ function useAutoSeparate(): void {
       if (key === prevKey) return;
       prevKey = key;
 
+      await useSeparationStore.getState().refreshForCurrentSource();
+      if (key !== prevKey) return;
       const sep = useSeparationStore.getState();
-      await sep.refreshForCurrentSource();
 
       if (!key) return;
       if (!useSettingsStore.getState().autoSeparateOnImport) return;
       if (!sep.hostingConfigured) return;
       if (sep.status === "downloading" || sep.status === "processing") return;
-      // Stems from another model are an upgrade the user starts; the RoFormer is much slower.
-      if (useSeparationStore.getState().stemsFromOtherModel) return;
+      // Separating again over another model's stems is the user's call.
+      if (sep.stemsModel) return;
       sep.separate();
     });
     return () => unsub();

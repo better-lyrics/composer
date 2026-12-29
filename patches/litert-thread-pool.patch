@@ -1,0 +1,13 @@
+diff --git a/wasm/litert_wasm_threaded_internal.js b/wasm/litert_wasm_threaded_internal.js
+--- a/wasm/litert_wasm_threaded_internal.js
++++ b/wasm/litert_wasm_threaded_internal.js
+@@ -736,7 +736,8 @@ var PThread = {
+     }
+   },
+   initMainThread() {
+-    var pthreadPoolSize = navigator.hardwareConcurrency;
++    // Composer limits the worker pool as well as the XNNPACK inference threads.
++    var pthreadPoolSize = Module["pthreadPoolSize"] ?? navigator.hardwareConcurrency;
+     // Start loading up the Worker pool, if requested.
+     while (pthreadPoolSize--) {
+       PThread.allocateUnusedWorker();

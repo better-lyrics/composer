@@ -38,6 +38,16 @@ const CREDITS: Credit[] = [
     use: "Vocal separation",
     works: [
       {
+        name: "Dichroic",
+        href: "https://github.com/KTibow/dichroic",
+        by: [{ name: "KTibow", href: "https://github.com/KTibow" }],
+      },
+      {
+        name: "Mel-Band RoFormer",
+        href: "https://huggingface.co/KimberleyJSN/melbandroformer",
+        by: [{ name: "Kimberley Jensen", href: "https://huggingface.co/KimberleyJSN" }],
+      },
+      {
         name: "HTDemucs",
         href: "https://github.com/facebookresearch/demucs",
         by: [{ name: "Meta", href: "https://github.com/facebookresearch" }],

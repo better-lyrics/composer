@@ -13,7 +13,7 @@ import type { AudioSource } from "@/stores/audio";
 import { storeSeparatedStems } from "@/stores/separated-stem-write";
 import { runModelDownload } from "@/stores/separation-model-download";
 import { separateSongFile } from "@/stores/separation-pipeline";
-import { type VocalModelVariant, useSettingsStore } from "@/stores/settings";
+import { DEFAULTS, type VocalModelVariant, useSettingsStore } from "@/stores/settings";
 import { songKeyFor } from "@/stores/stem-sources";
 import { toast } from "sonner";
 
@@ -43,8 +43,8 @@ interface SeparationRun {
 
 // -- Constants ----------------------------------------------------------------
 
-/** What runs when the RoFormer can't: the default HTDemucs build. */
-const FALLBACK_VARIANT = "fp16" satisfies VocalModelVariant;
+/** What runs when the RoFormer can't: the default vocal model. */
+const FALLBACK_VARIANT = DEFAULTS.vocalModelVariant;
 const LOG_PREFIX = "[Separation]";
 // A worker's memory is freed a few seconds after it ends; the RoFormer waits that long before loading.
 const ALIGNER_SETTLE_MS = 5_000;
@@ -106,15 +106,15 @@ async function runnableModel(selected: VocalModelVariant): Promise<VocalModelVar
   if (selected !== "roformer") return selected;
   const support = await probeRoformerSupport();
   if (support.supported) return selected;
-  toast.warning("High quality vocals can't run here, so the standard vocal model is separating this song.", {
+  toast.warning("High quality vocals can't run here, so Dichroic 4x is separating this song.", {
     description: support.reason,
   });
   return FALLBACK_VARIANT;
 }
 
 // The RoFormer can run out of GPU memory or lose its device partway through; the song is then separated again with
-// HTDemucs, so a failed run costs time but never leaves the user without stems.
-/** The model to run after `variant` ended without stems: HTDemucs after a RoFormer failure, otherwise none. */
+// the default model, so a failed run costs time but never leaves the user without stems.
+/** The model to run after `variant` ended without stems: the default model after a RoFormer failure, otherwise none. */
 function fallbackModel(
   variant: VocalModelVariant,
   status: SeparationStatus,
@@ -123,24 +123,24 @@ function fallbackModel(
   return variant === "roformer" && status === "error" && !stopped ? FALLBACK_VARIANT : null;
 }
 
-async function runSeparation(run: SeparationRun): Promise<boolean> {
+async function runSeparation(run: SeparationRun): Promise<void> {
   run.set({ unloadingModel: null });
   // An upgrade of stems the song already has: if the RoFormer fails, they stay, and so does its error.
   const hadStems = STEM_SLOTS.every((slot) => run.get().stemUrls[slot]);
   const variant = await runnableModel(run.selected);
-  if (await separateWith(variant, run)) return true;
+  if (await separateWith(variant, run)) return;
   const { error, status } = run.get();
   const fallback = hadStems ? null : fallbackModel(variant, status, !run.isCurrentRun() || run.isCancelling());
-  if (!fallback) return false;
-  console.warn(LOG_PREFIX, "the RoFormer failed; separating with HTDemucs", error);
-  toast.warning("High quality vocals failed, so the standard vocal model is separating this song.", {
+  if (!fallback) return;
+  console.warn(LOG_PREFIX, `the RoFormer failed; separating with ${FALLBACK_VARIANT}`, error);
+  toast.warning("High quality vocals failed, so Dichroic 4x is separating this song.", {
     description: error?.message,
   });
   run.set({ error: null, status: "downloading", progress: { loaded: 0, total: 0 } });
   await releaseIdleRoformer(() => run.set({ unloadingModel: "roformer" }));
   run.set({ unloadingModel: null });
-  if (!run.isCurrentRun() || run.isCancelling()) return false;
-  return separateWith(fallback, run);
+  if (!run.isCurrentRun() || run.isCancelling()) return;
+  await separateWith(fallback, run);
 }
 
 // -- Exports ------------------------------------------------------------------

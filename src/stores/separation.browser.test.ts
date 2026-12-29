@@ -10,16 +10,17 @@ import {
 import { SeparationWorker } from "@/audio/separation/worker-host";
 import { useAudioStore } from "@/stores/audio";
 import { isStemJobInUse, toggledStem, useSeparationStore } from "@/stores/separation";
+import { useSettingsStore } from "@/stores/settings";
 import { createAudioFile } from "@/test/audio-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // -- Helpers ------------------------------------------------------------------
 
-type ProcessResult = Awaited<ReturnType<SeparationWorker["process"]>>;
+type ProcessResult = Awaited<ReturnType<SeparationWorker<string>["process"]>>;
 
 const ENCODE_SECONDS = 60;
 
-// The vocal model needs an 85 MB download, so these tests stand in for it at the worker boundary only.
+// The vocal model needs a large download, so these tests stand in for it at the worker boundary only.
 function stubVocalModel(): { finishNextRun: (vocals?: Float32Array[]) => void } {
   const pending: Array<(result: ProcessResult) => void> = [];
   vi.spyOn(SeparationWorker.prototype, "init").mockResolvedValue(undefined);
@@ -73,7 +74,7 @@ describe("refreshForCurrentSource", () => {
     it("clears the marker even when no cached stems exist for the job", async () => {
       const file = createAudioFile("no-stems.wav");
       const audioHash = await hashFile(file);
-      const jobKey = stemJobKey(audioHash, "fp16");
+      const jobKey = stemJobKey(audioHash, useSettingsStore.getState().vocalModelVariant);
 
       useAudioStore.getState().setSource({ type: "file", file });
       const refreshing = useSeparationStore.getState().refreshForCurrentSource();
@@ -138,6 +139,38 @@ describe("separate", () => {
   });
 
   describe("regressions", () => {
+    it("regression: a cancelled download waiting for shutdown cannot hide the next download", async () => {
+      useSeparationStore.setState({ hostingConfigured: true });
+      useSettingsStore.setState({ vocalModelVariant: "fp32" });
+      useAudioStore.getState().setSource({ type: "file", file: createAudioFile() });
+      const { separate, cancel } = useSeparationStore.getState();
+      async function startDownload() {
+        const downloading = new Promise<void>((resolve) => {
+          const unsubscribe = useSeparationStore.subscribe(({ status }) => {
+            if (status !== "downloading") return;
+            unsubscribe();
+            resolve();
+          });
+        });
+        const run = separate();
+        await downloading;
+        return { run };
+      }
+
+      const first = await startDownload();
+      cancel();
+      const waiting = await startDownload();
+      cancel();
+      const active = await startDownload();
+      try {
+        await waiting.run;
+        expect(useSeparationStore.getState().status).toBe("downloading");
+      } finally {
+        cancel();
+        await Promise.all([first.run, active.run]);
+      }
+    });
+
     it("regression: a cancel while the stems encode ends idle and discards the result", async () => {
       const { run, model } = await startSeparation();
       model.finishNextRun();

@@ -15,38 +15,33 @@ import { formatWholeMegabytes } from "@/utils/format-file-size";
 // -- Constants -----------------------------------------------------------------
 
 const VOCAL_MODEL_LABELS: Record<VocalModelVariant, string> = {
-  fp16: "fp16",
-  fp32: "fp32",
-  roformer: "High quality vocals",
+  "dichroic-4x": "Dichroic 4x",
+  "dichroic-2x": "Dichroic 2x",
+  roformer: "Mel-Band RoFormer",
+  fp16: "HTDemucs",
+  fp32: "HTDemucs fp32",
 };
 
-// Measured on a laptop RTX 4070: about 70 s for a 3.5-minute song.
-const ROFORMER_SPEED = "Slower: ~1 min a song on an RTX 4070, longer on weaker GPUs";
+function option(value: VocalModelVariant, detail: string, badge?: string): SelectOption {
+  return {
+    value,
+    label: VOCAL_MODEL_LABELS[value],
+    detail: `${formatWholeMegabytes(VOCAL_MODEL_APPROX_BYTES[value])} · ${detail}`,
+    badge,
+  };
+}
 
-// -- Helpers -------------------------------------------------------------------
-
+// WebGPU time relative to 4x on Intel Gen 9, excluding model loading.
 function vocalModelOptions(support: RoformerSupport | null): SelectOption[] {
+  const highQuality = option("roformer", "High quality · ~23× as long as 4x on Intel Gen 9");
   return [
-    {
-      value: "fp16",
-      label: VOCAL_MODEL_LABELS.fp16,
-      badge: "Recommended",
-      detail: `${formatWholeMegabytes(VOCAL_MODEL_APPROX_BYTES.fp16)} · Uses fp32 without WebGPU shader-f16`,
-    },
-    {
-      value: "fp32",
-      label: VOCAL_MODEL_LABELS.fp32,
-      detail: `${formatWholeMegabytes(VOCAL_MODEL_APPROX_BYTES.fp32)} · Full precision`,
-    },
-    {
-      value: "roformer",
-      label: VOCAL_MODEL_LABELS.roformer,
-      disabled: support?.supported === false,
-      detail:
-        support?.supported === false
-          ? support.reason
-          : `${formatWholeMegabytes(VOCAL_MODEL_APPROX_BYTES.roformer)} · ${ROFORMER_SPEED}`,
-    },
+    option("dichroic-4x", "Fastest separation", "Default"),
+    option("dichroic-2x", "Better quality · ~1.5× as long as 4x"),
+    support?.supported === false
+      ? { ...highQuality, disabled: true, detail: `High quality · ${support.reason}` }
+      : highQuality,
+    { ...option("fp16", "Uses fp32 without WebGPU shader-f16"), group: "Legacy" },
+    { ...option("fp32", "Full precision"), group: "Legacy" },
   ];
 }
 
@@ -62,7 +57,7 @@ const VocalModelSetting: React.FC = () => {
   const onChange = (next: string) => {
     if (next === value) return;
     set("vocalModelVariant", next as VocalModelVariant);
-    // The open song's stems are looked up again, so stems from the other model are offered an upgrade.
+    // Reuse the selected model’s stems when the song already has them.
     void useSeparationStore.getState().refreshForCurrentSource();
     // The RoFormer keeps its sessions for the next song; picking another model frees them.
     if (value === "roformer") void releaseIdleRoformer();

@@ -54,10 +54,11 @@ function stemJobKey(audioHash: string, variant: VocalModelVariant): string {
   return `${audioHash}|${variant}|v${STEM_CACHE_VERSION}`;
 }
 
-// Stems are stored under the model that made them. With the RoFormer picked, a song it couldn't separate has
-// HTDemucs stems from the fallback, which are used until RoFormer stems exist.
+// Prefer the selection. A change of default must not discard existing stems or start a new separation.
+const FALLBACK_ORDER: readonly VocalModelVariant[] = ["roformer", "dichroic-2x", "dichroic-4x", "fp32", "fp16"];
+
 function stemLookupOrder(variant: VocalModelVariant): VocalModelVariant[] {
-  return variant === "roformer" ? ["roformer", "fp16"] : [variant];
+  return [variant, ...FALLBACK_ORDER.filter((other) => other !== variant)];
 }
 
 async function stemCacheHash(source: Blob, audioHash: string): Promise<string> {

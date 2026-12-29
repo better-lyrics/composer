@@ -85,6 +85,7 @@ const GettingStartedSection: React.FC = () => (
 
     <div className="aspect-video w-full rounded-lg overflow-hidden border border-composer-border">
       <iframe
+        {...{ credentialless: "" }}
         src="https://www.youtube.com/embed/to138zXZ0nc?rel=0"
         loading="lazy"
         title="Composer tutorial"

@@ -126,7 +126,7 @@ Composer is a static site, and almost everything runs in the browser. A few opti
 | --- | --- | --- |
 | YouTube import | [Composer Bridge](https://github.com/better-lyrics/composer-bridge) running on your own machine, or a [Cobalt](https://github.com/imputnet/cobalt) instance (`VITE_COBALT_API_URL`) | Load audio files instead |
 | Translations and romanization | Google Translate, called from the browser | Write them by hand or paste them in |
-| Vocal separation | The HTDemucs model, downloaded once from `VITE_VOCAL_MODEL_BASE_URL` | The stem picker is hidden |
+| Vocal separation | Dichroic, HTDemucs and Mel-Band RoFormer from `VITE_VOCAL_MODEL_BASE_URL` | The stem picker is hidden |
 
 ## Self-hosting
 
@@ -153,7 +153,17 @@ pnpm typecheck         # Type check
 
 ## Vocal separation hosting
 
-Vocal separation uses HTDemucs (Hybrid Transformer Demucs v4) and runs entirely in the browser through ONNX Runtime Web, on WebGPU when available and WASM otherwise. The model is larger than Cloudflare's 25 MiB static asset limit, so it isn't bundled. It's served from a public Cloudflare R2 bucket instead: R2 egress is free, and a custom domain keeps the file cached at Cloudflare's edge without a Worker in the way.
+Composer separates vocals locally. [Dichroic](https://github.com/KTibow/dichroic) 4x is the default. For cleaner vocals, choose Dichroic 2x or Mel-Band RoFormer under Settings > Models > Vocal model. Composer keeps existing stems when you switch models. Use the playback source menu to separate again.
+
+The time estimates in the picker come from WebGPU runs on an Intel Gen 9 GPU, excluding downloads and model loading. Dichroic 2x took about 1.5 times as long as 4x on 107 seconds of audio. RoFormer took about 23 times as long on a 12-second clip. The ratios vary with hardware and song length.
+
+The two Dichroic models are distilled versions of UVR-MDX-NET Voc_FT. [LiteRT.js](https://ai.google.dev/edge/litert/web) runs them on WebGPU when available and falls back to the CPU. Composer fetches the weights only from `VITE_VOCAL_MODEL_BASE_URL` and verifies each file’s SHA-256 before caching. No audio leaves the device for separation.
+
+The build includes the LiteRT and ONNX Runtime Web loaders and WASM binaries under `/runtimes/`. Serve these files unchanged, including the precompressed WebGPU binary as a `.gzip` file without a Content-Encoding header. Composer decompresses it in the worker to keep each asset under Cloudflare’s 25 MiB limit.
+
+For threaded inference, serve the site over HTTPS or localhost and apply the headers in [public/_headers](public/_headers) to pages and workers, including preview deployments. Vite dev and preview set them automatically. With cross-origin isolation, CPU inference uses half the logical cores rounded down, up to four threads. Without isolation it uses one thread.
+
+HTDemucs (Hybrid Transformer Demucs v4) is still offered, through ONNX Runtime Web. Its model is larger than Cloudflare's 25 MiB static asset limit, so it isn't bundled. It's served from a public Cloudflare R2 bucket instead: R2 egress is free, and a custom domain keeps the file cached at Cloudflare's edge without a Worker in the way.
 
 If `VITE_VOCAL_MODEL_BASE_URL` is unset, the vocal separation picker is hidden.
 
@@ -177,19 +187,25 @@ HTDemucs is the official Facebook AI Research model (`facebookresearch/demucs`, 
 
 `build-htdemucs-onnx.sh` clones `sevagh/demucs.onnx` into `/tmp/composer-htdemucs-build/`, sets up a Python venv, runs the official converter, then converts the fp32 export to mixed-precision fp16 with `onnxconverter-common` (`scripts/convert-htdemucs-fp16.py` keeps the ops that break in fp16 on WebGPU in fp32). At the end it prints the model's input and output names and its SHA-256. Check those against `src/audio/separation/worker.ts` and `src/audio/separation/model-registry.ts`.
 
+### Hosting Dichroic on R2
+
+Upload `dichroic_4x_v1.tflite`, `dichroic_2x_v1.tflite` and [DICHROIC_NOTICE.txt](scripts/DICHROIC_NOTICE.txt) at the root of the model URL. The notice contains the original download links, checksums and MIT license. Use the exact bytes listed there. The browser never contacts the upstream model repositories.
+
+Serve both weights as `application/octet-stream` with `Cache-Control: public, max-age=31536000, immutable`. When updating a model, give it a new filename and update the SHA-256 and size in [the Dichroic registry](src/audio/separation/dichroic/models.ts) and the notice.
+
 ### One-time R2 setup
 
 1. Create a public R2 bucket (for example `composer-vocal-models`).
 2. Bind a custom domain to it (for example `models.composer.betterlyrics.org`). Avoid `r2.dev`: it's rate-limited and meant for development.
-3. Add a Cloudflare `Cache Everything` page rule for that hostname so the model is cached at the edge.
-4. Add a CORS rule that allows your site's origin.
+3. Add a Cloudflare Cache Rule for the vocal model binaries on that hostname. Mark the versioned `.tflite` and `.onnx` files as eligible for caching and respect their origin cache headers. Leave manifests and notices out of the rule.
+4. Allow GET and HEAD from your site and development origins in the bucket’s CORS policy.
 5. Set `VITE_VOCAL_MODEL_BASE_URL=https://models.composer.betterlyrics.org` at build time.
 
 Cost: free egress, and about $0.0015 a month to store the fp16 model.
 
 ### High quality vocals (Mel-Band RoFormer)
 
-Settings > Models > Vocal model also offers "High quality vocals": Kimberley Jensen's [Mel-Band RoFormer vocal model](https://huggingface.co/KimberleyJSN/melbandroformer) (MIT), converted to fp16 ONNX. Its stems are cleaner than HTDemucs's, but it's a 437 MB download and slower. On a laptop RTX 4070 it runs at about 3x real time (a 3.5-minute song in about 70 s). It's offered only where WebGPU has `shader-f16`, because the fp32 model doesn't fit in browser GPU memory. If a run fails, the song is separated with HTDemucs instead.
+Composer also offers Kimberley Jensen's [Mel-Band RoFormer vocal model](https://huggingface.co/KimberleyJSN/melbandroformer) (MIT), converted to fp16 ONNX. Its stems are the cleanest Composer offers, but it's a 437 MB download and much slower. On a laptop RTX 4070 it runs at about 3x real time (a 3.5-minute song in about 70 s). It's offered only where WebGPU has `shader-f16`, because the fp32 model doesn't fit in browser GPU memory. If a run fails, Composer keeps any existing stems. Otherwise it retries with Dichroic 4x.
 
 The model is 14 consecutive graphs (the STFT, band split and inverse STFT run in JavaScript), served from `$VITE_VOCAL_MODEL_BASE_URL/mel-band-roformer/` with a notice that the app links to. Every file's size and SHA-256 is pinned in `src/audio/separation/roformer/model-parts.ts`, and a download that doesn't match is rejected. [`scripts/mel-band-roformer/`](scripts/mel-band-roformer/README.md) builds the graphs from the checkpoint and uploads them through R2's S3 API:
 
