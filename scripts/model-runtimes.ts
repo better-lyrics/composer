@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import type { Plugin, PreviewServer, ViteDevServer } from "vite";
-import liteRt from "../node_modules/@litertjs/core/package.json";
-import ort from "../node_modules/onnxruntime-web/package.json";
+import { version as liteRtVersion } from "../node_modules/@litertjs/core/package.json";
+import { version as ortVersion } from "../node_modules/onnxruntime-web/package.json";
 
 const isolationHeaders = {
   "Cross-Origin-Opener-Policy": "same-origin",
@@ -23,8 +23,8 @@ function allowPreviewFrame(server: ViteDevServer | PreviewServer) {
 // Keep each loader beside its matching binary, including the scripts that spawn WASM threads.
 function modelRuntimes(): Plugin {
   const files = new Map<string, string>();
-  const ortPath = `runtimes/ort-${ort.version}/`;
-  const liteRtPath = `runtimes/litert-${liteRt.version}/`;
+  const ortPath = `runtimes/ort-${ortVersion}/`;
+  const liteRtPath = `runtimes/litert-${liteRtVersion}/`;
   for (const suffix of [".mjs", ".wasm", ".asyncify.mjs", ".asyncify.wasm"]) {
     const name = `ort-wasm-simd-threaded${suffix}`;
     // WebGPU's asyncify binary exceeds Cloudflare's 25 MiB per-asset limit.

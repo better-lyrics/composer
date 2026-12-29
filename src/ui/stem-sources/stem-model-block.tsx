@@ -1,9 +1,10 @@
+import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 import { VOCAL_MODEL_APPROX_BYTES } from "@/audio/separation/model-registry";
 import type { SeparationError, UnloadingModel } from "@/audio/separation/types";
 import { STEM_SLOTS, type StemSlot } from "@/domain/stems/stem-slot";
 import { useRoformerSupport } from "@/hooks/useGpuChoice";
 import { useSeparationStore } from "@/stores/separation";
-import { type VocalModelVariant, useSettingsStore } from "@/stores/settings";
+import { useSettingsStore, type VocalModelVariant } from "@/stores/settings";
 import { useUIStore } from "@/stores/ui";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
@@ -14,7 +15,6 @@ import { STEM_LABELS } from "@/ui/stem-labels";
 import { separationErrorCopy } from "@/ui/stem-sources/separation-error-copy";
 import { formatMegabytesOf, formatWholeMegabytes } from "@/utils/format-file-size";
 import { percent } from "@/utils/percent";
-import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 
 // -- Constants ----------------------------------------------------------------
 
